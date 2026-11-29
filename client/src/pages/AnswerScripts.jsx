@@ -8,21 +8,6 @@ import { uploadProgressPercent } from "../lib/uploadProgress.js";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
-function toLocalInput(iso) {
-  if (!iso) return "";
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  const pad = (value) => String(value).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function fromLocalInput(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toISOString();
-}
-
 function pointsToText(points) {
   return Array.isArray(points) ? points.join("\n") : "";
 }
@@ -125,8 +110,6 @@ export default function AnswerScripts() {
   const toast = useToast();
   const { examId, exams, setExamId } = useWorkspace();
   const [overview, setOverview] = useState(null);
-  const [opensAt, setOpensAt] = useState("");
-  const [closesAt, setClosesAt] = useState("");
   const [link, setLink] = useState("");
   const [linkNote, setLinkNote] = useState("");
   const [subjectId, setSubjectId] = useState("");
@@ -150,8 +133,6 @@ export default function AnswerScripts() {
     }
     const data = await api(`/api/answer-scripts?examId=${encodeURIComponent(nextExamId)}`);
     setOverview(data);
-    setOpensAt(toLocalInput(data.window?.opensAt));
-    setClosesAt(toLocalInput(data.window?.closesAt));
   }
 
   useEffect(() => {
@@ -170,7 +151,7 @@ export default function AnswerScripts() {
     try {
       const data = await api("/api/answer-scripts/windows", {
         method: "POST",
-        body: { examId, opensAt: fromLocalInput(opensAt), closesAt: fromLocalInput(closesAt) },
+        body: { examId },
       });
       if (data.window?.portalPath) {
         const absolute = `${window.location.origin}${data.window.portalPath}`;
@@ -462,7 +443,7 @@ export default function AnswerScripts() {
         <div>
           <h1 className="font-display text-2xl text-ink-900">Answer scripts</h1>
           <p className="mt-1 max-w-2xl text-sm text-ink-700/75">
-            Students upload photos of each handwritten page. The question paper is read into a marking guide, then the subject teacher for that class enters a mark for every question.
+            Students use one link for this exam. The timetable decides which subject they can photograph, one paper at a time.
           </p>
         </div>
         <ExamSelect exams={exams} value={examId} onChange={setExamId} />
@@ -476,24 +457,28 @@ export default function AnswerScripts() {
 
       {overview?.canSchedule && examId && (
         <form className="card space-y-3 p-4" onSubmit={saveWindow}>
-          <h2 className="text-lg font-medium">Student upload window</h2>
+          <h2 className="text-lg font-medium">Student link</h2>
           <p className="text-sm text-ink-700/70">
-            Times use this device’s clock. {overview.window?.stateLabel || "No window yet."}
+            Share one link for this exam. A student can upload only the subject that the exam timetable has on at that moment.
             {overview.window?.revokedAt ? " The link is closed." : ""}
           </p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-sm">
-              Opens
-              <input className="field mt-1 w-full" type="datetime-local" value={opensAt} onChange={(e) => setOpensAt(e.target.value)} required />
-            </label>
-            <label className="text-sm">
-              Closes
-              <input className="field mt-1 w-full" type="datetime-local" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} required />
-            </label>
-          </div>
+          {!!overview.timetable?.length && (
+            <ul className="space-y-1 text-sm text-ink-700/80">
+              {overview.timetable.map((row) => (
+                <li key={row.className}>
+                  Class {row.className}:{" "}
+                  {row.state === "open"
+                    ? `${row.subjectName} can be uploaded now`
+                    : row.subjectName
+                      ? `${row.subjectName} is next`
+                      : row.message || "No paper on the timetable"}
+                </li>
+              ))}
+            </ul>
+          )}
           <div className="flex flex-wrap gap-2">
             <button className="btn-accent" disabled={busy}>
-              <BusyLabel busy={busy} idle="Save window" busyText="Saving…" />
+              <BusyLabel busy={busy} idle={overview.window?.id ? "Update from timetable" : "Share student link"} busyText="Saving…" />
             </button>
             <button className="btn-ghost" type="button" onClick={rotateLink} disabled={!overview.window?.id}>
               New student link

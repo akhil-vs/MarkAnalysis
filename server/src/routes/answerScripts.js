@@ -15,10 +15,11 @@ import {
   assignedTeacherNames,
   batchByteError,
   canMarkPaper,
+  examTimetableBounds,
   normalizeAwards,
   normalizeQuestions,
   parsePaperWindowInput,
-  parseWindowInput,
+  timetableStatusForClasses,
   planRegisterCopy,
   questionPaperFileError,
   schemeIsLocked,
@@ -110,6 +111,10 @@ answerScriptsRouter.get("/", async (req, res) => {
     canSchedule: isScheduler(req.user),
     window: windowPayload(bundle.window, null),
     portal: publicWindow(bundle),
+    timetable: timetableStatusForClasses(
+      bundle.schedules,
+      bundle.sections.map((section) => section.className)
+    ),
     papers: subjects.map((subject) => paperSummary(bundle, subject, req.user)),
     sections: bundle.sections
       .filter((section) =>
@@ -129,7 +134,7 @@ answerScriptsRouter.post("/windows", async (req, res) => {
   if (!isScheduler(req.user)) return denyScheduler(res);
   const bundle = await bundleOr404(req.body?.examId, res);
   if (!bundle) return;
-  const parsed = parseWindowInput(req.body || {});
+  const parsed = examTimetableBounds(bundle.schedules);
   if (parsed.error) return res.status(400).json({ error: parsed.error });
   let token = null;
   let row = bundle.window;
@@ -165,8 +170,8 @@ answerScriptsRouter.post("/windows", async (req, res) => {
   res.status(token ? 201 : 200).json({
     window: windowPayload(row, token),
     message: token
-      ? "Copy the student link now. It is shown only this once."
-      : "Upload times saved. The existing student link still works. Generate a new link if you no longer have it.",
+      ? "Copy the student link now. It is shown only this once. Students can upload only the subject the exam timetable has on at that moment."
+      : "The link still works. It follows the exam timetable, so only one subject is open at a time.",
   });
 });
 

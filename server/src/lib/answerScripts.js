@@ -132,6 +132,152 @@ export function paperWindowState(parent, paper, now = new Date()) {
   );
 }
 
+const CLOCK_TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function scheduleClassName(value) {
+  if (value == null || String(value).trim() === "") return null;
+  return String(value);
+}
+
+/** UTC calendar day of a timetable date, plus an optional HH:MM clock time. */
+export function timetableInstant(paperDate, time) {
+  if (!paperDate) return null;
+  const date = new Date(paperDate);
+  if (Number.isNaN(date.getTime())) return null;
+  const match = CLOCK_TIME.exec(String(time || "").trim());
+  const hours = match ? Number(match[1]) : 0;
+  const minutes = match ? Number(match[2]) : 0;
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hours, minutes, 0, 0);
+}
+
+/**
+ * One slot per subject for a class. A class-specific timetable row wins over a
+ * school-wide row for the same subject.
+ */
+export function slotsForClass(schedules, className) {
+  const wanted = String(className ?? "");
+  const bySubject = new Map();
+  for (const row of schedules || []) {
+    if (!row?.subjectId || !row.paperDate) continue;
+    const rowClass = scheduleClassName(row.className);
+    const subjectClass = scheduleClassName(row.subjectClassName);
+    if (rowClass && rowClass !== wanted) continue;
+    if (!rowClass && subjectClass && subjectClass !== wanted) continue;
+    const specific = rowClass === wanted;
+    const existing = bySubject.get(row.subjectId);
+    if (existing?.specific && !specific) continue;
+    const startsAt = timetableInstant(row.paperDate, row.startTime);
+    if (startsAt == null) continue;
+    bySubject.set(row.subjectId, {
+      subjectId: row.subjectId,
+      subjectName: row.subjectName || "Subject",
+      className: wanted,
+      paperDate: row.paperDate,
+      startTime: row.startTime || null,
+      endTime: row.endTime || null,
+      startsAt,
+      specific,
+    });
+  }
+  return [...bySubject.values()].sort(
+    (a, b) => a.startsAt - b.startsAt || a.subjectName.localeCompare(b.subjectName)
+  );
+}
+
+function slotClose(slot) {
+  const end = slot.endTime ? timetableInstant(slot.paperDate, slot.endTime) : null;
+  if (end != null && end > slot.startsAt) return end;
+  return slot.startsAt + DAY_MS;
+}
+
+/**
+ * The one subject whose answer script can be uploaded now.
+ * It stays open from that paper's start until the next paper on the timetable starts.
+ * The last paper stays open until its end time, or for 24 hours when no end time is set.
+ */
+export function activeTimetableSlot(schedules, className, now = new Date()) {
+  const slots = slotsForClass(schedules, className);
+  if (!slots.length) {
+    return {
+      state: "missing",
+      error: "This exam has no timetable yet, so answer-script upload is not open.",
+      slot: null,
+      next: null,
+      opensAt: null,
+      closesAt: null,
+    };
+  }
+  const at = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  for (let index = 0; index < slots.length; index += 1) {
+    const slot = slots[index];
+    const next = slots[index + 1] || null;
+    if (at < slot.startsAt) {
+      return {
+        state: "scheduled",
+        error: `Upload for ${slot.subjectName} is not open yet.`,
+        slot: null,
+        next: slot,
+        opensAt: new Date(slot.startsAt).toISOString(),
+        closesAt: null,
+      };
+    }
+    const closesAt = next ? next.startsAt : slotClose(slot);
+    if (at < closesAt) {
+      return {
+        state: "open",
+        error: null,
+        slot,
+        next,
+        opensAt: new Date(slot.startsAt).toISOString(),
+        closesAt: new Date(closesAt).toISOString(),
+      };
+    }
+  }
+  return {
+    state: "closed",
+    error: "The exam timetable has no answer script open now.",
+    slot: null,
+    next: null,
+    opensAt: null,
+    closesAt: null,
+  };
+}
+
+/** Stored link span covering every paper on the exam timetable. */
+export function examTimetableBounds(schedules) {
+  const instants = [];
+  for (const row of schedules || []) {
+    const start = timetableInstant(row.paperDate, row.startTime);
+    if (start == null) continue;
+    const endRaw = row.endTime ? timetableInstant(row.paperDate, row.endTime) : null;
+    const end = endRaw != null && endRaw > start ? endRaw : start + DAY_MS;
+    instants.push({ start, end });
+  }
+  if (!instants.length) {
+    return { error: "Add papers to the exam timetable before sharing the student link." };
+  }
+  const opensAt = new Date(Math.min(...instants.map((item) => item.start)));
+  let closes = Math.max(...instants.map((item) => item.end));
+  if (closes - opensAt.getTime() < WINDOW_MIN_MS) closes = opensAt.getTime() + WINDOW_MIN_MS;
+  return { opensAt, closesAt: new Date(closes) };
+}
+
+export function timetableStatusForClasses(schedules, classNames, now = new Date()) {
+  return [...new Set((classNames || []).filter(Boolean))].map((className) => {
+    const active = activeTimetableSlot(schedules, className, now);
+    return {
+      className,
+      state: active.state,
+      subjectId: active.slot?.subjectId || active.next?.subjectId || null,
+      subjectName: active.slot?.subjectName || active.next?.subjectName || null,
+      opensAt: active.opensAt,
+      closesAt: active.closesAt,
+      message: active.error,
+    };
+  });
+}
+
 export function parseWindowInput(body) {
   const opensAt = new Date(body?.opensAt);
   const closesAt = new Date(body?.closesAt);

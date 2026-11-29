@@ -232,7 +232,7 @@ export default function ScriptPortal() {
         <p className="mt-1 text-sm text-ink-700/70">
           {meta?.schoolName ? `${meta.schoolName}. ` : ""}
           {meta?.examName ? `${meta.examName}. ` : ""}
-          Add a photo of each page. PDF files are not accepted.
+          Add a photo of each page for the subject on the exam timetable. Only that subject can be uploaded. PDF files are not accepted.
         </p>
         {meta?.opensAt && (
           <p className="mt-2 text-sm text-ink-700/80">

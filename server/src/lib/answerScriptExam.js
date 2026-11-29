@@ -67,6 +67,26 @@ export async function loadAnswerScriptExam(examId) {
       })
     : [];
   const usersById = new Map(users.map((user) => [user.id, user]));
+  const scheduleRows = await prisma.examPaperSchedule.findMany({
+    where: { examId },
+    select: {
+      subjectId: true,
+      className: true,
+      paperDate: true,
+      startTime: true,
+      endTime: true,
+      subject: { select: { name: true, className: true } },
+    },
+  });
+  const schedules = scheduleRows.map((row) => ({
+    subjectId: row.subjectId,
+    className: row.className,
+    paperDate: row.paperDate,
+    startTime: row.startTime,
+    endTime: row.endTime,
+    subjectName: row.subject?.name || "Subject",
+    subjectClassName: row.subject?.className || null,
+  }));
   const window = await prisma.answerScriptWindow.findUnique({ where: { examId } });
   const papers = await prisma.answerScriptPaper.findMany({
     where: { examId },
@@ -203,6 +223,7 @@ export async function loadAnswerScriptExam(examId) {
     enrollmentKeys,
     subjectsById,
     sectionsById,
+    schedules,
   };
 }
 
