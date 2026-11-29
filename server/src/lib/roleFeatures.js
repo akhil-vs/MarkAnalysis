@@ -13,6 +13,12 @@ export const FEATURE_CATALOG = [
   { id: "consolidated", label: "Consolidated lists", group: "Exam office", description: "Open and download consolidated mark lists." },
   { id: "hallTickets", label: "Hall tickets", group: "Exam office", description: "Create and print class hall tickets for an exam." },
   {
+    id: "answerScripts",
+    label: "Answer scripts",
+    group: "Exam office",
+    description: "Collect handwritten scripts, read the question paper, and mark each question.",
+  },
+  {
     id: "studentPhotos",
     label: "Student photos",
     group: "Exam office",
@@ -82,6 +88,7 @@ export const DEFAULT_FEATURES_BY_BASE_ROLE = {
     accessRequests: false,
     consolidated: true, // still gated by class-teacher status in nav/API
     hallTickets: true,
+    answerScripts: true,
     studentPhotos: true,
     audit: false,
     analysis: true,
@@ -108,6 +115,7 @@ export const DEFAULT_FEATURES_BY_BASE_ROLE = {
     accessRequests: true,
     consolidated: true,
     hallTickets: true,
+    answerScripts: true,
     studentPhotos: true,
     audit: true,
     analysis: true,

@@ -9,6 +9,8 @@ import { hasFeature, hasTimetableAccess } from "./lib/features.js";
 const Landing = lazy(() => import("./pages/Landing.jsx"));
 const Login = lazy(() => import("./pages/Login.jsx"));
 const Portal = lazy(() => import("./pages/Portal.jsx"));
+const ScriptPortal = lazy(() => import("./pages/ScriptPortal.jsx"));
+const AnswerScripts = lazy(() => import("./pages/AnswerScripts.jsx"));
 const Signup = lazy(() => import("./pages/Signup.jsx"));
 const RegisterSchool = lazy(() => import("./pages/RegisterSchool.jsx"));
 const RequestPilot = lazy(() => import("./pages/RequestPilot.jsx"));
@@ -162,6 +164,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/portal" element={<Portal />} />
+        <Route path="/script-portal" element={<ScriptPortal />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/register-school" element={<RegisterSchool />} />
         <Route path="/request-pilot" element={<RequestPilot />} />
@@ -172,6 +175,7 @@ export default function App() {
           <Route path="users" element={<Guarded route="users"><Users /></Guarded>} />
           <Route path="manage" element={<Guarded route="manage"><Manage /></Guarded>} />
           <Route path="exams" element={<Guarded route="exams"><Exams /></Guarded>} />
+          <Route path="answer-scripts" element={<Guarded route="answer-scripts"><AnswerScripts /></Guarded>} />
           <Route path="marks" element={<MarksEntry />} />
           <Route path="upload" element={<Guarded route="upload"><MarksUpload /></Guarded>} />
           <Route path="audit" element={<Guarded route="audit"><AuditLog /></Guarded>} />

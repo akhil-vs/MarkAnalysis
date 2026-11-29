@@ -1,0 +1,3548 @@
+[
+  {
+    "id": "createNativeEnumType.AnswerSchemeStatus",
+    "label": "Create enum type \"AnswerSchemeStatus\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "AnswerSchemeStatus"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"AnswerSchemeStatus\"",
+        "sql": "CREATE TYPE \"public\".\"AnswerSchemeStatus\" AS ENUM ('EMPTY', 'EXTRACTED', 'CONFIRMED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.AnswerScriptStatus",
+    "label": "Create enum type \"AnswerScriptStatus\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "AnswerScriptStatus"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"AnswerScriptStatus\"",
+        "sql": "CREATE TYPE \"public\".\"AnswerScriptStatus\" AS ENUM ('UPLOADED', 'MARKED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.AnswerValidation",
+    "label": "Create enum type \"AnswerValidation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "AnswerValidation"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"AnswerValidation\"",
+        "sql": "CREATE TYPE \"public\".\"AnswerValidation\" AS ENUM ('MATCH', 'PARTIAL', 'DOES_NOT_MATCH', 'NOT_ATTEMPTED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.ANSWER_WINDOW_CREATED",
+    "label": "Add value \"ANSWER_WINDOW_CREATED\" to enum type \"AuditAction\"",
+    "summary": "Adds value \"ANSWER_WINDOW_CREATED\" to enum type \"AuditAction\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "AuditAction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"AuditAction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "e"
+        ]
+      },
+      {
+        "description": "ensure value \"ANSWER_WINDOW_CREATED\" is absent from enum type \"AuditAction\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "ANSWER_WINDOW_CREATED"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"ANSWER_WINDOW_CREATED\" to enum type \"AuditAction\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE 'ANSWER_WINDOW_CREATED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"ANSWER_WINDOW_CREATED\" exists on enum type \"AuditAction\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "ANSWER_WINDOW_CREATED"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.ANSWER_WINDOW_UPDATED",
+    "label": "Add value \"ANSWER_WINDOW_UPDATED\" to enum type \"AuditAction\"",
+    "summary": "Adds value \"ANSWER_WINDOW_UPDATED\" to enum type \"AuditAction\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "AuditAction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"AuditAction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "e"
+        ]
+      },
+      {
+        "description": "ensure value \"ANSWER_WINDOW_UPDATED\" is absent from enum type \"AuditAction\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "ANSWER_WINDOW_UPDATED"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"ANSWER_WINDOW_UPDATED\" to enum type \"AuditAction\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE 'ANSWER_WINDOW_UPDATED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"ANSWER_WINDOW_UPDATED\" exists on enum type \"AuditAction\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "ANSWER_WINDOW_UPDATED"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.ANSWER_WINDOW_REVOKED",
+    "label": "Add value \"ANSWER_WINDOW_REVOKED\" to enum type \"AuditAction\"",
+    "summary": "Adds value \"ANSWER_WINDOW_REVOKED\" to enum type \"AuditAction\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "AuditAction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"AuditAction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "e"
+        ]
+      },
+      {
+        "description": "ensure value \"ANSWER_WINDOW_REVOKED\" is absent from enum type \"AuditAction\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "ANSWER_WINDOW_REVOKED"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"ANSWER_WINDOW_REVOKED\" to enum type \"AuditAction\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE 'ANSWER_WINDOW_REVOKED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"ANSWER_WINDOW_REVOKED\" exists on enum type \"AuditAction\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "ANSWER_WINDOW_REVOKED"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.ANSWER_SCHEME_CONFIRMED",
+    "label": "Add value \"ANSWER_SCHEME_CONFIRMED\" to enum type \"AuditAction\"",
+    "summary": "Adds value \"ANSWER_SCHEME_CONFIRMED\" to enum type \"AuditAction\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "AuditAction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"AuditAction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "e"
+        ]
+      },
+      {
+        "description": "ensure value \"ANSWER_SCHEME_CONFIRMED\" is absent from enum type \"AuditAction\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "ANSWER_SCHEME_CONFIRMED"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"ANSWER_SCHEME_CONFIRMED\" to enum type \"AuditAction\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE 'ANSWER_SCHEME_CONFIRMED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"ANSWER_SCHEME_CONFIRMED\" exists on enum type \"AuditAction\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "ANSWER_SCHEME_CONFIRMED"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.ANSWER_SCRIPT_SUBMITTED",
+    "label": "Add value \"ANSWER_SCRIPT_SUBMITTED\" to enum type \"AuditAction\"",
+    "summary": "Adds value \"ANSWER_SCRIPT_SUBMITTED\" to enum type \"AuditAction\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "AuditAction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"AuditAction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "e"
+        ]
+      },
+      {
+        "description": "ensure value \"ANSWER_SCRIPT_SUBMITTED\" is absent from enum type \"AuditAction\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "ANSWER_SCRIPT_SUBMITTED"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"ANSWER_SCRIPT_SUBMITTED\" to enum type \"AuditAction\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE 'ANSWER_SCRIPT_SUBMITTED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"ANSWER_SCRIPT_SUBMITTED\" exists on enum type \"AuditAction\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "ANSWER_SCRIPT_SUBMITTED"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.ANSWER_MARKS_SAVED",
+    "label": "Add value \"ANSWER_MARKS_SAVED\" to enum type \"AuditAction\"",
+    "summary": "Adds value \"ANSWER_MARKS_SAVED\" to enum type \"AuditAction\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "AuditAction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"AuditAction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "e"
+        ]
+      },
+      {
+        "description": "ensure value \"ANSWER_MARKS_SAVED\" is absent from enum type \"AuditAction\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "ANSWER_MARKS_SAVED"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"ANSWER_MARKS_SAVED\" to enum type \"AuditAction\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE 'ANSWER_MARKS_SAVED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"ANSWER_MARKS_SAVED\" exists on enum type \"AuditAction\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AuditAction",
+          "ANSWER_MARKS_SAVED"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.AnswerScript",
+    "label": "Create table \"AnswerScript\"",
+    "summary": "Creates table \"AnswerScript\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AnswerScript\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AnswerScript\"",
+        "sql": "CREATE TABLE \"public\".\"AnswerScript\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"examId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"paperId\" text NOT NULL,\n  \"status\" \"AnswerScriptStatus\" DEFAULT 'UPLOADED'::\"AnswerScriptStatus\" NOT NULL,\n  \"studentId\" text NOT NULL,\n  \"subjectId\" text NOT NULL,\n  \"submittedAt\" timestamptz,\n  \"tenantId\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AnswerScript\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.AnswerScriptMark",
+    "label": "Create table \"AnswerScriptMark\"",
+    "summary": "Creates table \"AnswerScriptMark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AnswerScriptMark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AnswerScriptMark\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AnswerScriptMark\"",
+        "sql": "CREATE TABLE \"public\".\"AnswerScriptMark\" (\n  \"id\" text NOT NULL,\n  \"markedById\" text NOT NULL,\n  \"marksObtained\" float8,\n  \"note\" text,\n  \"questionId\" text NOT NULL,\n  \"scriptId\" text NOT NULL,\n  \"tenantId\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"validation\" \"AnswerValidation\",\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AnswerScriptMark\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.AnswerScriptPage",
+    "label": "Create table \"AnswerScriptPage\"",
+    "summary": "Creates table \"AnswerScriptPage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AnswerScriptPage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AnswerScriptPage\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPage\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AnswerScriptPage\"",
+        "sql": "CREATE TABLE \"public\".\"AnswerScriptPage\" (\n  \"byteSize\" int4 NOT NULL,\n  \"bytes\" bytea,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"mimeType\" text NOT NULL,\n  \"scriptId\" text NOT NULL,\n  \"sortOrder\" int4 NOT NULL,\n  \"storageKey\" text,\n  \"tenantId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AnswerScriptPage\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPage\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.AnswerScriptPaper",
+    "label": "Create table \"AnswerScriptPaper\"",
+    "summary": "Creates table \"AnswerScriptPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AnswerScriptPaper\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AnswerScriptPaper\"",
+        "sql": "CREATE TABLE \"public\".\"AnswerScriptPaper\" (\n  \"aiError\" text,\n  \"aiModel\" text,\n  \"aiReadAt\" timestamptz,\n  \"closesAt\" timestamptz,\n  \"confirmedAt\" timestamptz,\n  \"confirmedById\" text,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"examId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"opensAt\" timestamptz,\n  \"schemeStatus\" \"AnswerSchemeStatus\" DEFAULT 'EMPTY'::\"AnswerSchemeStatus\" NOT NULL,\n  \"subjectId\" text NOT NULL,\n  \"tenantId\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  \"windowId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AnswerScriptPaper\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.AnswerScriptPaperFile",
+    "label": "Create table \"AnswerScriptPaperFile\"",
+    "summary": "Creates table \"AnswerScriptPaperFile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AnswerScriptPaperFile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AnswerScriptPaperFile\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaperFile\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AnswerScriptPaperFile\"",
+        "sql": "CREATE TABLE \"public\".\"AnswerScriptPaperFile\" (\n  \"byteSize\" int4 NOT NULL,\n  \"bytes\" bytea,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"mimeType\" text NOT NULL,\n  \"originalName\" text,\n  \"paperId\" text NOT NULL,\n  \"sortOrder\" int4 NOT NULL,\n  \"storageKey\" text,\n  \"tenantId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AnswerScriptPaperFile\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaperFile\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.AnswerScriptQuestion",
+    "label": "Create table \"AnswerScriptQuestion\"",
+    "summary": "Creates table \"AnswerScriptQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AnswerScriptQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AnswerScriptQuestion\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptQuestion\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AnswerScriptQuestion\"",
+        "sql": "CREATE TABLE \"public\".\"AnswerScriptQuestion\" (\n  \"expectedAnswer\" text,\n  \"id\" text NOT NULL,\n  \"label\" text NOT NULL,\n  \"markingPoints\" jsonb,\n  \"maxMarks\" float8 NOT NULL,\n  \"paperId\" text NOT NULL,\n  \"prompt\" text NOT NULL,\n  \"sortOrder\" int4 NOT NULL,\n  \"tenantId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AnswerScriptQuestion\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptQuestion\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.AnswerScriptWindow",
+    "label": "Create table \"AnswerScriptWindow\"",
+    "summary": "Creates table \"AnswerScriptWindow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AnswerScriptWindow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AnswerScriptWindow\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AnswerScriptWindow\"",
+        "sql": "CREATE TABLE \"public\".\"AnswerScriptWindow\" (\n  \"closesAt\" timestamptz NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"createdById\" text NOT NULL,\n  \"examId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"opensAt\" timestamptz NOT NULL,\n  \"revokedAt\" timestamptz,\n  \"tenantId\" text NOT NULL,\n  \"tokenHash\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AnswerScriptWindow\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.School.logoStorageKey",
+    "label": "Add column \"logoStorageKey\" to \"School\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "logoStorageKey",
+        "table": "School"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"logoStorageKey\" is missing",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"logoStorageKey\"",
+        "sql": "ALTER TABLE \"public\".\"School\" ADD COLUMN IF NOT EXISTS \"logoStorageKey\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"logoStorageKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "School",
+          "logoStorageKey"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.School.privacySettings",
+    "label": "Add column \"privacySettings\" to \"School\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "privacySettings",
+        "table": "School"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"privacySettings\" is missing",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"privacySettings\"",
+        "sql": "ALTER TABLE \"public\".\"School\" ADD COLUMN IF NOT EXISTS \"privacySettings\" jsonb"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"privacySettings\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "School",
+          "privacySettings"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Student.photoStorageKey",
+    "label": "Add column \"photoStorageKey\" to \"Student\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "photoStorageKey",
+        "table": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"photoStorageKey\" is missing",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"photoStorageKey\"",
+        "sql": "ALTER TABLE \"public\".\"Student\" ADD COLUMN IF NOT EXISTS \"photoStorageKey\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"photoStorageKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Student",
+          "photoStorageKey"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.AnswerScript.AnswerScript_studentId_subjectId_examId_key",
+    "label": "Add unique constraint on \"AnswerScript\" (studentId, subjectId, examId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "AnswerScript_studentId_subjectId_examId_key",
+        "table": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AnswerScript_studentId_subjectId_examId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScript_studentId_subjectId_examId_key",
+          "public",
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"AnswerScript_studentId_subjectId_examId_key\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScript\" ADD CONSTRAINT \"AnswerScript_studentId_subjectId_examId_key\" UNIQUE (\"studentId\", \"subjectId\", \"examId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"AnswerScript_studentId_subjectId_examId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScript_studentId_subjectId_examId_key",
+          "public",
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.AnswerScriptMark.AnswerScriptMark_scriptId_questionId_key",
+    "label": "Add unique constraint on \"AnswerScriptMark\" (scriptId, questionId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "AnswerScriptMark_scriptId_questionId_key",
+        "table": "AnswerScriptMark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AnswerScriptMark_scriptId_questionId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_scriptId_questionId_key",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"AnswerScriptMark_scriptId_questionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptMark\" ADD CONSTRAINT \"AnswerScriptMark_scriptId_questionId_key\" UNIQUE (\"scriptId\", \"questionId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"AnswerScriptMark_scriptId_questionId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_scriptId_questionId_key",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.AnswerScriptPaper.AnswerScriptPaper_examId_subjectId_key",
+    "label": "Add unique constraint on \"AnswerScriptPaper\" (examId, subjectId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "AnswerScriptPaper_examId_subjectId_key",
+        "table": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AnswerScriptPaper_examId_subjectId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaper_examId_subjectId_key",
+          "public",
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"AnswerScriptPaper_examId_subjectId_key\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptPaper\" ADD CONSTRAINT \"AnswerScriptPaper_examId_subjectId_key\" UNIQUE (\"examId\", \"subjectId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"AnswerScriptPaper_examId_subjectId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaper_examId_subjectId_key",
+          "public",
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.AnswerScriptQuestion.AnswerScriptQuestion_paperId_label_key",
+    "label": "Add unique constraint on \"AnswerScriptQuestion\" (paperId, label)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "AnswerScriptQuestion_paperId_label_key",
+        "table": "AnswerScriptQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AnswerScriptQuestion_paperId_label_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptQuestion_paperId_label_key",
+          "public",
+          "\"public\".\"AnswerScriptQuestion\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"AnswerScriptQuestion_paperId_label_key\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptQuestion\" ADD CONSTRAINT \"AnswerScriptQuestion_paperId_label_key\" UNIQUE (\"paperId\", \"label\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"AnswerScriptQuestion_paperId_label_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptQuestion_paperId_label_key",
+          "public",
+          "\"public\".\"AnswerScriptQuestion\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.AnswerScriptWindow.AnswerScriptWindow_examId_key",
+    "label": "Add unique constraint on \"AnswerScriptWindow\" (examId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "AnswerScriptWindow_examId_key",
+        "table": "AnswerScriptWindow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AnswerScriptWindow_examId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_examId_key",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"AnswerScriptWindow_examId_key\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptWindow\" ADD CONSTRAINT \"AnswerScriptWindow_examId_key\" UNIQUE (\"examId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"AnswerScriptWindow_examId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_examId_key",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.AnswerScriptWindow.AnswerScriptWindow_tokenHash_key",
+    "label": "Add unique constraint on \"AnswerScriptWindow\" (tokenHash)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "AnswerScriptWindow_tokenHash_key",
+        "table": "AnswerScriptWindow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AnswerScriptWindow_tokenHash_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_tokenHash_key",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"AnswerScriptWindow_tokenHash_key\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptWindow\" ADD CONSTRAINT \"AnswerScriptWindow_tokenHash_key\" UNIQUE (\"tokenHash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"AnswerScriptWindow_tokenHash_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_tokenHash_key",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScript.AnswerScript_examId_idx_a57bdadd",
+    "label": "Create index \"AnswerScript_examId_idx_a57bdadd\" on \"AnswerScript\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScript_examId_idx_a57bdadd",
+        "table": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScript_examId_idx_a57bdadd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript_examId_idx_a57bdadd\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScript_examId_idx_a57bdadd\"",
+        "sql": "CREATE INDEX \"AnswerScript_examId_idx_a57bdadd\" ON \"public\".\"AnswerScript\" (\"examId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScript_examId_idx_a57bdadd\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript_examId_idx_a57bdadd\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScript.AnswerScript_paperId_idx_7a142489",
+    "label": "Create index \"AnswerScript_paperId_idx_7a142489\" on \"AnswerScript\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScript_paperId_idx_7a142489",
+        "table": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScript_paperId_idx_7a142489\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript_paperId_idx_7a142489\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScript_paperId_idx_7a142489\"",
+        "sql": "CREATE INDEX \"AnswerScript_paperId_idx_7a142489\" ON \"public\".\"AnswerScript\" (\"paperId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScript_paperId_idx_7a142489\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript_paperId_idx_7a142489\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScript.AnswerScript_studentId_idx_bf255322",
+    "label": "Create index \"AnswerScript_studentId_idx_bf255322\" on \"AnswerScript\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScript_studentId_idx_bf255322",
+        "table": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScript_studentId_idx_bf255322\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript_studentId_idx_bf255322\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScript_studentId_idx_bf255322\"",
+        "sql": "CREATE INDEX \"AnswerScript_studentId_idx_bf255322\" ON \"public\".\"AnswerScript\" (\"studentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScript_studentId_idx_bf255322\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript_studentId_idx_bf255322\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScript.AnswerScript_subjectId_idx_84df2a1d",
+    "label": "Create index \"AnswerScript_subjectId_idx_84df2a1d\" on \"AnswerScript\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScript_subjectId_idx_84df2a1d",
+        "table": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScript_subjectId_idx_84df2a1d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript_subjectId_idx_84df2a1d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScript_subjectId_idx_84df2a1d\"",
+        "sql": "CREATE INDEX \"AnswerScript_subjectId_idx_84df2a1d\" ON \"public\".\"AnswerScript\" (\"subjectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScript_subjectId_idx_84df2a1d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript_subjectId_idx_84df2a1d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScript.AnswerScript_tenantId_examId_subjectId_idx_9fea8a6c",
+    "label": "Create index \"AnswerScript_tenantId_examId_subjectId_idx_9fea8a6c\" on \"AnswerScript\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScript_tenantId_examId_subjectId_idx_9fea8a6c",
+        "table": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScript_tenantId_examId_subjectId_idx_9fea8a6c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript_tenantId_examId_subjectId_idx_9fea8a6c\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScript_tenantId_examId_subjectId_idx_9fea8a6c\"",
+        "sql": "CREATE INDEX \"AnswerScript_tenantId_examId_subjectId_idx_9fea8a6c\" ON \"public\".\"AnswerScript\" (\"tenantId\", \"examId\", \"subjectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScript_tenantId_examId_subjectId_idx_9fea8a6c\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript_tenantId_examId_subjectId_idx_9fea8a6c\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScript.AnswerScript_tenantId_idx_c93ed4f1",
+    "label": "Create index \"AnswerScript_tenantId_idx_c93ed4f1\" on \"AnswerScript\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScript_tenantId_idx_c93ed4f1",
+        "table": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScript_tenantId_idx_c93ed4f1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScript_tenantId_idx_c93ed4f1\"",
+        "sql": "CREATE INDEX \"AnswerScript_tenantId_idx_c93ed4f1\" ON \"public\".\"AnswerScript\" (\"tenantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScript_tenantId_idx_c93ed4f1\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScript_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptMark.AnswerScriptMark_markedById_idx_114ec907",
+    "label": "Create index \"AnswerScriptMark_markedById_idx_114ec907\" on \"AnswerScriptMark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptMark_markedById_idx_114ec907",
+        "table": "AnswerScriptMark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptMark_markedById_idx_114ec907\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptMark_markedById_idx_114ec907\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptMark_markedById_idx_114ec907\"",
+        "sql": "CREATE INDEX \"AnswerScriptMark_markedById_idx_114ec907\" ON \"public\".\"AnswerScriptMark\" (\"markedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptMark_markedById_idx_114ec907\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptMark_markedById_idx_114ec907\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptMark.AnswerScriptMark_questionId_idx_fdb42076",
+    "label": "Create index \"AnswerScriptMark_questionId_idx_fdb42076\" on \"AnswerScriptMark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptMark_questionId_idx_fdb42076",
+        "table": "AnswerScriptMark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptMark_questionId_idx_fdb42076\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptMark_questionId_idx_fdb42076\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptMark_questionId_idx_fdb42076\"",
+        "sql": "CREATE INDEX \"AnswerScriptMark_questionId_idx_fdb42076\" ON \"public\".\"AnswerScriptMark\" (\"questionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptMark_questionId_idx_fdb42076\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptMark_questionId_idx_fdb42076\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptMark.AnswerScriptMark_scriptId_idx_e419786a",
+    "label": "Create index \"AnswerScriptMark_scriptId_idx_e419786a\" on \"AnswerScriptMark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptMark_scriptId_idx_e419786a",
+        "table": "AnswerScriptMark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptMark_scriptId_idx_e419786a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptMark_scriptId_idx_e419786a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptMark_scriptId_idx_e419786a\"",
+        "sql": "CREATE INDEX \"AnswerScriptMark_scriptId_idx_e419786a\" ON \"public\".\"AnswerScriptMark\" (\"scriptId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptMark_scriptId_idx_e419786a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptMark_scriptId_idx_e419786a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptMark.AnswerScriptMark_tenantId_idx_c93ed4f1",
+    "label": "Create index \"AnswerScriptMark_tenantId_idx_c93ed4f1\" on \"AnswerScriptMark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptMark_tenantId_idx_c93ed4f1",
+        "table": "AnswerScriptMark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptMark_tenantId_idx_c93ed4f1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptMark_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptMark_tenantId_idx_c93ed4f1\"",
+        "sql": "CREATE INDEX \"AnswerScriptMark_tenantId_idx_c93ed4f1\" ON \"public\".\"AnswerScriptMark\" (\"tenantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptMark_tenantId_idx_c93ed4f1\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptMark_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptPage.AnswerScriptPage_scriptId_idx_e419786a",
+    "label": "Create index \"AnswerScriptPage_scriptId_idx_e419786a\" on \"AnswerScriptPage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptPage_scriptId_idx_e419786a",
+        "table": "AnswerScriptPage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptPage_scriptId_idx_e419786a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPage_scriptId_idx_e419786a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptPage_scriptId_idx_e419786a\"",
+        "sql": "CREATE INDEX \"AnswerScriptPage_scriptId_idx_e419786a\" ON \"public\".\"AnswerScriptPage\" (\"scriptId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptPage_scriptId_idx_e419786a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPage_scriptId_idx_e419786a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptPage.AnswerScriptPage_scriptId_sortOrder_idx_e7b47d7d",
+    "label": "Create index \"AnswerScriptPage_scriptId_sortOrder_idx_e7b47d7d\" on \"AnswerScriptPage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptPage_scriptId_sortOrder_idx_e7b47d7d",
+        "table": "AnswerScriptPage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptPage_scriptId_sortOrder_idx_e7b47d7d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPage_scriptId_sortOrder_idx_e7b47d7d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptPage_scriptId_sortOrder_idx_e7b47d7d\"",
+        "sql": "CREATE INDEX \"AnswerScriptPage_scriptId_sortOrder_idx_e7b47d7d\" ON \"public\".\"AnswerScriptPage\" (\"scriptId\", \"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptPage_scriptId_sortOrder_idx_e7b47d7d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPage_scriptId_sortOrder_idx_e7b47d7d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptPage.AnswerScriptPage_tenantId_idx_c93ed4f1",
+    "label": "Create index \"AnswerScriptPage_tenantId_idx_c93ed4f1\" on \"AnswerScriptPage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptPage_tenantId_idx_c93ed4f1",
+        "table": "AnswerScriptPage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptPage_tenantId_idx_c93ed4f1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPage_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptPage_tenantId_idx_c93ed4f1\"",
+        "sql": "CREATE INDEX \"AnswerScriptPage_tenantId_idx_c93ed4f1\" ON \"public\".\"AnswerScriptPage\" (\"tenantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptPage_tenantId_idx_c93ed4f1\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPage_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptPaper.AnswerScriptPaper_confirmedById_idx_bf02ea5f",
+    "label": "Create index \"AnswerScriptPaper_confirmedById_idx_bf02ea5f\" on \"AnswerScriptPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptPaper_confirmedById_idx_bf02ea5f",
+        "table": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptPaper_confirmedById_idx_bf02ea5f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper_confirmedById_idx_bf02ea5f\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptPaper_confirmedById_idx_bf02ea5f\"",
+        "sql": "CREATE INDEX \"AnswerScriptPaper_confirmedById_idx_bf02ea5f\" ON \"public\".\"AnswerScriptPaper\" (\"confirmedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptPaper_confirmedById_idx_bf02ea5f\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper_confirmedById_idx_bf02ea5f\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptPaper.AnswerScriptPaper_examId_idx_a57bdadd",
+    "label": "Create index \"AnswerScriptPaper_examId_idx_a57bdadd\" on \"AnswerScriptPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptPaper_examId_idx_a57bdadd",
+        "table": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptPaper_examId_idx_a57bdadd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper_examId_idx_a57bdadd\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptPaper_examId_idx_a57bdadd\"",
+        "sql": "CREATE INDEX \"AnswerScriptPaper_examId_idx_a57bdadd\" ON \"public\".\"AnswerScriptPaper\" (\"examId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptPaper_examId_idx_a57bdadd\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper_examId_idx_a57bdadd\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptPaper.AnswerScriptPaper_subjectId_idx_84df2a1d",
+    "label": "Create index \"AnswerScriptPaper_subjectId_idx_84df2a1d\" on \"AnswerScriptPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptPaper_subjectId_idx_84df2a1d",
+        "table": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptPaper_subjectId_idx_84df2a1d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper_subjectId_idx_84df2a1d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptPaper_subjectId_idx_84df2a1d\"",
+        "sql": "CREATE INDEX \"AnswerScriptPaper_subjectId_idx_84df2a1d\" ON \"public\".\"AnswerScriptPaper\" (\"subjectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptPaper_subjectId_idx_84df2a1d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper_subjectId_idx_84df2a1d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptPaper.AnswerScriptPaper_tenantId_examId_idx_b62d70cd",
+    "label": "Create index \"AnswerScriptPaper_tenantId_examId_idx_b62d70cd\" on \"AnswerScriptPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptPaper_tenantId_examId_idx_b62d70cd",
+        "table": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptPaper_tenantId_examId_idx_b62d70cd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper_tenantId_examId_idx_b62d70cd\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptPaper_tenantId_examId_idx_b62d70cd\"",
+        "sql": "CREATE INDEX \"AnswerScriptPaper_tenantId_examId_idx_b62d70cd\" ON \"public\".\"AnswerScriptPaper\" (\"tenantId\", \"examId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptPaper_tenantId_examId_idx_b62d70cd\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper_tenantId_examId_idx_b62d70cd\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptPaper.AnswerScriptPaper_tenantId_idx_c93ed4f1",
+    "label": "Create index \"AnswerScriptPaper_tenantId_idx_c93ed4f1\" on \"AnswerScriptPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptPaper_tenantId_idx_c93ed4f1",
+        "table": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptPaper_tenantId_idx_c93ed4f1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptPaper_tenantId_idx_c93ed4f1\"",
+        "sql": "CREATE INDEX \"AnswerScriptPaper_tenantId_idx_c93ed4f1\" ON \"public\".\"AnswerScriptPaper\" (\"tenantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptPaper_tenantId_idx_c93ed4f1\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptPaper.AnswerScriptPaper_windowId_idx_8f811104",
+    "label": "Create index \"AnswerScriptPaper_windowId_idx_8f811104\" on \"AnswerScriptPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptPaper_windowId_idx_8f811104",
+        "table": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptPaper_windowId_idx_8f811104\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper_windowId_idx_8f811104\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptPaper_windowId_idx_8f811104\"",
+        "sql": "CREATE INDEX \"AnswerScriptPaper_windowId_idx_8f811104\" ON \"public\".\"AnswerScriptPaper\" (\"windowId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptPaper_windowId_idx_8f811104\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaper_windowId_idx_8f811104\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptPaperFile.AnswerScriptPaperFile_paperId_idx_7a142489",
+    "label": "Create index \"AnswerScriptPaperFile_paperId_idx_7a142489\" on \"AnswerScriptPaperFile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptPaperFile_paperId_idx_7a142489",
+        "table": "AnswerScriptPaperFile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptPaperFile_paperId_idx_7a142489\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaperFile_paperId_idx_7a142489\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptPaperFile_paperId_idx_7a142489\"",
+        "sql": "CREATE INDEX \"AnswerScriptPaperFile_paperId_idx_7a142489\" ON \"public\".\"AnswerScriptPaperFile\" (\"paperId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptPaperFile_paperId_idx_7a142489\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaperFile_paperId_idx_7a142489\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptPaperFile.AnswerScriptPaperFile_paperId_sortOrder_idx_2b6e3074",
+    "label": "Create index \"AnswerScriptPaperFile_paperId_sortOrder_idx_2b6e3074\" on \"AnswerScriptPaperFile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptPaperFile_paperId_sortOrder_idx_2b6e3074",
+        "table": "AnswerScriptPaperFile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptPaperFile_paperId_sortOrder_idx_2b6e3074\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaperFile_paperId_sortOrder_idx_2b6e3074\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptPaperFile_paperId_sortOrder_idx_2b6e3074\"",
+        "sql": "CREATE INDEX \"AnswerScriptPaperFile_paperId_sortOrder_idx_2b6e3074\" ON \"public\".\"AnswerScriptPaperFile\" (\"paperId\", \"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptPaperFile_paperId_sortOrder_idx_2b6e3074\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaperFile_paperId_sortOrder_idx_2b6e3074\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptPaperFile.AnswerScriptPaperFile_tenantId_idx_c93ed4f1",
+    "label": "Create index \"AnswerScriptPaperFile_tenantId_idx_c93ed4f1\" on \"AnswerScriptPaperFile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptPaperFile_tenantId_idx_c93ed4f1",
+        "table": "AnswerScriptPaperFile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptPaperFile_tenantId_idx_c93ed4f1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaperFile_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptPaperFile_tenantId_idx_c93ed4f1\"",
+        "sql": "CREATE INDEX \"AnswerScriptPaperFile_tenantId_idx_c93ed4f1\" ON \"public\".\"AnswerScriptPaperFile\" (\"tenantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptPaperFile_tenantId_idx_c93ed4f1\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptPaperFile_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptQuestion.AnswerScriptQuestion_paperId_idx_7a142489",
+    "label": "Create index \"AnswerScriptQuestion_paperId_idx_7a142489\" on \"AnswerScriptQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptQuestion_paperId_idx_7a142489",
+        "table": "AnswerScriptQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptQuestion_paperId_idx_7a142489\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptQuestion_paperId_idx_7a142489\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptQuestion_paperId_idx_7a142489\"",
+        "sql": "CREATE INDEX \"AnswerScriptQuestion_paperId_idx_7a142489\" ON \"public\".\"AnswerScriptQuestion\" (\"paperId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptQuestion_paperId_idx_7a142489\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptQuestion_paperId_idx_7a142489\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptQuestion.AnswerScriptQuestion_tenantId_idx_c93ed4f1",
+    "label": "Create index \"AnswerScriptQuestion_tenantId_idx_c93ed4f1\" on \"AnswerScriptQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptQuestion_tenantId_idx_c93ed4f1",
+        "table": "AnswerScriptQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptQuestion_tenantId_idx_c93ed4f1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptQuestion_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptQuestion_tenantId_idx_c93ed4f1\"",
+        "sql": "CREATE INDEX \"AnswerScriptQuestion_tenantId_idx_c93ed4f1\" ON \"public\".\"AnswerScriptQuestion\" (\"tenantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptQuestion_tenantId_idx_c93ed4f1\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptQuestion_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptWindow.AnswerScriptWindow_createdById_idx_8bf640ed",
+    "label": "Create index \"AnswerScriptWindow_createdById_idx_8bf640ed\" on \"AnswerScriptWindow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptWindow_createdById_idx_8bf640ed",
+        "table": "AnswerScriptWindow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptWindow_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptWindow_createdById_idx_8bf640ed\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptWindow_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"AnswerScriptWindow_createdById_idx_8bf640ed\" ON \"public\".\"AnswerScriptWindow\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptWindow_createdById_idx_8bf640ed\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptWindow_createdById_idx_8bf640ed\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AnswerScriptWindow.AnswerScriptWindow_tenantId_idx_c93ed4f1",
+    "label": "Create index \"AnswerScriptWindow_tenantId_idx_c93ed4f1\" on \"AnswerScriptWindow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AnswerScriptWindow_tenantId_idx_c93ed4f1",
+        "table": "AnswerScriptWindow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AnswerScriptWindow_tenantId_idx_c93ed4f1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptWindow_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AnswerScriptWindow_tenantId_idx_c93ed4f1\"",
+        "sql": "CREATE INDEX \"AnswerScriptWindow_tenantId_idx_c93ed4f1\" ON \"public\".\"AnswerScriptWindow\" (\"tenantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AnswerScriptWindow_tenantId_idx_c93ed4f1\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AnswerScriptWindow_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Mark.Mark_enteredById_status_examId_idx_239fe39d",
+    "label": "Create index \"Mark_enteredById_status_examId_idx_239fe39d\" on \"Mark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Mark_enteredById_status_examId_idx_239fe39d",
+        "table": "Mark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Mark_enteredById_status_examId_idx_239fe39d\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Mark_enteredById_status_examId_idx_239fe39d\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"Mark_enteredById_status_examId_idx_239fe39d\" ON \"public\".\"Mark\" (\"enteredById\", \"status\", \"examId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Mark_enteredById_status_examId_idx_239fe39d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Mark_enteredById_status_examId_idx_239fe39d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Mark.Mark_examId_status_studentId_idx_02464b9b",
+    "label": "Create index \"Mark_examId_status_studentId_idx_02464b9b\" on \"Mark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Mark_examId_status_studentId_idx_02464b9b",
+        "table": "Mark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Mark_examId_status_studentId_idx_02464b9b\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Mark_examId_status_studentId_idx_02464b9b\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"Mark_examId_status_studentId_idx_02464b9b\" ON \"public\".\"Mark\" (\"examId\", \"status\", \"studentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Mark_examId_status_studentId_idx_02464b9b\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Mark_examId_status_studentId_idx_02464b9b\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Mark.Mark_examId_subjectId_status_idx_4ae4a212",
+    "label": "Create index \"Mark_examId_subjectId_status_idx_4ae4a212\" on \"Mark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Mark_examId_subjectId_status_idx_4ae4a212",
+        "table": "Mark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Mark_examId_subjectId_status_idx_4ae4a212\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Mark_examId_subjectId_status_idx_4ae4a212\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"Mark_examId_subjectId_status_idx_4ae4a212\" ON \"public\".\"Mark\" (\"examId\", \"subjectId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Mark_examId_subjectId_status_idx_4ae4a212\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Mark_examId_subjectId_status_idx_4ae4a212\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Mark.Mark_status_examId_subjectId_studentId_idx_4410d6f8",
+    "label": "Create index \"Mark_status_examId_subjectId_studentId_idx_4410d6f8\" on \"Mark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Mark_status_examId_subjectId_studentId_idx_4410d6f8",
+        "table": "Mark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Mark_status_examId_subjectId_studentId_idx_4410d6f8\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Mark_status_examId_subjectId_studentId_idx_4410d6f8\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"Mark_status_examId_subjectId_studentId_idx_4410d6f8\" ON \"public\".\"Mark\" (\"status\", \"examId\", \"subjectId\", \"studentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Mark_status_examId_subjectId_studentId_idx_4410d6f8\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Mark_status_examId_subjectId_studentId_idx_4410d6f8\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Mark.Mark_studentId_examId_idx_0e0772d8",
+    "label": "Create index \"Mark_studentId_examId_idx_0e0772d8\" on \"Mark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Mark_studentId_examId_idx_0e0772d8",
+        "table": "Mark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Mark_studentId_examId_idx_0e0772d8\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Mark_studentId_examId_idx_0e0772d8\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"Mark_studentId_examId_idx_0e0772d8\" ON \"public\".\"Mark\" (\"studentId\", \"examId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Mark_studentId_examId_idx_0e0772d8\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Mark_studentId_examId_idx_0e0772d8\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Mark.Mark_subjectId_examId_status_idx_1364a391",
+    "label": "Create index \"Mark_subjectId_examId_status_idx_1364a391\" on \"Mark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Mark_subjectId_examId_status_idx_1364a391",
+        "table": "Mark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Mark_subjectId_examId_status_idx_1364a391\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Mark_subjectId_examId_status_idx_1364a391\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"Mark_subjectId_examId_status_idx_1364a391\" ON \"public\".\"Mark\" (\"subjectId\", \"examId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Mark_subjectId_examId_status_idx_1364a391\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Mark_subjectId_examId_status_idx_1364a391\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MarkAudit.MarkAudit_changedById_timestamp_idx_cb284813",
+    "label": "Create index \"MarkAudit_changedById_timestamp_idx_cb284813\" on \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MarkAudit_changedById_timestamp_idx_cb284813",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MarkAudit_changedById_timestamp_idx_cb284813\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MarkAudit_changedById_timestamp_idx_cb284813\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"MarkAudit_changedById_timestamp_idx_cb284813\" ON \"public\".\"MarkAudit\" (\"changedById\", \"timestamp\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MarkAudit_changedById_timestamp_idx_cb284813\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarkAudit_changedById_timestamp_idx_cb284813\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MarkAudit.MarkAudit_tenantId_timestamp_idx_699dc902",
+    "label": "Create index \"MarkAudit_tenantId_timestamp_idx_699dc902\" on \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MarkAudit_tenantId_timestamp_idx_699dc902",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MarkAudit_tenantId_timestamp_idx_699dc902\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MarkAudit_tenantId_timestamp_idx_699dc902\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"MarkAudit_tenantId_timestamp_idx_699dc902\" ON \"public\".\"MarkAudit\" (\"tenantId\", \"timestamp\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MarkAudit_tenantId_timestamp_idx_699dc902\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarkAudit_tenantId_timestamp_idx_699dc902\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MarkAudit.MarkAudit_timestamp_idx_a2429bb8",
+    "label": "Create index \"MarkAudit_timestamp_idx_a2429bb8\" on \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MarkAudit_timestamp_idx_a2429bb8",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MarkAudit_timestamp_idx_a2429bb8\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MarkAudit_timestamp_idx_a2429bb8\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"MarkAudit_timestamp_idx_a2429bb8\" ON \"public\".\"MarkAudit\" (\"timestamp\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MarkAudit_timestamp_idx_a2429bb8\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarkAudit_timestamp_idx_a2429bb8\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Student.Student_classSectionId_status_idx_5d63d2bf",
+    "label": "Create index \"Student_classSectionId_status_idx_5d63d2bf\" on \"Student\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Student_classSectionId_status_idx_5d63d2bf",
+        "table": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Student_classSectionId_status_idx_5d63d2bf\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Student_classSectionId_status_idx_5d63d2bf\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"Student_classSectionId_status_idx_5d63d2bf\" ON \"public\".\"Student\" (\"classSectionId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Student_classSectionId_status_idx_5d63d2bf\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Student_classSectionId_status_idx_5d63d2bf\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Student.Student_status_academicYear_idx_cc1bdaeb",
+    "label": "Create index \"Student_status_academicYear_idx_cc1bdaeb\" on \"Student\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Student_status_academicYear_idx_cc1bdaeb",
+        "table": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Student_status_academicYear_idx_cc1bdaeb\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Student_status_academicYear_idx_cc1bdaeb\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"Student_status_academicYear_idx_cc1bdaeb\" ON \"public\".\"Student\" (\"status\", \"academicYear\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Student_status_academicYear_idx_cc1bdaeb\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Student_status_academicYear_idx_cc1bdaeb\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Student.Student_tenantId_status_idx_d3d04256",
+    "label": "Create index \"Student_tenantId_status_idx_d3d04256\" on \"Student\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Student_tenantId_status_idx_d3d04256",
+        "table": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Student_tenantId_status_idx_d3d04256\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Student_tenantId_status_idx_d3d04256\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"Student_tenantId_status_idx_d3d04256\" ON \"public\".\"Student\" (\"tenantId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Student_tenantId_status_idx_d3d04256\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Student_tenantId_status_idx_d3d04256\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TeacherAssignment.TeacherAssignment_classSectionId_subjectId_idx_90b1ca64",
+    "label": "Create index \"TeacherAssignment_classSectionId_subjectId_idx_90b1ca64\" on \"TeacherAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TeacherAssignment_classSectionId_subjectId_idx_90b1ca64",
+        "table": "TeacherAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TeacherAssignment_classSectionId_subjectId_idx_90b1ca64\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TeacherAssignment_classSectionId_subjectId_idx_90b1ca64\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"TeacherAssignment_classSectionId_subjectId_idx_90b1ca64\" ON \"public\".\"TeacherAssignment\" (\"classSectionId\", \"subjectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TeacherAssignment_classSectionId_subjectId_idx_90b1ca64\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherAssignment_classSectionId_subjectId_idx_90b1ca64\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TeacherAssignment.TeacherAssignment_tenantId_userId_idx_6c855033",
+    "label": "Create index \"TeacherAssignment_tenantId_userId_idx_6c855033\" on \"TeacherAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TeacherAssignment_tenantId_userId_idx_6c855033",
+        "table": "TeacherAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TeacherAssignment_tenantId_userId_idx_6c855033\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TeacherAssignment_tenantId_userId_idx_6c855033\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"TeacherAssignment_tenantId_userId_idx_6c855033\" ON \"public\".\"TeacherAssignment\" (\"tenantId\", \"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TeacherAssignment_tenantId_userId_idx_6c855033\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherAssignment_tenantId_userId_idx_6c855033\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TeacherAssignment.TeacherAssignment_userId_classSectionId_idx_bf8880e2",
+    "label": "Create index \"TeacherAssignment_userId_classSectionId_idx_bf8880e2\" on \"TeacherAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TeacherAssignment_userId_classSectionId_idx_bf8880e2",
+        "table": "TeacherAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TeacherAssignment_userId_classSectionId_idx_bf8880e2\" does not exist",
+        "sql": "SELECT true AS \"result\"",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TeacherAssignment_userId_classSectionId_idx_bf8880e2\"",
+        "sql": "CREATE INDEX IF NOT EXISTS \"TeacherAssignment_userId_classSectionId_idx_bf8880e2\" ON \"public\".\"TeacherAssignment\" (\"userId\", \"classSectionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TeacherAssignment_userId_classSectionId_idx_bf8880e2\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherAssignment_userId_classSectionId_idx_bf8880e2\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScript.AnswerScript_tenantId_fkey",
+    "label": "Add foreign key \"AnswerScript_tenantId_fkey\" on \"AnswerScript\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScript_tenantId_fkey",
+        "table": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScript_tenantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScript_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScript_tenantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScript\"\nADD CONSTRAINT \"AnswerScript_tenantId_fkey\"\nFOREIGN KEY (\"tenantId\")\nREFERENCES \"public\".\"School\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScript_tenantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScript_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScript.AnswerScript_examId_fkey",
+    "label": "Add foreign key \"AnswerScript_examId_fkey\" on \"AnswerScript\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScript_examId_fkey",
+        "table": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScript_examId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScript_examId_fkey",
+          "public",
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScript_examId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScript\"\nADD CONSTRAINT \"AnswerScript_examId_fkey\"\nFOREIGN KEY (\"examId\")\nREFERENCES \"public\".\"Exam\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScript_examId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScript_examId_fkey",
+          "public",
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScript.AnswerScript_paperId_fkey",
+    "label": "Add foreign key \"AnswerScript_paperId_fkey\" on \"AnswerScript\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScript_paperId_fkey",
+        "table": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScript_paperId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScript_paperId_fkey",
+          "public",
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScript_paperId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScript\"\nADD CONSTRAINT \"AnswerScript_paperId_fkey\"\nFOREIGN KEY (\"paperId\")\nREFERENCES \"public\".\"AnswerScriptPaper\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScript_paperId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScript_paperId_fkey",
+          "public",
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScript.AnswerScript_studentId_fkey",
+    "label": "Add foreign key \"AnswerScript_studentId_fkey\" on \"AnswerScript\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScript_studentId_fkey",
+        "table": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScript_studentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScript_studentId_fkey",
+          "public",
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScript_studentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScript\"\nADD CONSTRAINT \"AnswerScript_studentId_fkey\"\nFOREIGN KEY (\"studentId\")\nREFERENCES \"public\".\"Student\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScript_studentId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScript_studentId_fkey",
+          "public",
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScript.AnswerScript_subjectId_fkey",
+    "label": "Add foreign key \"AnswerScript_subjectId_fkey\" on \"AnswerScript\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScript_subjectId_fkey",
+        "table": "AnswerScript"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScript_subjectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScript_subjectId_fkey",
+          "public",
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScript_subjectId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScript\"\nADD CONSTRAINT \"AnswerScript_subjectId_fkey\"\nFOREIGN KEY (\"subjectId\")\nREFERENCES \"public\".\"Subject\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScript_subjectId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScript_subjectId_fkey",
+          "public",
+          "\"public\".\"AnswerScript\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptMark.AnswerScriptMark_tenantId_fkey",
+    "label": "Add foreign key \"AnswerScriptMark_tenantId_fkey\" on \"AnswerScriptMark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptMark_tenantId_fkey",
+        "table": "AnswerScriptMark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptMark_tenantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptMark_tenantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptMark\"\nADD CONSTRAINT \"AnswerScriptMark_tenantId_fkey\"\nFOREIGN KEY (\"tenantId\")\nREFERENCES \"public\".\"School\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptMark_tenantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptMark.AnswerScriptMark_scriptId_fkey",
+    "label": "Add foreign key \"AnswerScriptMark_scriptId_fkey\" on \"AnswerScriptMark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptMark_scriptId_fkey",
+        "table": "AnswerScriptMark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptMark_scriptId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_scriptId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptMark_scriptId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptMark\"\nADD CONSTRAINT \"AnswerScriptMark_scriptId_fkey\"\nFOREIGN KEY (\"scriptId\")\nREFERENCES \"public\".\"AnswerScript\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptMark_scriptId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_scriptId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptMark.AnswerScriptMark_questionId_fkey",
+    "label": "Add foreign key \"AnswerScriptMark_questionId_fkey\" on \"AnswerScriptMark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptMark_questionId_fkey",
+        "table": "AnswerScriptMark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptMark_questionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_questionId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptMark_questionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptMark\"\nADD CONSTRAINT \"AnswerScriptMark_questionId_fkey\"\nFOREIGN KEY (\"questionId\")\nREFERENCES \"public\".\"AnswerScriptQuestion\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptMark_questionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_questionId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptMark.AnswerScriptMark_markedById_fkey",
+    "label": "Add foreign key \"AnswerScriptMark_markedById_fkey\" on \"AnswerScriptMark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptMark_markedById_fkey",
+        "table": "AnswerScriptMark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptMark_markedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_markedById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptMark_markedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptMark\"\nADD CONSTRAINT \"AnswerScriptMark_markedById_fkey\"\nFOREIGN KEY (\"markedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptMark_markedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_markedById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptPage.AnswerScriptPage_tenantId_fkey",
+    "label": "Add foreign key \"AnswerScriptPage_tenantId_fkey\" on \"AnswerScriptPage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptPage_tenantId_fkey",
+        "table": "AnswerScriptPage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptPage_tenantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPage_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPage\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptPage_tenantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptPage\"\nADD CONSTRAINT \"AnswerScriptPage_tenantId_fkey\"\nFOREIGN KEY (\"tenantId\")\nREFERENCES \"public\".\"School\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptPage_tenantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPage_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPage\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptPage.AnswerScriptPage_scriptId_fkey",
+    "label": "Add foreign key \"AnswerScriptPage_scriptId_fkey\" on \"AnswerScriptPage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptPage_scriptId_fkey",
+        "table": "AnswerScriptPage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptPage_scriptId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPage_scriptId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPage\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptPage_scriptId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptPage\"\nADD CONSTRAINT \"AnswerScriptPage_scriptId_fkey\"\nFOREIGN KEY (\"scriptId\")\nREFERENCES \"public\".\"AnswerScript\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptPage_scriptId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPage_scriptId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPage\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptPaper.AnswerScriptPaper_tenantId_fkey",
+    "label": "Add foreign key \"AnswerScriptPaper_tenantId_fkey\" on \"AnswerScriptPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptPaper_tenantId_fkey",
+        "table": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptPaper_tenantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaper_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptPaper_tenantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptPaper\"\nADD CONSTRAINT \"AnswerScriptPaper_tenantId_fkey\"\nFOREIGN KEY (\"tenantId\")\nREFERENCES \"public\".\"School\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptPaper_tenantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaper_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptPaper.AnswerScriptPaper_windowId_fkey",
+    "label": "Add foreign key \"AnswerScriptPaper_windowId_fkey\" on \"AnswerScriptPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptPaper_windowId_fkey",
+        "table": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptPaper_windowId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaper_windowId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptPaper_windowId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptPaper\"\nADD CONSTRAINT \"AnswerScriptPaper_windowId_fkey\"\nFOREIGN KEY (\"windowId\")\nREFERENCES \"public\".\"AnswerScriptWindow\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptPaper_windowId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaper_windowId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptPaper.AnswerScriptPaper_examId_fkey",
+    "label": "Add foreign key \"AnswerScriptPaper_examId_fkey\" on \"AnswerScriptPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptPaper_examId_fkey",
+        "table": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptPaper_examId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaper_examId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptPaper_examId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptPaper\"\nADD CONSTRAINT \"AnswerScriptPaper_examId_fkey\"\nFOREIGN KEY (\"examId\")\nREFERENCES \"public\".\"Exam\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptPaper_examId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaper_examId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptPaper.AnswerScriptPaper_subjectId_fkey",
+    "label": "Add foreign key \"AnswerScriptPaper_subjectId_fkey\" on \"AnswerScriptPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptPaper_subjectId_fkey",
+        "table": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptPaper_subjectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaper_subjectId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptPaper_subjectId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptPaper\"\nADD CONSTRAINT \"AnswerScriptPaper_subjectId_fkey\"\nFOREIGN KEY (\"subjectId\")\nREFERENCES \"public\".\"Subject\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptPaper_subjectId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaper_subjectId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptPaper.AnswerScriptPaper_confirmedById_fkey",
+    "label": "Add foreign key \"AnswerScriptPaper_confirmedById_fkey\" on \"AnswerScriptPaper\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptPaper_confirmedById_fkey",
+        "table": "AnswerScriptPaper"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptPaper_confirmedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaper_confirmedById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptPaper_confirmedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptPaper\"\nADD CONSTRAINT \"AnswerScriptPaper_confirmedById_fkey\"\nFOREIGN KEY (\"confirmedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptPaper_confirmedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaper_confirmedById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaper\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptPaperFile.AnswerScriptPaperFile_tenantId_fkey",
+    "label": "Add foreign key \"AnswerScriptPaperFile_tenantId_fkey\" on \"AnswerScriptPaperFile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptPaperFile_tenantId_fkey",
+        "table": "AnswerScriptPaperFile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptPaperFile_tenantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaperFile_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaperFile\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptPaperFile_tenantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptPaperFile\"\nADD CONSTRAINT \"AnswerScriptPaperFile_tenantId_fkey\"\nFOREIGN KEY (\"tenantId\")\nREFERENCES \"public\".\"School\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptPaperFile_tenantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaperFile_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaperFile\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptPaperFile.AnswerScriptPaperFile_paperId_fkey",
+    "label": "Add foreign key \"AnswerScriptPaperFile_paperId_fkey\" on \"AnswerScriptPaperFile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptPaperFile_paperId_fkey",
+        "table": "AnswerScriptPaperFile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptPaperFile_paperId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaperFile_paperId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaperFile\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptPaperFile_paperId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptPaperFile\"\nADD CONSTRAINT \"AnswerScriptPaperFile_paperId_fkey\"\nFOREIGN KEY (\"paperId\")\nREFERENCES \"public\".\"AnswerScriptPaper\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptPaperFile_paperId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptPaperFile_paperId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptPaperFile\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptQuestion.AnswerScriptQuestion_tenantId_fkey",
+    "label": "Add foreign key \"AnswerScriptQuestion_tenantId_fkey\" on \"AnswerScriptQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptQuestion_tenantId_fkey",
+        "table": "AnswerScriptQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptQuestion_tenantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptQuestion_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptQuestion\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptQuestion_tenantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptQuestion\"\nADD CONSTRAINT \"AnswerScriptQuestion_tenantId_fkey\"\nFOREIGN KEY (\"tenantId\")\nREFERENCES \"public\".\"School\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptQuestion_tenantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptQuestion_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptQuestion\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptQuestion.AnswerScriptQuestion_paperId_fkey",
+    "label": "Add foreign key \"AnswerScriptQuestion_paperId_fkey\" on \"AnswerScriptQuestion\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptQuestion_paperId_fkey",
+        "table": "AnswerScriptQuestion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptQuestion_paperId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptQuestion_paperId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptQuestion\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptQuestion_paperId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptQuestion\"\nADD CONSTRAINT \"AnswerScriptQuestion_paperId_fkey\"\nFOREIGN KEY (\"paperId\")\nREFERENCES \"public\".\"AnswerScriptPaper\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptQuestion_paperId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptQuestion_paperId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptQuestion\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptWindow.AnswerScriptWindow_tenantId_fkey",
+    "label": "Add foreign key \"AnswerScriptWindow_tenantId_fkey\" on \"AnswerScriptWindow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptWindow_tenantId_fkey",
+        "table": "AnswerScriptWindow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptWindow_tenantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptWindow_tenantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptWindow\"\nADD CONSTRAINT \"AnswerScriptWindow_tenantId_fkey\"\nFOREIGN KEY (\"tenantId\")\nREFERENCES \"public\".\"School\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptWindow_tenantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_tenantId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptWindow.AnswerScriptWindow_examId_fkey",
+    "label": "Add foreign key \"AnswerScriptWindow_examId_fkey\" on \"AnswerScriptWindow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptWindow_examId_fkey",
+        "table": "AnswerScriptWindow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptWindow_examId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_examId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptWindow_examId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptWindow\"\nADD CONSTRAINT \"AnswerScriptWindow_examId_fkey\"\nFOREIGN KEY (\"examId\")\nREFERENCES \"public\".\"Exam\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptWindow_examId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_examId_fkey",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptWindow.AnswerScriptWindow_createdById_fkey",
+    "label": "Add foreign key \"AnswerScriptWindow_createdById_fkey\" on \"AnswerScriptWindow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptWindow_createdById_fkey",
+        "table": "AnswerScriptWindow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptWindow_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_createdById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptWindow_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptWindow\"\nADD CONSTRAINT \"AnswerScriptWindow_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptWindow_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_createdById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ]
+  }
+]

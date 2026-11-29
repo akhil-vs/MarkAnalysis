@@ -17,6 +17,8 @@ import { insightsHomeRouter } from "./routes/insightsHome.js";
 import { analyticsRouter } from "./routes/analytics.js";
 import { exportsRouter } from "./routes/exports.js";
 import { portalRouter } from "./routes/portal.js";
+import { answerScriptsRouter } from "./routes/answerScripts.js";
+import { scriptPortalRouter } from "./routes/scriptPortal.js";
 import { markAccessRouter } from "./routes/markAccess.js";
 import { notificationsRouter } from "./routes/notifications.js";
 import { schoolRouter } from "./routes/school.js";
@@ -150,6 +152,8 @@ app.use("/api/hall-tickets", hallTicketsRouter);
 app.use("/api/analytics", analyticsRouter);
 app.use("/api/exports", exportsRouter);
 app.use("/api/portal", portalRouter);
+app.use("/api/answer-scripts", answerScriptsRouter);
+app.use("/api/script-portal", scriptPortalRouter);
 app.use("/api/monitoring", monitoringRouter);
 app.use("/api/cron", cronRouter);
 

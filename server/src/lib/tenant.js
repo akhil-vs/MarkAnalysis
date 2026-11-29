@@ -31,6 +31,13 @@ export const TENANT_MODELS = new Set([
   "CpdCertificate",
   "EmailOutbox",
   "HallTicketIssue",
+  "AnswerScriptWindow",
+  "AnswerScriptPaper",
+  "AnswerScriptPaperFile",
+  "AnswerScriptQuestion",
+  "AnswerScript",
+  "AnswerScriptPage",
+  "AnswerScriptMark",
 ]);
 
 const UNIQUE_READS = new Set(["findUnique", "findUniqueOrThrow"]);

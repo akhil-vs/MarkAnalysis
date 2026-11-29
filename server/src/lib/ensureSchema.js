@@ -1901,6 +1901,187 @@ export async function ensureAuthSchema() {
   return authEnsurePromise;
 }
 
+const ANSWER_SCRIPT_AUDIT_ACTIONS = [
+  "ANSWER_WINDOW_CREATED",
+  "ANSWER_WINDOW_UPDATED",
+  "ANSWER_WINDOW_REVOKED",
+  "ANSWER_SCHEME_CONFIRMED",
+  "ANSWER_SCRIPT_SUBMITTED",
+  "ANSWER_MARKS_SAVED",
+];
+
+const ANSWER_SCRIPT_ENUM_STATEMENTS = [
+  `CREATE TYPE "AnswerSchemeStatus" AS ENUM ('EMPTY', 'EXTRACTED', 'CONFIRMED')`,
+  `CREATE TYPE "AnswerScriptStatus" AS ENUM ('UPLOADED', 'MARKED')`,
+  `CREATE TYPE "AnswerValidation" AS ENUM ('MATCH', 'PARTIAL', 'DOES_NOT_MATCH', 'NOT_ATTEMPTED')`,
+];
+
+const ANSWER_SCRIPT_TABLE_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS "AnswerScriptWindow" (
+    "id" TEXT NOT NULL,
+    "tenantId" TEXT NOT NULL,
+    "examId" TEXT NOT NULL,
+    "tokenHash" TEXT NOT NULL,
+    "opensAt" TIMESTAMPTZ NOT NULL,
+    "closesAt" TIMESTAMPTZ NOT NULL,
+    "revokedAt" TIMESTAMPTZ,
+    "createdById" TEXT NOT NULL,
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "AnswerScriptWindow_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "AnswerScriptWindow_examId_key" ON "AnswerScriptWindow" ("examId")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "AnswerScriptWindow_tokenHash_key" ON "AnswerScriptWindow" ("tokenHash")`,
+  `CREATE INDEX IF NOT EXISTS "AnswerScriptWindow_tenantId_idx" ON "AnswerScriptWindow" ("tenantId")`,
+  `CREATE TABLE IF NOT EXISTS "AnswerScriptPaper" (
+    "id" TEXT NOT NULL,
+    "tenantId" TEXT NOT NULL,
+    "windowId" TEXT NOT NULL,
+    "examId" TEXT NOT NULL,
+    "subjectId" TEXT NOT NULL,
+    "opensAt" TIMESTAMPTZ,
+    "closesAt" TIMESTAMPTZ,
+    "schemeStatus" "AnswerSchemeStatus" NOT NULL DEFAULT 'EMPTY',
+    "aiModel" TEXT,
+    "aiReadAt" TIMESTAMPTZ,
+    "aiError" TEXT,
+    "confirmedAt" TIMESTAMPTZ,
+    "confirmedById" TEXT,
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "AnswerScriptPaper_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "AnswerScriptPaper_examId_subjectId_key" ON "AnswerScriptPaper" ("examId", "subjectId")`,
+  `CREATE INDEX IF NOT EXISTS "AnswerScriptPaper_tenantId_examId_idx" ON "AnswerScriptPaper" ("tenantId", "examId")`,
+  `CREATE INDEX IF NOT EXISTS "AnswerScriptPaper_windowId_idx" ON "AnswerScriptPaper" ("windowId")`,
+  `CREATE TABLE IF NOT EXISTS "AnswerScriptPaperFile" (
+    "id" TEXT NOT NULL,
+    "tenantId" TEXT NOT NULL,
+    "paperId" TEXT NOT NULL,
+    "sortOrder" INT NOT NULL,
+    "mimeType" TEXT NOT NULL,
+    "byteSize" INT NOT NULL,
+    "bytes" BYTEA,
+    "storageKey" TEXT,
+    "originalName" TEXT,
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "AnswerScriptPaperFile_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "AnswerScriptPaperFile_paperId_sortOrder_idx" ON "AnswerScriptPaperFile" ("paperId", "sortOrder")`,
+  `CREATE INDEX IF NOT EXISTS "AnswerScriptPaperFile_tenantId_idx" ON "AnswerScriptPaperFile" ("tenantId")`,
+  `CREATE TABLE IF NOT EXISTS "AnswerScriptQuestion" (
+    "id" TEXT NOT NULL,
+    "tenantId" TEXT NOT NULL,
+    "paperId" TEXT NOT NULL,
+    "label" TEXT NOT NULL,
+    "prompt" TEXT NOT NULL,
+    "maxMarks" DOUBLE PRECISION NOT NULL,
+    "expectedAnswer" TEXT,
+    "markingPoints" JSONB,
+    "sortOrder" INT NOT NULL,
+    CONSTRAINT "AnswerScriptQuestion_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "AnswerScriptQuestion_paperId_label_key" ON "AnswerScriptQuestion" ("paperId", "label")`,
+  `CREATE INDEX IF NOT EXISTS "AnswerScriptQuestion_tenantId_idx" ON "AnswerScriptQuestion" ("tenantId")`,
+  `CREATE TABLE IF NOT EXISTS "AnswerScript" (
+    "id" TEXT NOT NULL,
+    "tenantId" TEXT NOT NULL,
+    "examId" TEXT NOT NULL,
+    "paperId" TEXT NOT NULL,
+    "studentId" TEXT NOT NULL,
+    "subjectId" TEXT NOT NULL,
+    "status" "AnswerScriptStatus" NOT NULL DEFAULT 'UPLOADED',
+    "submittedAt" TIMESTAMPTZ,
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "AnswerScript_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "AnswerScript_studentId_subjectId_examId_key" ON "AnswerScript" ("studentId", "subjectId", "examId")`,
+  `CREATE INDEX IF NOT EXISTS "AnswerScript_tenantId_examId_subjectId_idx" ON "AnswerScript" ("tenantId", "examId", "subjectId")`,
+  `CREATE INDEX IF NOT EXISTS "AnswerScript_paperId_idx" ON "AnswerScript" ("paperId")`,
+  `CREATE TABLE IF NOT EXISTS "AnswerScriptPage" (
+    "id" TEXT NOT NULL,
+    "tenantId" TEXT NOT NULL,
+    "scriptId" TEXT NOT NULL,
+    "sortOrder" INT NOT NULL,
+    "mimeType" TEXT NOT NULL,
+    "byteSize" INT NOT NULL,
+    "bytes" BYTEA,
+    "storageKey" TEXT,
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "AnswerScriptPage_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "AnswerScriptPage_scriptId_sortOrder_idx" ON "AnswerScriptPage" ("scriptId", "sortOrder")`,
+  `CREATE INDEX IF NOT EXISTS "AnswerScriptPage_tenantId_idx" ON "AnswerScriptPage" ("tenantId")`,
+  `CREATE TABLE IF NOT EXISTS "AnswerScriptMark" (
+    "id" TEXT NOT NULL,
+    "tenantId" TEXT NOT NULL,
+    "scriptId" TEXT NOT NULL,
+    "questionId" TEXT NOT NULL,
+    "marksObtained" DOUBLE PRECISION,
+    "validation" "AnswerValidation",
+    "note" TEXT,
+    "markedById" TEXT NOT NULL,
+    "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "AnswerScriptMark_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "AnswerScriptMark_scriptId_questionId_key" ON "AnswerScriptMark" ("scriptId", "questionId")`,
+  `CREATE INDEX IF NOT EXISTS "AnswerScriptMark_tenantId_idx" ON "AnswerScriptMark" ("tenantId")`,
+  `CREATE INDEX IF NOT EXISTS "AnswerScriptMark_questionId_idx" ON "AnswerScriptMark" ("questionId")`,
+];
+
+const ANSWER_SCRIPT_FK_STATEMENTS = [
+  `ALTER TABLE "AnswerScriptWindow" ADD CONSTRAINT "AnswerScriptWindow_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptWindow" ADD CONSTRAINT "AnswerScriptWindow_examId_fkey" FOREIGN KEY ("examId") REFERENCES "Exam"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptWindow" ADD CONSTRAINT "AnswerScriptWindow_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptPaper" ADD CONSTRAINT "AnswerScriptPaper_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptPaper" ADD CONSTRAINT "AnswerScriptPaper_windowId_fkey" FOREIGN KEY ("windowId") REFERENCES "AnswerScriptWindow"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptPaper" ADD CONSTRAINT "AnswerScriptPaper_examId_fkey" FOREIGN KEY ("examId") REFERENCES "Exam"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptPaper" ADD CONSTRAINT "AnswerScriptPaper_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptPaper" ADD CONSTRAINT "AnswerScriptPaper_confirmedById_fkey" FOREIGN KEY ("confirmedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptPaperFile" ADD CONSTRAINT "AnswerScriptPaperFile_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptPaperFile" ADD CONSTRAINT "AnswerScriptPaperFile_paperId_fkey" FOREIGN KEY ("paperId") REFERENCES "AnswerScriptPaper"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptQuestion" ADD CONSTRAINT "AnswerScriptQuestion_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptQuestion" ADD CONSTRAINT "AnswerScriptQuestion_paperId_fkey" FOREIGN KEY ("paperId") REFERENCES "AnswerScriptPaper"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScript" ADD CONSTRAINT "AnswerScript_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScript" ADD CONSTRAINT "AnswerScript_examId_fkey" FOREIGN KEY ("examId") REFERENCES "Exam"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScript" ADD CONSTRAINT "AnswerScript_paperId_fkey" FOREIGN KEY ("paperId") REFERENCES "AnswerScriptPaper"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScript" ADD CONSTRAINT "AnswerScript_studentId_fkey" FOREIGN KEY ("studentId") REFERENCES "Student"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScript" ADD CONSTRAINT "AnswerScript_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptPage" ADD CONSTRAINT "AnswerScriptPage_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptPage" ADD CONSTRAINT "AnswerScriptPage_scriptId_fkey" FOREIGN KEY ("scriptId") REFERENCES "AnswerScript"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptMark" ADD CONSTRAINT "AnswerScriptMark_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptMark" ADD CONSTRAINT "AnswerScriptMark_scriptId_fkey" FOREIGN KEY ("scriptId") REFERENCES "AnswerScript"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptMark" ADD CONSTRAINT "AnswerScriptMark_questionId_fkey" FOREIGN KEY ("questionId") REFERENCES "AnswerScriptQuestion"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "AnswerScriptMark" ADD CONSTRAINT "AnswerScriptMark_markedById_fkey" FOREIGN KEY ("markedById") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+];
+
+async function ensureAnswerScriptAuditActions() {
+  const missing = await missingEnumLabels("AuditAction", ANSWER_SCRIPT_AUDIT_ACTIONS);
+  for (const value of missing) {
+    await applyStatements([`ALTER TYPE "AuditAction" ADD VALUE IF NOT EXISTS '${value}'`]);
+  }
+}
+
+/** Answer-script windows, question papers, student pages, and question marks. */
+export async function ensureAnswerScriptsSchema() {
+  const hasWindow = await tableExists("AnswerScriptWindow");
+  if (hasWindow) {
+    await ensureAnswerScriptAuditActions();
+    return;
+  }
+  await applyStatements(ANSWER_SCRIPT_ENUM_STATEMENTS);
+  await applyStatements(ANSWER_SCRIPT_TABLE_STATEMENTS);
+  for (const stmt of ANSWER_SCRIPT_FK_STATEMENTS) {
+    try {
+      await applyStatements([stmt]);
+    } catch {
+      // Constraint may already exist from a prior partial catch-up.
+    }
+  }
+  await ensureAnswerScriptAuditActions();
+}
+
 export async function ensurePendingSchema() {
   if (!ensurePromise) {
     ensurePromise = (async () => {
@@ -1914,6 +2095,7 @@ export async function ensurePendingSchema() {
         await ensureRoleFeatureAccessColumn();
         await ensureOptionalModulesColumn();
         await ensureHallTicketsSchema();
+        await ensureAnswerScriptsSchema();
         await ensureBlobStorageColumns();
         await ensureSubjectPoolSchema();
         await ensureExamIncludedClassesColumn();
@@ -1950,6 +2132,7 @@ export async function ensurePendingSchema() {
         ensureRoleFeatureAccessColumn(),
         ensureOptionalModulesColumn(),
         ensureHallTicketsSchema(),
+        ensureAnswerScriptsSchema(),
         ensureBlobStorageColumns(),
         ensureSubjectPoolSchema(),
         ensureExamIncludedClassesColumn(),
