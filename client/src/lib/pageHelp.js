@@ -74,8 +74,8 @@ export const PAGE_HELP = {
   },
   answerScripts: {
     title: "What's on this page",
-    about: "Handwritten answer scripts for the working exam. The co-ordinator sets a timed student link, uploads the question paper, and confirms the marking guide. Subject teachers then open each student's photos and enter a mark for every question.",
-    useful: "Use it after the paper is written. Students upload photos only, and each script is shown to the subject teacher assigned to that student's class. Export a subject mark list or a class mark list when marking is done.",
+    about: "Handwritten answer scripts for the working exam. The co-ordinator sets a timed student link, uploads the question paper, previews the questions the AI read, and confirms the marking guide. Subject teachers then open each student's photos and enter a mark for every question.",
+    useful: "Preview questions appears only after the question paper is uploaded. Read with AI, check the questions in that preview, then confirm the guide. Students upload photos only, and each script is shown to the subject teacher assigned to that student's class.",
   },
   exams: {
     title: "What's on this page",

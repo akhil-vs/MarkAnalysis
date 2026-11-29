@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api.js";
 import { useWorkspace } from "../workspace.jsx";
 import { ExamSelect } from "../components/ExamSelect.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { BusyLabel } from "../components/Spinner.jsx";
+import { uploadProgressPercent } from "../lib/uploadProgress.js";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
@@ -24,6 +25,84 @@ function fromLocalInput(value) {
 
 function pointsToText(points) {
   return Array.isArray(points) ? points.join("\n") : "";
+}
+
+function markingLines(points) {
+  if (Array.isArray(points)) return points.map((line) => String(line).trim()).filter(Boolean);
+  return String(points || "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function QuestionPreview({ paper, questions, onClose }) {
+  useEffect(() => {
+    function onKey(event) {
+      if (event.key === "Escape") onClose();
+    }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  const total = questions.reduce((sum, question) => sum + (Number(question.maxMarks) || 0), 0);
+
+  return (
+    <div className="fixed inset-0 z-[300] flex items-end justify-center p-0 sm:items-center sm:p-4">
+      <button type="button" className="absolute inset-0 bg-ink-950/45" aria-label="Close preview" onClick={onClose} />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="question-preview-title"
+        className="relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-ink-900/10 bg-cream shadow-2xl safe-pb sm:max-w-2xl sm:rounded-2xl"
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-ink-900/10 px-5 py-4">
+          <div>
+            <h2 id="question-preview-title" className="font-display text-xl text-ink-900">
+              Questions read by AI
+            </h2>
+            <p className="mt-1 text-sm text-ink-700/70">
+              {paper.subjectName} · class {paper.className}
+              {questions.length ? ` · ${questions.length} questions · ${total} marks` : ""}
+            </p>
+          </div>
+          <button type="button" className="btn-ghost shrink-0 text-sm" onClick={onClose} autoFocus>
+            Close
+          </button>
+        </div>
+        <div className="space-y-3 overflow-y-auto px-5 py-4">
+          {!questions.length && (
+            <p className="text-sm text-ink-700/80">
+              The question paper is uploaded. Use Read with AI, then open this preview to check the questions, expected answers, and marking points.
+            </p>
+          )}
+          {questions.map((question) => {
+            const points = markingLines(question.markingPoints);
+            return (
+              <article key={question.id || question.label} className="rounded-xl border border-ink-900/10 bg-white/70 p-3 text-sm">
+                <p className="font-medium text-ink-900">
+                  {question.label || "Question"}. {question.prompt}{" "}
+                  <span className="font-normal text-ink-700/60">({question.maxMarks} marks)</span>
+                </p>
+                {question.expectedAnswer && <p className="mt-2 text-ink-700/80">Expected: {question.expectedAnswer}</p>}
+                {!!points.length && (
+                  <ul className="mt-2 list-disc pl-5 text-ink-700/80">
+                    {points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 async function downloadExcel(path, filename) {
@@ -60,6 +139,9 @@ export default function AnswerScripts() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [reading, setReading] = useState(false);
+  const [uploadPercent, setUploadPercent] = useState(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const closePreview = useCallback(() => setPreviewOpen(false), []);
 
   async function loadOverview(nextExamId = examId) {
     if (!nextExamId) {
@@ -76,6 +158,7 @@ export default function AnswerScripts() {
     setSubjectId("");
     setDetail(null);
     setScript(null);
+    setPreviewOpen(false);
     setError("");
     loadOverview(examId).catch((err) => setError(err.message));
   }, [examId]);
@@ -133,6 +216,7 @@ export default function AnswerScripts() {
   async function openSubject(id) {
     setSubjectId(id);
     setScript(null);
+    setPreviewOpen(false);
     setError("");
     try {
       const data = await api(`/api/answer-scripts/papers/${id}?examId=${encodeURIComponent(examId)}`);
@@ -151,7 +235,11 @@ export default function AnswerScripts() {
 
   async function uploadPaper(fileList) {
     const files = [...fileList];
+    if (!files.length) return;
     setError("");
+    const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
+    let completedBytes = 0;
+    setUploadPercent(0);
     try {
       for (const file of files) {
         if (file.size > MAX_BYTES) {
@@ -160,13 +248,28 @@ export default function AnswerScripts() {
         const body = new FormData();
         body.append("examId", examId);
         body.append("files", file);
-        await api(`/api/answer-scripts/papers/${subjectId}/files`, { method: "POST", body });
+        await api(`/api/answer-scripts/papers/${subjectId}/files`, {
+          method: "POST",
+          body,
+          onUploadProgress({ loaded, total }) {
+            const fraction = total > 0 ? Math.min(1, loaded / total) : 0;
+            setUploadPercent(uploadProgressPercent({
+              completedBytes,
+              loaded: file.size * fraction,
+              totalBytes,
+            }));
+          },
+        });
+        completedBytes += file.size;
+        setUploadPercent(uploadProgressPercent({ completedBytes, loaded: 0, totalBytes }));
       }
       toast.success(files.length === 1 ? "Question paper file added." : `${files.length} files added.`);
       await openSubject(subjectId);
       await loadOverview();
     } catch (err) {
       setError(err.message);
+    } finally {
+      setUploadPercent(null);
     }
   }
 
@@ -471,23 +574,48 @@ export default function AnswerScripts() {
           {overview?.canSchedule && (
             <div className="space-y-3">
               <div className="flex flex-wrap gap-2">
-                <label className="btn-ghost cursor-pointer text-sm">
-                  Upload question paper
+                <label className={`btn-ghost relative overflow-hidden text-sm ${uploadPercent == null ? "cursor-pointer" : "pointer-events-none"}`}>
+                  {uploadPercent != null && (
+                    <span
+                      className="pointer-events-none absolute inset-y-0 left-0 bg-ink-900/10"
+                      style={{ width: `${uploadPercent}%` }}
+                    />
+                  )}
+                  <span
+                    className="relative grid place-items-center"
+                    role={uploadPercent == null ? undefined : "progressbar"}
+                    aria-valuemin={uploadPercent == null ? undefined : 0}
+                    aria-valuemax={uploadPercent == null ? undefined : 100}
+                    aria-valuenow={uploadPercent == null ? undefined : uploadPercent}
+                    aria-valuetext={uploadPercent == null ? undefined : `Uploading ${uploadPercent}%`}
+                  >
+                    <span className="invisible col-start-1 row-start-1 whitespace-nowrap" aria-hidden="true">
+                      Upload question paper
+                    </span>
+                    <span className="col-start-1 row-start-1 whitespace-nowrap tabular-nums">
+                      {uploadPercent == null ? "Upload question paper" : `Uploading ${uploadPercent}%`}
+                    </span>
+                  </span>
                   <input
                     className="sr-only"
                     type="file"
                     accept="application/pdf,image/jpeg,image/png,image/webp"
                     multiple
-                    disabled={paper.locked}
+                    disabled={paper.locked || uploadPercent != null}
                     onChange={(event) => {
                       uploadPaper(event.target.files);
                       event.target.value = "";
                     }}
                   />
                 </label>
-                <button className="btn-accent text-sm" type="button" onClick={readPaper} disabled={busy || paper.locked || !detail.files?.length}>
+                <button className="btn-accent text-sm" type="button" onClick={readPaper} disabled={busy || paper.locked || !detail.files?.length || uploadPercent != null}>
                   <BusyLabel busy={reading} idle="Read with AI" busyText="Reading…" />
                 </button>
+                {!!detail.files?.length && (
+                  <button className="btn-ghost text-sm" type="button" onClick={() => setPreviewOpen(true)}>
+                    Preview questions
+                  </button>
+                )}
               </div>
               <ul className="text-sm text-ink-700/80">
                 {(detail.files || []).map((file, index) => (
@@ -669,6 +797,9 @@ export default function AnswerScripts() {
             )}
           </div>
         </section>
+      )}
+      {previewOpen && detail?.files?.length > 0 && paper && (
+        <QuestionPreview paper={paper} questions={detail.questions || []} onClose={closePreview} />
       )}
     </div>
   );
