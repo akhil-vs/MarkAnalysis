@@ -8,6 +8,8 @@ import {
   matchStudentIdentity,
   normalizeAwards,
   normalizeQuestions,
+  activeTimetableSlot,
+  examTimetableBounds,
   paperWindowState,
   parseWindowInput,
   planRegisterCopy,
@@ -41,6 +43,45 @@ describe("answer script windows", () => {
     const duringPaper = paperWindowState(parent, paper, new Date("2026-11-29T15:30:00.000Z"));
     assert.equal(duringExam.state, "scheduled");
     assert.equal(duringPaper.state, "open");
+  });
+
+  it("opens only the timetable subject until the next paper starts", () => {
+    const schedules = [
+      {
+        subjectId: "english",
+        subjectName: "English",
+        subjectClassName: "9",
+        className: "9",
+        paperDate: "2026-11-29T00:00:00.000Z",
+        startTime: "09:00",
+        endTime: "12:00",
+      },
+      {
+        subjectId: "science",
+        subjectName: "Science",
+        subjectClassName: "9",
+        className: "9",
+        paperDate: "2026-11-29T00:00:00.000Z",
+        startTime: "13:00",
+        endTime: "16:00",
+      },
+    ];
+    const before = activeTimetableSlot(schedules, "9", new Date("2026-11-29T08:00:00.000Z"));
+    assert.equal(before.state, "scheduled");
+    assert.equal(before.next.subjectId, "english");
+    const morning = activeTimetableSlot(schedules, "9", new Date("2026-11-29T11:00:00.000Z"));
+    assert.equal(morning.state, "open");
+    assert.equal(morning.slot.subjectId, "english");
+    const between = activeTimetableSlot(schedules, "9", new Date("2026-11-29T12:30:00.000Z"));
+    assert.equal(between.slot.subjectId, "english");
+    const afternoon = activeTimetableSlot(schedules, "9", new Date("2026-11-29T14:00:00.000Z"));
+    assert.equal(afternoon.slot.subjectId, "science");
+    const after = activeTimetableSlot(schedules, "9", new Date("2026-11-29T16:00:00.000Z"));
+    assert.equal(after.state, "closed");
+    const bounds = examTimetableBounds(schedules);
+    assert.equal(bounds.opensAt.toISOString(), "2026-11-29T09:00:00.000Z");
+    assert.equal(bounds.closesAt.toISOString(), "2026-11-29T16:00:00.000Z");
+    assert.match(examTimetableBounds([]).error, /timetable/);
   });
 
   it("requires a real span", () => {
