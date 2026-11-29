@@ -197,20 +197,64 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function request(path, { method = "GET", body, headers } = {}, { retry = true, rateLimitRetry = true } = {}) {
-  const isForm = body instanceof FormData;
+function headersFromXhr(xhr) {
+  const headers = new Headers();
+  const raw = xhr.getAllResponseHeaders();
+  if (!raw) return headers;
+  for (const line of raw.trim().split(/[\r\n]+/)) {
+    const index = line.indexOf(":");
+    if (index <= 0) continue;
+    headers.append(line.slice(0, index).trim(), line.slice(index + 1).trim());
+  }
+  return headers;
+}
+
+/** Form uploads use XHR so the caller can show byte progress. Fetch has no upload progress. */
+function xhrFormUpload(path, { method = "POST", body, headers, onUploadProgress }) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, path);
+    xhr.withCredentials = true;
+    for (const [key, value] of Object.entries(headers || {})) {
+      if (value == null || key.toLowerCase() === "content-type") continue;
+      xhr.setRequestHeader(key, value);
+    }
+    xhr.upload.onprogress = (event) => {
+      onUploadProgress({
+        loaded: event.loaded,
+        total: event.lengthComputable ? event.total : 0,
+      });
+    };
+    xhr.onload = () => {
+      resolve(new Response(xhr.responseText ?? "", {
+        status: xhr.status,
+        statusText: xhr.statusText,
+        headers: headersFromXhr(xhr),
+      }));
+    };
+    xhr.onerror = () => reject(new TypeError("Failed to fetch"));
+    xhr.onabort = () => reject(new DOMException("The operation was aborted.", "AbortError"));
+    xhr.send(body);
+  });
+}
+
+async function request(path, { method = "GET", body, headers, onUploadProgress } = {}, { retry = true, rateLimitRetry = true } = {}) {
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  const trackUpload = isForm && typeof onUploadProgress === "function" && typeof XMLHttpRequest !== "undefined";
   let res;
   try {
-    res = await fetch(path, {
-      method,
-      cache: "no-store",
-      credentials: "include",
-      headers: {
-        ...(isForm ? {} : { "Content-Type": "application/json" }),
-        ...headers,
-      },
-      body: body == null ? undefined : isForm ? body : JSON.stringify(body),
-    });
+    res = trackUpload
+      ? await xhrFormUpload(path, { method, body, headers, onUploadProgress })
+      : await fetch(path, {
+          method,
+          cache: "no-store",
+          credentials: "include",
+          headers: {
+            ...(isForm ? {} : { "Content-Type": "application/json" }),
+            ...headers,
+          },
+          body: body == null ? undefined : isForm ? body : JSON.stringify(body),
+        });
   } catch (err) {
     throw networkFailure(err);
   }
@@ -230,7 +274,7 @@ async function request(path, { method = "GET", body, headers } = {}, { retry = t
       throw err;
     }
     const refreshed = await tryRefreshSession();
-    if (refreshed) return request(path, { method, body, headers }, { retry: false, rateLimitRetry });
+    if (refreshed) return request(path, { method, body, headers, onUploadProgress }, { retry: false, rateLimitRetry });
     setSessionHint(false);
     if (!path.startsWith("/api/auth")) window.location.assign("/login");
   }
@@ -246,7 +290,7 @@ async function request(path, { method = "GET", body, headers } = {}, { retry = t
         : 750;
     if (waitMs > 0 && waitMs <= 4000) {
       await sleep(waitMs);
-      return request(path, { method, body, headers }, { retry, rateLimitRetry: false });
+      return request(path, { method, body, headers, onUploadProgress }, { retry, rateLimitRetry: false });
     }
   }
 
@@ -263,7 +307,7 @@ async function request(path, { method = "GET", body, headers } = {}, { retry = t
   return data;
 }
 
-export async function api(path, { method = "GET", body, headers } = {}) {
+export async function api(path, { method = "GET", body, headers, onUploadProgress } = {}) {
   const meta = method === "GET" ? cacheMeta(path) : null;
   if (meta) {
     const hit = catalogCache.get(meta.key);
@@ -272,7 +316,7 @@ export async function api(path, { method = "GET", body, headers } = {}) {
     if (pending) return pending;
   }
 
-  const run = request(path, { method, body, headers });
+  const run = request(path, { method, body, headers, onUploadProgress });
 
   if (meta) {
     catalogInflight.set(meta.key, run);
