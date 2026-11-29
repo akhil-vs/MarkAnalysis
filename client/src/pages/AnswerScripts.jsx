@@ -1,0 +1,679 @@
+import { useEffect, useState } from "react";
+import { api } from "../api.js";
+import { useWorkspace } from "../workspace.jsx";
+import { ExamSelect } from "../components/ExamSelect.jsx";
+import { useToast } from "../components/Toast.jsx";
+import { BusyLabel } from "../components/Spinner.jsx";
+
+const MAX_BYTES = 4 * 1024 * 1024;
+
+function toLocalInput(iso) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function fromLocalInput(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toISOString();
+}
+
+function pointsToText(points) {
+  return Array.isArray(points) ? points.join("\n") : "";
+}
+
+async function downloadExcel(path, filename) {
+  const res = await fetch(path, { credentials: "include" });
+  const type = res.headers.get("content-type") || "";
+  if (!res.ok || type.includes("json")) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || "The mark list could not be downloaded.");
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export default function AnswerScripts() {
+  const toast = useToast();
+  const { examId, exams, setExamId } = useWorkspace();
+  const [overview, setOverview] = useState(null);
+  const [opensAt, setOpensAt] = useState("");
+  const [closesAt, setClosesAt] = useState("");
+  const [link, setLink] = useState("");
+  const [linkNote, setLinkNote] = useState("");
+  const [subjectId, setSubjectId] = useState("");
+  const [detail, setDetail] = useState(null);
+  const [questions, setQuestions] = useState([]);
+  const [script, setScript] = useState(null);
+  const [awards, setAwards] = useState({});
+  const [images, setImages] = useState([]);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [reading, setReading] = useState(false);
+
+  async function loadOverview(nextExamId = examId) {
+    if (!nextExamId) {
+      setOverview(null);
+      return;
+    }
+    const data = await api(`/api/answer-scripts?examId=${encodeURIComponent(nextExamId)}`);
+    setOverview(data);
+    setOpensAt(toLocalInput(data.window?.opensAt));
+    setClosesAt(toLocalInput(data.window?.closesAt));
+  }
+
+  useEffect(() => {
+    setSubjectId("");
+    setDetail(null);
+    setScript(null);
+    setError("");
+    loadOverview(examId).catch((err) => setError(err.message));
+  }, [examId]);
+
+  async function saveWindow(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const data = await api("/api/answer-scripts/windows", {
+        method: "POST",
+        body: { examId, opensAt: fromLocalInput(opensAt), closesAt: fromLocalInput(closesAt) },
+      });
+      if (data.window?.portalPath) {
+        const absolute = `${window.location.origin}${data.window.portalPath}`;
+        setLink(absolute);
+      }
+      setLinkNote(data.message || "");
+      toast.success(data.message || "Upload window saved.");
+      await loadOverview();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function rotateLink() {
+    setBusy(true);
+    setError("");
+    try {
+      const data = await api(`/api/answer-scripts/windows/${examId}/rotate-link`, { method: "POST", body: {} });
+      const absolute = `${window.location.origin}${data.window.portalPath}`;
+      setLink(absolute);
+      setLinkNote(data.message || "");
+      toast.success("New student link ready.");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function revoke(revoked) {
+    setError("");
+    try {
+      await api(`/api/answer-scripts/windows/${examId}/revoke`, { method: "POST", body: { revoked } });
+      toast.success(revoked ? "Student link closed." : "Student link reopened.");
+      await loadOverview();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function openSubject(id) {
+    setSubjectId(id);
+    setScript(null);
+    setError("");
+    try {
+      const data = await api(`/api/answer-scripts/papers/${id}?examId=${encodeURIComponent(examId)}`);
+      setDetail(data);
+      setQuestions(
+        (data.questions || []).map((question) => ({
+          ...question,
+          maxMarks: String(question.maxMarks),
+          markingPoints: pointsToText(question.markingPoints),
+        }))
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function uploadPaper(fileList) {
+    const files = [...fileList];
+    setError("");
+    try {
+      for (const file of files) {
+        if (file.size > MAX_BYTES) {
+          throw new Error(`${file.name || "That file"} is too large. Each file must be 4 MB or smaller.`);
+        }
+        const body = new FormData();
+        body.append("examId", examId);
+        body.append("files", file);
+        await api(`/api/answer-scripts/papers/${subjectId}/files`, { method: "POST", body });
+      }
+      toast.success(files.length === 1 ? "Question paper file added." : `${files.length} files added.`);
+      await openSubject(subjectId);
+      await loadOverview();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function readPaper() {
+    setBusy(true);
+    setReading(true);
+    setError("");
+    try {
+      const data = await api(`/api/answer-scripts/papers/${subjectId}/read`, {
+        method: "POST",
+        body: { examId },
+      });
+      setQuestions(
+        (data.questions || []).map((question) => ({
+          ...question,
+          maxMarks: String(question.maxMarks),
+          markingPoints: pointsToText(question.markingPoints),
+        }))
+      );
+      toast.success(data.warning || data.message || "Question paper read.");
+      await openSubject(subjectId);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setReading(false);
+      setBusy(false);
+    }
+  }
+
+  function questionPayload() {
+    return questions.map((question) => ({
+      label: question.label,
+      prompt: question.prompt,
+      maxMarks: question.maxMarks,
+      expectedAnswer: question.expectedAnswer,
+      markingPoints: String(question.markingPoints || "")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean),
+    }));
+  }
+
+  async function saveQuestions() {
+    setBusy(true);
+    setError("");
+    try {
+      const data = await api(`/api/answer-scripts/papers/${subjectId}/questions`, {
+        method: "PUT",
+        body: { examId, questions: questionPayload() },
+      });
+      if (data.warning) setError(data.warning);
+      toast.success("Question list saved. Confirm it before teachers mark.");
+      await openSubject(subjectId);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmPaper() {
+    setBusy(true);
+    setError("");
+    try {
+      if (!paper?.locked) {
+        const saved = await api(`/api/answer-scripts/papers/${subjectId}/questions`, {
+          method: "PUT",
+          body: { examId, questions: questionPayload() },
+        });
+        if (saved.warning) {
+          setError(saved.warning);
+          return;
+        }
+      }
+      await api(`/api/answer-scripts/papers/${subjectId}/confirm`, { method: "POST", body: { examId } });
+      toast.success("Question paper confirmed for marking.");
+      await openSubject(subjectId);
+      await loadOverview();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function openScript(scriptId) {
+    if (!scriptId) {
+      setError("This student has not uploaded a script yet.");
+      return;
+    }
+    setError("");
+    try {
+      const data = await api(`/api/answer-scripts/scripts/${scriptId}`);
+      setScript(data);
+      const next = {};
+      for (const question of data.questions || []) {
+        const award = (data.awards || []).find((row) => row.questionId === question.id);
+        next[question.id] = {
+          marks: award?.marksObtained ?? "",
+          validation: award?.validation || "",
+          note: award?.note || "",
+        };
+      }
+      setAwards(next);
+      setPageIndex(0);
+      const loaded = [];
+      for (const page of data.pages || []) {
+        const res = await fetch(`/api/answer-scripts/pages/${page.id}`, { credentials: "include" });
+        if (!res.ok) continue;
+        const blob = await res.blob();
+        loaded.push({ id: page.id, url: URL.createObjectURL(blob) });
+      }
+      setImages((current) => {
+        current.forEach((image) => URL.revokeObjectURL(image.url));
+        return loaded;
+      });
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function saveMarks() {
+    setBusy(true);
+    setError("");
+    try {
+      const data = await api(`/api/answer-scripts/scripts/${script.script.id}/marks`, {
+        method: "PUT",
+        body: {
+          awards: (script.questions || []).map((question) => ({
+            questionId: question.id,
+            marks: awards[question.id]?.marks ?? "",
+            validation: awards[question.id]?.validation || null,
+            note: awards[question.id]?.note || "",
+          })),
+        },
+      });
+      toast.success(data.total == null ? "Marks saved." : `Marks saved. Total ${data.total}.`);
+      await openScript(script.script.id);
+      if (subjectId) await openSubject(subjectId);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copyOne() {
+    setError("");
+    try {
+      const data = await api(`/api/answer-scripts/scripts/${script.script.id}/copy-to-register`, {
+        method: "POST",
+        body: {},
+      });
+      toast.success(`Register draft set to ${data.marksObtained}. It is not submitted for approval.`);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function exportSubject() {
+    setError("");
+    try {
+      await downloadExcel(
+        `/api/answer-scripts/exports/subject?examId=${encodeURIComponent(examId)}&subjectId=${encodeURIComponent(subjectId)}`,
+        "subject-mark-list.xlsx"
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function exportClass(classSectionId) {
+    setError("");
+    try {
+      await downloadExcel(
+        `/api/answer-scripts/exports/class?examId=${encodeURIComponent(examId)}&classSectionId=${encodeURIComponent(classSectionId)}`,
+        "class-mark-list.xlsx"
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  const paper = detail?.paper;
+  const currentImage = images[pageIndex];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl text-ink-900">Answer scripts</h1>
+          <p className="mt-1 max-w-2xl text-sm text-ink-700/75">
+            Students upload photos of each handwritten page. The question paper is read into a marking guide, then the subject teacher for that class enters a mark for every question.
+          </p>
+        </div>
+        <ExamSelect exams={exams} value={examId} onChange={setExamId} />
+      </div>
+      {error && (
+        <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">
+          {error}
+        </p>
+      )}
+      {!examId && <p className="text-sm text-ink-700/70">Choose an exam to schedule upload or open scripts.</p>}
+
+      {overview?.canSchedule && examId && (
+        <form className="card space-y-3 p-4" onSubmit={saveWindow}>
+          <h2 className="text-lg font-medium">Student upload window</h2>
+          <p className="text-sm text-ink-700/70">
+            Times use this device’s clock. {overview.window?.stateLabel || "No window yet."}
+            {overview.window?.revokedAt ? " The link is closed." : ""}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-sm">
+              Opens
+              <input className="field mt-1 w-full" type="datetime-local" value={opensAt} onChange={(e) => setOpensAt(e.target.value)} required />
+            </label>
+            <label className="text-sm">
+              Closes
+              <input className="field mt-1 w-full" type="datetime-local" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} required />
+            </label>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn-accent" disabled={busy}>
+              <BusyLabel busy={busy} idle="Save window" busyText="Saving…" />
+            </button>
+            <button className="btn-ghost" type="button" onClick={rotateLink} disabled={!overview.window?.id}>
+              New student link
+            </button>
+            <button className="btn-ghost" type="button" onClick={() => revoke(!overview.window?.revokedAt)} disabled={!overview.window?.id}>
+              {overview.window?.revokedAt ? "Reopen link" : "Close link"}
+            </button>
+          </div>
+          {link && (
+            <label className="block text-sm">
+              {linkNote || "Student link"}
+              <input className="field mt-1 w-full" readOnly value={link} onFocus={(e) => e.target.select()} />
+            </label>
+          )}
+        </form>
+      )}
+
+      {overview && (
+        <div className="card overflow-x-auto p-4">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-medium">Subjects</h2>
+            {!!overview.sections?.length && (
+              <div className="flex flex-wrap gap-2">
+                {overview.sections.map((section) => (
+                  <button key={section.id} className="btn-ghost text-sm" type="button" onClick={() => exportClass(section.id)}>
+                    Class mark list {section.className}
+                    {section.section}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="text-ink-700/60">
+                <th className="py-2 pr-3">Subject</th>
+                <th className="py-2 pr-3">Guide</th>
+                <th className="py-2 pr-3">Uploaded</th>
+                <th className="py-2 pr-3">Marked</th>
+                <th className="py-2">Unassigned</th>
+              </tr>
+            </thead>
+            <tbody>
+              {overview.papers.map((row) => (
+                <tr key={row.subjectId} className="border-t border-ink-900/10">
+                  <td className="py-2 pr-3">
+                    <button className="underline" type="button" onClick={() => openSubject(row.subjectId)}>
+                      {row.subjectName} · {row.className}
+                    </button>
+                  </td>
+                  <td className="py-2 pr-3">{row.schemeStatus === "CONFIRMED" ? "Confirmed" : row.schemeStatus === "EXTRACTED" ? "Needs review" : "Not read"}</td>
+                  <td className="py-2 pr-3">{row.counts.uploaded}/{row.counts.expected}</td>
+                  <td className="py-2 pr-3">{row.counts.marked}</td>
+                  <td className="py-2">{row.counts.unassigned ? `${row.counts.unassigned} need a subject teacher` : "Assigned"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!overview.papers.length && <p className="text-sm text-ink-700/70">No subjects are included in this exam yet.</p>}
+        </div>
+      )}
+
+      {detail && (
+        <section className="card space-y-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-medium">
+              {paper.subjectName} · class {paper.className}
+            </h2>
+            <button className="btn-ghost text-sm" type="button" onClick={exportSubject}>
+              Subject mark list
+            </button>
+          </div>
+          <p className="text-sm text-ink-700/70">
+            Subject maximum {paper.maxMarks}. Question total {paper.schemeTotal || 0}. {paper.stateLabel}.
+            {paper.locked ? " Marking has started, so the question paper is locked." : ""}
+            {paper.aiError ? ` ${paper.aiError}` : ""}
+          </p>
+          {overview?.canSchedule && (
+            <div className="space-y-3">
+              <div className="flex flex-wrap gap-2">
+                <label className="btn-ghost cursor-pointer text-sm">
+                  Upload question paper
+                  <input
+                    className="sr-only"
+                    type="file"
+                    accept="application/pdf,image/jpeg,image/png,image/webp"
+                    multiple
+                    disabled={paper.locked}
+                    onChange={(event) => {
+                      uploadPaper(event.target.files);
+                      event.target.value = "";
+                    }}
+                  />
+                </label>
+                <button className="btn-accent text-sm" type="button" onClick={readPaper} disabled={busy || paper.locked || !detail.files?.length}>
+                  <BusyLabel busy={reading} idle="Read with AI" busyText="Reading…" />
+                </button>
+              </div>
+              <ul className="text-sm text-ink-700/80">
+                {(detail.files || []).map((file, index) => (
+                  <li key={file.id}>
+                    Page {index + 1}: {file.originalName || file.mimeType} ({Math.ceil(file.byteSize / 1024)} KB)
+                  </li>
+                ))}
+              </ul>
+              <div className="space-y-3">
+                {questions.map((question, index) => (
+                  <div key={question.id || index} className="grid gap-2 rounded-xl border border-ink-900/10 p-3">
+                    <div className="grid gap-2 sm:grid-cols-[6rem_1fr_6rem]">
+                      <input className="field" aria-label="Question label" value={question.label} onChange={(e) => updateQuestion(index, { label: e.target.value })} />
+                      <input className="field" aria-label="Maximum marks" value={question.maxMarks} onChange={(e) => updateQuestion(index, { maxMarks: e.target.value })} />
+                      <button className="btn-ghost text-sm" type="button" onClick={() => setQuestions(questions.filter((_, item) => item !== index))}>
+                        Remove
+                      </button>
+                    </div>
+                    <textarea className="field min-h-16" aria-label="Question text" value={question.prompt} onChange={(e) => updateQuestion(index, { prompt: e.target.value })} />
+                    <textarea className="field min-h-16" aria-label="Expected answer" placeholder="Expected answer" value={question.expectedAnswer || ""} onChange={(e) => updateQuestion(index, { expectedAnswer: e.target.value })} />
+                    <textarea className="field min-h-16" aria-label="Marking points" placeholder="One marking point per line" value={question.markingPoints} onChange={(e) => updateQuestion(index, { markingPoints: e.target.value })} />
+                  </div>
+                ))}
+                <div className="flex flex-wrap gap-2">
+                  <button className="btn-ghost text-sm" type="button" onClick={() => setQuestions([...questions, { label: "", prompt: "", maxMarks: "", expectedAnswer: "", markingPoints: "" }])}>
+                    Add question
+                  </button>
+                  <button className="btn-ghost text-sm" type="button" onClick={saveQuestions} disabled={busy || paper.locked}>
+                    Save questions
+                  </button>
+                  <button className="btn-accent text-sm" type="button" onClick={confirmPaper} disabled={busy || !questions.length}>
+                    Confirm for teachers
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+          {!overview?.canSchedule && (
+            <div className="space-y-2 text-sm">
+              {(detail.questions || []).map((question) => (
+                <p key={question.id}>
+                  <span className="font-medium">{question.label}.</span> {question.prompt} ({question.maxMarks} marks)
+                </p>
+              ))}
+            </div>
+          )}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="text-ink-700/60">
+                  <th className="py-2 pr-3">Roll</th>
+                  <th className="py-2 pr-3">Student</th>
+                  <th className="py-2 pr-3">Teacher</th>
+                  <th className="py-2 pr-3">Script</th>
+                  <th className="py-2">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {detail.students.map((student) => (
+                  <tr key={student.studentId} className="border-t border-ink-900/10">
+                    <td className="py-2 pr-3">{student.rollNo}</td>
+                    <td className="py-2 pr-3">
+                      <button className="underline" type="button" onClick={() => openScript(student.scriptId)}>
+                        {student.name}
+                      </button>
+                      <span className="text-ink-700/60"> · {student.className}{student.section}</span>
+                    </td>
+                    <td className="py-2 pr-3">{student.unassigned ? "No subject teacher" : student.teachers.join(", ")}</td>
+                    <td className="py-2 pr-3">{student.status === "MISSING" ? "Not submitted" : `${student.pageCount} photos`}</td>
+                    <td className="py-2">{student.total ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {script && (
+        <section className="card grid gap-4 p-4 lg:grid-cols-2">
+          <div>
+            <h2 className="text-lg font-medium">
+              {script.student.name} · {script.subject.name}
+            </h2>
+            <p className="text-sm text-ink-700/70">
+              {script.teachers.length ? script.teachers.join(", ") : "No subject teacher is assigned for this class."}
+            </p>
+            {currentImage ? (
+              <img src={currentImage.url} alt={`Answer page ${pageIndex + 1}`} className="mt-3 max-h-[70vh] w-full rounded-lg border border-ink-900/10 object-contain bg-white" />
+            ) : (
+              <p className="mt-3 text-sm">No photos were uploaded for this script.</p>
+            )}
+            {images.length > 1 && (
+              <div className="mt-2 flex items-center gap-2 text-sm">
+                <button className="btn-ghost" type="button" onClick={() => setPageIndex((index) => Math.max(0, index - 1))}>
+                  Previous
+                </button>
+                <span>
+                  Page {pageIndex + 1} of {images.length}
+                </span>
+                <button className="btn-ghost" type="button" onClick={() => setPageIndex((index) => Math.min(images.length - 1, index + 1))}>
+                  Next
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="space-y-3">
+            {script.script.schemeStatus !== "CONFIRMED" && (
+              <p className="text-sm text-rose-800" role="status">
+                The exam co-ordinator has not confirmed the question paper yet.
+              </p>
+            )}
+            {(script.questions || []).map((question) => (
+              <div key={question.id} className="rounded-xl border border-ink-900/10 p-3 text-sm">
+                <p className="font-medium">
+                  {question.label}. {question.prompt} <span className="text-ink-700/60">({question.maxMarks})</span>
+                </p>
+                {question.expectedAnswer && <p className="mt-2 text-ink-700/80">Expected: {question.expectedAnswer}</p>}
+                {!!question.markingPoints?.length && (
+                  <ul className="mt-1 list-disc pl-5 text-ink-700/80">
+                    {question.markingPoints.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <label>
+                    Marks
+                    <input
+                      className="field mt-1 w-full"
+                      inputMode="decimal"
+                      disabled={!script.script.canMark}
+                      value={awards[question.id]?.marks ?? ""}
+                      onChange={(e) =>
+                        setAwards({ ...awards, [question.id]: { ...awards[question.id], marks: e.target.value } })
+                      }
+                    />
+                  </label>
+                  <label>
+                    Validation
+                    <select
+                      className="field mt-1 w-full"
+                      disabled={!script.script.canMark}
+                      value={awards[question.id]?.validation || ""}
+                      onChange={(e) =>
+                        setAwards({ ...awards, [question.id]: { ...awards[question.id], validation: e.target.value } })
+                      }
+                    >
+                      <option value="">Not set</option>
+                      <option value="MATCH">Matches</option>
+                      <option value="PARTIAL">Partial</option>
+                      <option value="DOES_NOT_MATCH">Does not match</option>
+                      <option value="NOT_ATTEMPTED">Not attempted</option>
+                    </select>
+                  </label>
+                </div>
+                <label className="mt-2 block">
+                  Note
+                  <input
+                    className="field mt-1 w-full"
+                    disabled={!script.script.canMark}
+                    value={awards[question.id]?.note || ""}
+                    onChange={(e) =>
+                      setAwards({ ...awards, [question.id]: { ...awards[question.id], note: e.target.value } })
+                    }
+                  />
+                </label>
+              </div>
+            ))}
+            {script.script.canMark && (
+              <div className="flex flex-wrap gap-2">
+                <button className="btn-accent" type="button" onClick={saveMarks} disabled={busy}>
+                  <BusyLabel busy={busy} idle="Save marks" busyText="Saving…" />
+                </button>
+                <button className="btn-ghost" type="button" onClick={copyOne}>
+                  Send total to mark register
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+
+  function updateQuestion(index, patch) {
+    setQuestions((current) => current.map((question, item) => (item === index ? { ...question, ...patch } : question)));
+  }
+}

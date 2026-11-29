@@ -58,7 +58,15 @@ export async function putBlob({
     return { bytes: buf, storageKey: null, mimeType: mimeType || null };
   }
   const ext =
-    mimeType === "image/png" ? "png" : mimeType === "image/jpeg" || mimeType === "image/jpg" ? "jpg" : "bin";
+    mimeType === "image/png"
+      ? "png"
+      : mimeType === "image/jpeg" || mimeType === "image/jpg"
+        ? "jpg"
+        : mimeType === "image/webp"
+          ? "webp"
+          : mimeType === "application/pdf"
+            ? "pdf"
+            : "bin";
   const rel = path.join(
     safeSegment(kind),
     safeSegment(tenantId || "platform"),

@@ -72,6 +72,11 @@ export const PAGE_HELP = {
     about: "One exam queue for leadership: missing registers, submitted papers waiting for approval, access requests, and classes ready for consolidated mark lists (CML).",
     useful: "Work the tabs left to right in exam week — chase missing, approve submitted, clear access requests, then download CML when ready.",
   },
+  answerScripts: {
+    title: "What's on this page",
+    about: "Handwritten answer scripts for the working exam. The co-ordinator sets a timed student link, uploads the question paper, and confirms the marking guide. Subject teachers then open each student's photos and enter a mark for every question.",
+    useful: "Use it after the paper is written. Students upload photos only, and each script is shown to the subject teacher assigned to that student's class. Export a subject mark list or a class mark list when marking is done.",
+  },
   exams: {
     title: "What's on this page",
     about: "Exam office calendar. Exams already created are listed first, newest at the top, with type, classes, the exam window, whether mark entry is open, and whether paper dates are ready. The schedule form sits under the list.",

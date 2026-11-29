@@ -153,6 +153,13 @@ model School {
   teacherLeaves         TeacherLeave[]
   timetableSubstitutions TimetableSubstitution[]
   pilotRequests         PilotRequest[]
+  answerScriptWindows   AnswerScriptWindow[]
+  answerScriptPapers    AnswerScriptPaper[]
+  answerScriptPaperFiles AnswerScriptPaperFile[]
+  answerScriptQuestions AnswerScriptQuestion[]
+  answerScripts         AnswerScript[]
+  answerScriptPages     AnswerScriptPage[]
+  answerScriptMarks     AnswerScriptMark[]
   @@map("School")
 }
 
@@ -214,6 +221,9 @@ model User {
   coverSubstitutions TimetableSubstitution[]   @relation("SubstituteTeacher")
   substitutionsAssigned TimetableSubstitution[] @relation("SubstitutionAssigner")
   pilotRequestsReviewed PilotRequest[]         @relation("PilotRequestReviewer")
+  answerWindowsCreated  AnswerScriptWindow[]   @relation("AnswerWindowCreator")
+  answerSchemesConfirmed AnswerScriptPaper[]   @relation("AnswerSchemeConfirmer")
+  answerMarksEntered    AnswerScriptMark[]     @relation("AnswerMarkMarker")
 
   @@unique([tenantId, schoolId])
   @@index([tenantId])
@@ -305,6 +315,8 @@ model Subject {
   paperSchedules    ExamPaperSchedule[]
   revaluationRequests RevaluationRequest[]
   timetableSubstitutions TimetableSubstitution[]
+  answerScriptPapers AnswerScriptPaper[]
+  answerScripts      AnswerScript[]
 
   @@unique([tenantId, name, className])
   @@index([tenantId])
@@ -381,6 +393,7 @@ model Student {
   promotedFrom Student?  @relation("StudentPromotion", fields: [promotedFromId], references: [id], onDelete: SetNull)
   promotedTo   Student[] @relation("StudentPromotion")
   revaluationRequests RevaluationRequest[]
+  answerScripts       AnswerScript[]
 
   @@unique([rollNo, classSectionId])
   @@index([classSectionId, academicYear, status])
@@ -439,6 +452,9 @@ model Exam {
   revaluationRequests     RevaluationRequest[]
   boardPacks              BoardPack[]
   hallTicketIssues        HallTicketIssue[]
+  answerScriptWindow      AnswerScriptWindow?
+  answerScriptPapers      AnswerScriptPaper[]
+  answerScripts           AnswerScript[]
 
   @@index([tenantId])
   @@map("Exam")
@@ -579,6 +595,12 @@ native_enum AuditAction {
   TEACHER_LEAVE_CANCELLED = "TEACHER_LEAVE_CANCELLED"
   SUBSTITUTE_ASSIGNED = "SUBSTITUTE_ASSIGNED"
   SUBSTITUTE_REMOVED = "SUBSTITUTE_REMOVED"
+  ANSWER_WINDOW_CREATED = "ANSWER_WINDOW_CREATED"
+  ANSWER_WINDOW_UPDATED = "ANSWER_WINDOW_UPDATED"
+  ANSWER_WINDOW_REVOKED = "ANSWER_WINDOW_REVOKED"
+  ANSWER_SCHEME_CONFIRMED = "ANSWER_SCHEME_CONFIRMED"
+  ANSWER_SCRIPT_SUBMITTED = "ANSWER_SCRIPT_SUBMITTED"
+  ANSWER_MARKS_SAVED = "ANSWER_MARKS_SAVED"
 }
 
 /// Operational audit trail (approvals, access reviews, staff/exam changes).
@@ -1065,5 +1087,185 @@ model PilotRequest {
   @@index([status, createdAt])
   @@index([contactEmail, createdAt])
   @@map("PilotRequest")
+}
+
+native_enum AnswerSchemeStatus {
+  EMPTY = "EMPTY"
+  EXTRACTED = "EXTRACTED"
+  CONFIRMED = "CONFIRMED"
+}
+
+native_enum AnswerScriptStatus {
+  UPLOADED = "UPLOADED"
+  MARKED = "MARKED"
+}
+
+native_enum AnswerValidation {
+  MATCH = "MATCH"
+  PARTIAL = "PARTIAL"
+  DOES_NOT_MATCH = "DOES_NOT_MATCH"
+  NOT_ATTEMPTED = "NOT_ATTEMPTED"
+}
+
+/// Timed student link for uploading handwritten scripts after an exam.
+model AnswerScriptWindow {
+  id          String    @id @default(cuid(2))
+  tenantId    String
+  examId      String    @unique
+  tokenHash   String    @unique
+  opensAt     TimestamptzString
+  closesAt    TimestamptzString
+  revokedAt   TimestamptzString?
+  createdById String
+  createdAt   TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
+
+  tenant    School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  exam      Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
+  createdBy User   @relation("AnswerWindowCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  papers    AnswerScriptPaper[]
+
+  @@index([tenantId])
+  @@map("AnswerScriptWindow")
+}
+
+/// Question paper and marking guide for one exam subject (shared by every section of that class).
+model AnswerScriptPaper {
+  id            String    @id @default(cuid(2))
+  tenantId      String
+  windowId      String
+  examId        String
+  subjectId     String
+  opensAt       TimestamptzString?
+  closesAt      TimestamptzString?
+  schemeStatus  pg.enum(AnswerSchemeStatus) @default("EMPTY")
+  aiModel       String?
+  aiReadAt      TimestamptzString?
+  aiError       String?
+  confirmedAt   TimestamptzString?
+  confirmedById String?
+  createdAt     TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
+
+  tenant      School  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  window      AnswerScriptWindow @relation(fields: [windowId], references: [id], onDelete: Cascade)
+  exam        Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  subject     Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  confirmedBy User?   @relation("AnswerSchemeConfirmer", fields: [confirmedById], references: [id], onDelete: SetNull)
+  files       AnswerScriptPaperFile[]
+  questions   AnswerScriptQuestion[]
+  scripts     AnswerScript[]
+
+  @@unique([examId, subjectId])
+  @@index([tenantId, examId])
+  @@index([windowId])
+  @@map("AnswerScriptPaper")
+}
+
+model AnswerScriptPaperFile {
+  id           String @id @default(cuid(2))
+  tenantId     String
+  paperId      String
+  sortOrder    Int
+  mimeType     String
+  byteSize     Int
+  bytes        Bytes?
+  storageKey   String?
+  originalName String?
+  createdAt    TimestamptzString @default(now())
+
+  tenant School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  paper  AnswerScriptPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+
+  @@index([paperId, sortOrder])
+  @@index([tenantId])
+  @@map("AnswerScriptPaperFile")
+}
+
+model AnswerScriptQuestion {
+  id             String @id @default(cuid(2))
+  tenantId       String
+  paperId        String
+  label          String
+  prompt         String
+  maxMarks       Float
+  expectedAnswer String?
+  markingPoints  Jsonb?
+  sortOrder      Int
+
+  tenant School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  paper  AnswerScriptPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  awards AnswerScriptMark[]
+
+  @@unique([paperId, label])
+  @@index([tenantId])
+  @@map("AnswerScriptQuestion")
+}
+
+model AnswerScript {
+  id          String    @id @default(cuid(2))
+  tenantId    String
+  examId      String
+  paperId     String
+  studentId   String
+  subjectId   String
+  status      pg.enum(AnswerScriptStatus) @default("UPLOADED")
+  submittedAt TimestamptzString?
+  createdAt   TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
+
+  tenant  School  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  exam    Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  paper   AnswerScriptPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  pages   AnswerScriptPage[]
+  awards  AnswerScriptMark[]
+
+  @@unique([studentId, subjectId, examId])
+  @@index([tenantId, examId, subjectId])
+  @@index([paperId])
+  @@map("AnswerScript")
+}
+
+model AnswerScriptPage {
+  id         String @id @default(cuid(2))
+  tenantId   String
+  scriptId   String
+  sortOrder  Int
+  mimeType   String
+  byteSize   Int
+  bytes      Bytes?
+  storageKey String?
+  createdAt  TimestamptzString @default(now())
+
+  tenant School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  script AnswerScript @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+
+  @@index([scriptId, sortOrder])
+  @@index([tenantId])
+  @@map("AnswerScriptPage")
+}
+
+model AnswerScriptMark {
+  id             String    @id @default(cuid(2))
+  tenantId       String
+  scriptId       String
+  questionId     String
+  marksObtained  Float?
+  validation     pg.enum(AnswerValidation)?
+  note           String?
+  markedById     String
+  updatedAt temporal.updatedAtString()
+
+  tenant   School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  script   AnswerScript @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+  question AnswerScriptQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  markedBy User @relation("AnswerMarkMarker", fields: [markedById], references: [id], onDelete: Cascade)
+
+  @@unique([scriptId, questionId])
+  @@index([tenantId])
+  @@index([questionId])
+  @@map("AnswerScriptMark")
 }
 
