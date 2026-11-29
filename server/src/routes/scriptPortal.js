@@ -14,8 +14,8 @@ import {
   MAX_IMAGE_BYTES,
   MAX_SCRIPT_PAGES,
   batchByteError,
+  activeTimetableSlot,
   matchStudentIdentity,
-  paperWindowState,
   studentImageError,
 } from "../lib/answerScripts.js";
 import {
@@ -99,34 +99,82 @@ async function portalAuth(req, res, next) {
   });
 }
 
+function portalLinkView(bundle) {
+  const view = publicWindow(bundle);
+  if (view.state === "missing" || view.state === "revoked" || view.state === "invalid") return view;
+  return {
+    ...view,
+    state: "open",
+    label: "One exam link. Only the subject on the timetable can be uploaded.",
+    error: null,
+  };
+}
+
+function closedSubjectView(active) {
+  const named = active.next || active.slot;
+  return {
+    subjectId: named?.subjectId || "timetable",
+    name: named?.subjectName || "Answer script",
+    state: active.state === "missing" ? "closed" : active.state,
+    stateLabel: active.state === "scheduled" ? "Upload is not open yet" : "Upload is not open",
+    stateError: active.error,
+    opensAt: active.opensAt,
+    closesAt: active.closesAt,
+    scriptId: null,
+    submittedAt: null,
+    pageCount: 0,
+    marked: false,
+    pages: [],
+  };
+}
+
 function subjectViews(bundle, student, now = new Date()) {
-  return bundle.subjects
-    .filter(
-      (subject) =>
-        subject.className === student.className &&
-        studentTakesSubject(subject, student.id, bundle.enrollmentKeys)
-    )
-    .map((subject) => {
-      const paper = bundle.papersBySubject.get(subject.id) || null;
-      const state = paperWindowState(bundle.window, paper, now);
-      const script = bundle.scriptsByStudentSubject.get(`${student.id}:${subject.id}`);
-      const pages = script ? bundle.pagesByScript.get(script.id) || [] : [];
-      const marked = (script && (bundle.awardsByScript.get(script.id) || []).length > 0) || false;
-      return {
-        subjectId: subject.id,
-        name: subject.name,
-        state: state.state,
-        stateLabel: state.label,
-        stateError: state.error,
-        opensAt: state.opensAt,
-        closesAt: state.closesAt,
-        scriptId: script?.id || null,
-        submittedAt: script?.submittedAt || null,
-        pageCount: pages.length,
-        marked,
-        pages: pages.map((page) => ({ id: page.id, sortOrder: page.sortOrder })),
-      };
-    });
+  const active = activeTimetableSlot(bundle.schedules, student.className, now);
+  if (active.state !== "open") return [closedSubjectView(active)];
+  const subject = bundle.subjectsById.get(active.slot.subjectId);
+  if (
+    !subject ||
+    subject.className !== student.className ||
+    !studentTakesSubject(subject, student.id, bundle.enrollmentKeys)
+  ) {
+    return [
+      closedSubjectView({
+        ...active,
+        state: "closed",
+        error: `You are not enrolled for ${active.slot.subjectName}.`,
+      }),
+    ];
+  }
+  const script = bundle.scriptsByStudentSubject.get(`${student.id}:${subject.id}`);
+  const pages = script ? bundle.pagesByScript.get(script.id) || [] : [];
+  const marked = (script && (bundle.awardsByScript.get(script.id) || []).length > 0) || false;
+  return [
+    {
+      subjectId: subject.id,
+      name: subject.name,
+      state: "open",
+      stateLabel: "Upload is open",
+      stateError: null,
+      opensAt: active.opensAt,
+      closesAt: active.closesAt,
+      scriptId: script?.id || null,
+      submittedAt: script?.submittedAt || null,
+      pageCount: pages.length,
+      marked,
+      pages: pages.map((page) => ({ id: page.id, sortOrder: page.sortOrder })),
+    },
+  ];
+}
+
+function timetableAllows(bundle, student, subjectId, now = new Date()) {
+  const active = activeTimetableSlot(bundle.schedules, student.className, now);
+  if (active.state !== "open" || active.slot?.subjectId !== subjectId) {
+    const name = active.slot?.subjectName;
+    return {
+      error: name ? `Only the ${name} answer script can be uploaded now.` : active.error,
+    };
+  }
+  return { active };
 }
 
 scriptPortalRouter.post("/meta", portalLimit, async (req, res) => {
@@ -144,7 +192,7 @@ scriptPortalRouter.post("/meta", portalLimit, async (req, res) => {
       where: { id: row.tenantId },
       select: { name: true },
     });
-    const view = publicWindow(bundle);
+    const view = portalLinkView(bundle);
     const openEnough = view.state === "open" || view.state === "scheduled";
     return {
       ...view,
@@ -169,7 +217,7 @@ scriptPortalRouter.post("/session", portalLimit, async (req, res) => {
   const result = await runWithTenant(row.tenantId, async () => {
     const bundle = await loadAnswerScriptExam(row.examId);
     if (!bundle) return { status: 404, error: "This exam is no longer available." };
-    const view = publicWindow(bundle);
+    const view = portalLinkView(bundle);
     if (view.state !== "open") return { status: 403, error: view.error, portal: view };
     const matched = matchStudentIdentity(bundle.students, req.body || {});
     if (matched.error) return { status: 400, error: IDENTITY_MISMATCH };
@@ -210,7 +258,7 @@ scriptPortalRouter.get("/me", portalAuth, async (req, res) => {
       className: student.className,
       section: student.section,
     },
-    portal: publicWindow(bundle),
+    portal: portalLinkView(bundle),
     subjects: subjectViews(bundle, student),
   });
 });
@@ -238,8 +286,8 @@ scriptPortalRouter.post("/pages", portalAuth, upload.array("files", 6), async (r
   const { bundle, student } = req.scriptPortal;
   const checked = await subjectForStudent(bundle, student, String(req.body?.subjectId || ""));
   if (checked.error) return res.status(checked.status).json({ error: checked.error });
-  const state = paperWindowState(bundle.window, bundle.papersBySubject.get(checked.subject.id));
-  if (state.state !== "open") return res.status(403).json({ error: state.error });
+  const gate = timetableAllows(bundle, student, checked.subject.id);
+  if (gate.error) return res.status(403).json({ error: gate.error });
   const files = req.files || [];
   if (!files.length) return res.status(400).json({ error: "Choose at least one photo." });
   const tooBig = batchByteError(files.map((file) => file.buffer));
@@ -308,8 +356,8 @@ scriptPortalRouter.delete("/pages/:pageId", portalAuth, async (req, res) => {
     return res.status(403).json({ error: "You can only remove photos from your own script." });
   }
   const subject = bundle.subjectsById.get(script.subjectId);
-  const state = paperWindowState(bundle.window, bundle.papersBySubject.get(script.subjectId));
-  if (state.state !== "open") return res.status(403).json({ error: state.error });
+  const gate = timetableAllows(bundle, student, script.subjectId);
+  if (gate.error) return res.status(403).json({ error: gate.error });
   if ((await scriptMarkCount(script.id)) > 0) {
     return res.status(409).json({
       error: "Your teacher has already started marking this script. Ask the exam co-ordinator if you need to replace it.",
@@ -332,8 +380,8 @@ scriptPortalRouter.post("/pages/:pageId/move", portalAuth, async (req, res) => {
   if (!script || script.studentId !== student.id) {
     return res.status(403).json({ error: "You can only reorder photos on your own script." });
   }
-  const state = paperWindowState(bundle.window, bundle.papersBySubject.get(script.subjectId));
-  if (state.state !== "open") return res.status(403).json({ error: state.error });
+  const gate = timetableAllows(bundle, student, script.subjectId);
+  if (gate.error) return res.status(403).json({ error: gate.error });
   const pages = await prisma.answerScriptPage.findMany({
     where: { scriptId: script.id },
     select: { id: true },
@@ -356,8 +404,8 @@ scriptPortalRouter.post("/submit", portalAuth, async (req, res) => {
   const { bundle, student } = req.scriptPortal;
   const checked = await subjectForStudent(bundle, student, String(req.body?.subjectId || ""));
   if (checked.error) return res.status(checked.status).json({ error: checked.error });
-  const state = paperWindowState(bundle.window, bundle.papersBySubject.get(checked.subject.id));
-  if (state.state !== "open") return res.status(403).json({ error: state.error });
+  const gate = timetableAllows(bundle, student, checked.subject.id);
+  if (gate.error) return res.status(403).json({ error: gate.error });
   const script = await prisma.answerScript.findFirst({
     where: { studentId: student.id, subjectId: checked.subject.id, examId: bundle.exam.id },
     select: { id: true },
