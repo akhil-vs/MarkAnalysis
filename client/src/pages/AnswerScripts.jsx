@@ -4,6 +4,7 @@ import { useWorkspace } from "../workspace.jsx";
 import { ExamSelect } from "../components/ExamSelect.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { BusyLabel } from "../components/Spinner.jsx";
+import { AnswerScriptStudentList } from "../components/AnswerScriptStudentList.jsx";
 import { uploadProgressPercent } from "../lib/uploadProgress.js";
 
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -647,35 +648,11 @@ export default function AnswerScripts() {
               ))}
             </div>
           )}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="text-ink-700/60">
-                  <th className="py-2 pr-3">Roll</th>
-                  <th className="py-2 pr-3">Student</th>
-                  <th className="py-2 pr-3">Teacher</th>
-                  <th className="py-2 pr-3">Script</th>
-                  <th className="py-2">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {detail.students.map((student) => (
-                  <tr key={student.studentId} className="border-t border-ink-900/10">
-                    <td className="py-2 pr-3">{student.rollNo}</td>
-                    <td className="py-2 pr-3">
-                      <button className="underline" type="button" onClick={() => openScript(student.scriptId)}>
-                        {student.name}
-                      </button>
-                      <span className="text-ink-700/60"> · {student.className}{student.section}</span>
-                    </td>
-                    <td className="py-2 pr-3">{student.unassigned ? "No subject teacher" : student.teachers.join(", ")}</td>
-                    <td className="py-2 pr-3">{student.status === "MISSING" ? "Not submitted" : `${student.pageCount} photos`}</td>
-                    <td className="py-2">{student.total ?? "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <AnswerScriptStudentList
+            key={subjectId}
+            students={detail.students}
+            onOpenScript={openScript}
+          />
         </section>
       )}
 
