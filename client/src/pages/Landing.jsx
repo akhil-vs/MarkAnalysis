@@ -24,7 +24,7 @@ const EXAM_PATH = [
   {
     step: "02",
     title: "Collect marks and scripts",
-    body: "Teachers draft registers or bulk-upload. Students photograph only the subject the timetable has open, and that script goes to their subject teacher.",
+    body: "Teachers draft registers or bulk-upload. Upload the question paper, then students photograph only the subject the timetable has open.",
   },
   {
     step: "03",
@@ -45,7 +45,7 @@ const FEATURES = [
   },
   {
     title: "Handwritten answer scripts",
-    body: "Share one student link for the exam. The timetable decides which subject can be uploaded. Subject teachers mark each question and download an Excel list.",
+    body: "Share one student link and upload the question paper. Preview the questions read from it, then teachers mark each answer and download an Excel list. The timetable decides which subject students can photograph.",
   },
   {
     title: "Exam queue",
