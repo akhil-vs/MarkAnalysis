@@ -354,12 +354,6 @@ body {
   }
 }
 
-@media (max-width: 379px) {
-  .landing-stage {
-    aspect-ratio: 4 / 3;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .landing-fade-up,
   .landing-fade-up-delay,

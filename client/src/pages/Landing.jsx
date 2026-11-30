@@ -15,30 +15,65 @@ import {
 } from "../lib/pricingRegions.js";
 import { SHOW_PUBLIC_PLANS, SHOW_PUBLIC_REGISTRATION } from "../lib/publicAccess.js";
 
+const EXAM_PATH = [
+  {
+    step: "01",
+    title: "Schedule the exam",
+    body: "Set the classes, paper dates, mark-entry deadline, and consolidation ceiling. Exams you create stay at the top of the calendar.",
+  },
+  {
+    step: "02",
+    title: "Collect marks and scripts",
+    body: "Teachers draft registers or bulk-upload. Students photograph only the subject the timetable has open, and that script goes to their subject teacher.",
+  },
+  {
+    step: "03",
+    title: "Work the exam queue",
+    body: "Chase missing registers, approve submitted papers, and grant late entry when a correction is real. Class teachers watch their own section from the class inbox.",
+  },
+  {
+    step: "04",
+    title: "Publish and read the school",
+    body: "Official lists and hall tickets unlock when registers are approved. Analytics, year comparison, and deep insights use those same marks.",
+  },
+];
+
 const FEATURES = [
   {
     title: "Role-aware mark entry",
-    body: "Teachers draft registers; principals and coordinators approve. AB, EX, and WH codes, electives, and theory-plus-practical papers stay in one workflow.",
+    body: "Teachers draft and submit registers. Principals and coordinators approve. AB, EX, and WH codes, electives, and theory-plus-practical papers stay on one register.",
   },
   {
-    title: "School-wide analytics",
-    body: "Class, division, subject, teacher, and student views — plus year-on-year and same-subject teacher comparison when you need a sharper read.",
+    title: "Handwritten answer scripts",
+    body: "Share one student link for the exam. The timetable decides which subject can be uploaded. Subject teachers mark each question and download an Excel list.",
+  },
+  {
+    title: "Exam queue",
+    body: "Missing registers, submitted papers, access requests, and classes ready for a consolidated list — one queue, worked left to right in exam week.",
   },
   {
     title: "Official consolidated lists",
-    body: "Scale papers to your consolidation ceiling, lock max marks, then download Excel or PDF with school letterhead when every register is approved.",
+    body: "Scale each paper onto that exam’s consolidation ceiling, then download Excel or PDF with the school letterhead once every register in the division is approved.",
   },
   {
-    title: "Timetables & free slots",
-    body: "Daily boards, weekly grids, and find-free lookups driven by your bell schedule and working week — configured once on the school profile.",
+    title: "Hall tickets",
+    body: "Class tickets carry the student photo, every subject they sit, the venue, and your instructions. The PDF packs complete cards onto each A4 page.",
   },
   {
-    title: "Parent & student portal",
-    body: "Issue a read-only link for an exam so families see approved marks without staff accounts or shared passwords.",
+    title: "School-wide analytics",
+    body: "Class, division, subject, teacher, and student views, plus year-on-year comparison, same-subject teacher comparison, and deep insights.",
   },
   {
-    title: "Multi-school tenancy",
-    body: "Each campus keeps staff, marks, and analytics isolated. Register a school, share a join code, and approve teachers from the principal desk.",
+    title: "Timetables, leave & cover",
+    body: "Daily boards, weekly grids, and find-free lookups follow the bell schedule on the school profile. Approve leave and assign substitutes so vacated periods show who is covering.",
+  },
+  {
+    title: "Parent & student access",
+    body: "A read-only link shows families the approved marks for one exam. Students use a separate script link. Neither needs a staff password.",
+  },
+  {
+    title: "A campus you control",
+    body: "Staff, marks, and analytics stay inside the school. Share a join code, approve teachers from the principal desk, and keep mark changes on the audit log.",
   },
 ];
 
@@ -56,9 +91,10 @@ function buildPlans(region) {
       to: "/register-school",
       perks: [
         "1 school · up to 300 students",
-        "Mark entry, approvals & late entry",
+        "Mark entry, exam queue & late entry",
+        "Answer scripts for the trial exam",
         "Core class & subject analytics",
-        "Preview consolidated downloads",
+        "Preview lists and hall tickets",
       ],
     },
     {
@@ -73,9 +109,9 @@ function buildPlans(region) {
       perks: [
         "Unlimited students & staff",
         "Deep insights & year comparison",
-        "Official consolidated mark lists (CML) Excel / PDF",
-        "Timetables, notices & parent portal",
-        "School logo on letterheads",
+        "Official consolidated lists with letterhead",
+        "Hall tickets, answer scripts & parent portal",
+        "Timetables, leave, cover & notices",
       ],
     },
     {
@@ -116,6 +152,12 @@ export default function Landing() {
             {PRODUCT_SHORT_NAME}
           </a>
           <nav className="flex shrink-0 items-center gap-1.5 min-[400px]:gap-2 sm:gap-3">
+            <a
+              href="#exam-week"
+              className="hidden text-sm text-cream/70 hover:text-cream md:inline"
+            >
+              Exam week
+            </a>
             <a
               href="#features"
               className="hidden text-sm text-cream/70 hover:text-cream md:inline"
@@ -175,6 +217,18 @@ export default function Landing() {
             <p className="mt-3 max-w-md text-sm leading-relaxed text-cream/70 min-[400px]:mt-4 min-[400px]:text-base sm:text-lg">
               {PRODUCT_BLURB}
             </p>
+            <ul className="mt-5 flex max-w-lg flex-wrap gap-2">
+              {["Exam queue", "Answer scripts", "Hall tickets", "Consolidated lists", "Deep insights"].map(
+                (label) => (
+                  <li
+                    key={label}
+                    className="rounded-full border border-cream/20 px-2.5 py-1 text-[11px] uppercase tracking-wide text-cream/70"
+                  >
+                    {label}
+                  </li>
+                )
+              )}
+            </ul>
             <div className="mt-6 flex flex-wrap items-center gap-2.5 min-[400px]:mt-8 min-[400px]:gap-3">
               {SHOW_PUBLIC_REGISTRATION ? (
                 <Link to="/register-school" className="btn-accent px-4 min-[400px]:px-5">
@@ -200,6 +254,27 @@ export default function Landing() {
         </div>
       </section>
 
+      <section id="exam-week" className="border-y border-ink-900/10 bg-cream/60">
+        <div className="mx-auto max-w-6xl px-4 py-14 min-[400px]:px-5 sm:px-8 sm:py-20 lg:px-12">
+          <div className="max-w-2xl">
+            <h2 className="font-serif text-2xl min-[400px]:text-3xl sm:text-4xl">How an exam week runs</h2>
+            <p className="mt-3 text-sm text-ink-700/75 sm:text-base">
+              The same path the desks inside the app already follow — from the exam calendar to
+              approved marks, handwritten scripts, and the files you publish.
+            </p>
+          </div>
+          <ol className="mt-8 grid grid-cols-1 gap-x-8 gap-y-8 sm:mt-12 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-12 lg:grid-cols-4">
+            {EXAM_PATH.map((item) => (
+              <li key={item.step} className="landing-feature min-w-0">
+                <p className="font-serif text-sm tracking-wide text-clay-600">{item.step}</p>
+                <h3 className="mt-2 font-serif text-lg text-ink-900 sm:text-xl">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-700/75">{item.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       <section
         id="features"
         className="landing-section mx-auto max-w-6xl px-4 py-14 min-[400px]:px-5 sm:px-8 sm:py-20 lg:px-12"
@@ -207,8 +282,8 @@ export default function Landing() {
         <div className="max-w-2xl">
           <h2 className="font-serif text-2xl min-[400px]:text-3xl sm:text-4xl">Built for the exam desk</h2>
           <p className="mt-3 text-sm text-ink-700/75 sm:text-base">
-            From draft registers to official lists and leadership insight — one workspace per
-            school, with clear roles at every step.
+            Registers, answer scripts, hall tickets, official lists, and leadership insight — one
+            workspace per school, with a clear role at every step.
           </p>
         </div>
         <ul className="mt-8 grid grid-cols-1 gap-x-8 gap-y-8 min-[480px]:grid-cols-2 sm:mt-12 sm:gap-x-10 sm:gap-y-12 lg:grid-cols-3">
@@ -363,7 +438,7 @@ export default function Landing() {
         <div className="mx-auto flex max-w-6xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <div className="font-serif text-lg text-ink-900">{PRODUCT_NAME}</div>
-            <p className="mt-1 text-sm text-ink-700/60">School performance suite</p>
+            <p className="mt-1 text-sm text-ink-700/60">Exam desk for a live campus</p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-700/70">
             <Link className="hover:text-ink-900" to="/login">
@@ -394,7 +469,7 @@ export default function Landing() {
 
 function ProductStage() {
   return (
-    <div className="landing-stage relative mx-auto aspect-[5/4] w-full max-w-md min-[480px]:max-w-lg lg:mx-0 lg:max-w-none">
+    <div className="landing-stage relative mx-auto aspect-[4/5] w-full max-w-md min-[480px]:max-w-lg md:aspect-[5/4] lg:mx-0 lg:max-w-none">
       <div className="landing-stage-frame absolute inset-0 overflow-hidden rounded-tl-2xl border border-cream/15 bg-ink-900/55 shadow-2xl shadow-black/40 backdrop-blur-sm sm:rounded-tl-[2rem]">
         <div className="flex items-center gap-2 border-b border-cream/10 px-3 py-2.5 sm:px-4 sm:py-3">
           <span className="h-2 w-2 rounded-full bg-clay-500/80" />
@@ -413,26 +488,35 @@ function ProductStage() {
                 <div className="landing-bar h-full w-[72%] rounded-full bg-moss-500" />
               </div>
             </div>
-            <div className="hidden min-h-0 flex-1 rounded-xl border border-cream/10 bg-cream/[0.03] p-2.5 min-[380px]:block sm:p-3">
-              <div className="text-[10px] uppercase tracking-wide text-cream/40">Pending approvals</div>
+            <div className="min-h-0 rounded-xl border border-cream/10 bg-cream/[0.03] p-2.5 min-[380px]:flex-1 sm:p-3">
+              <div className="text-[10px] uppercase tracking-wide text-cream/40">Exam queue</div>
               <div className="mt-2 space-y-1.5 sm:mt-3 sm:space-y-2">
-                {["Biology 10-A", "English 10-D", "Chemistry 9-B"].map((row, i) => (
+                {[
+                  ["Missing registers", "12", "text-clay-500"],
+                  ["Submitted", "4", "text-cream/80"],
+                  ["Ready for lists", "6", "text-moss-500"],
+                ].map(([row, count, tone]) => (
                   <div
                     key={row}
                     className="flex items-center justify-between gap-2 text-[11px] text-cream/75 sm:text-xs"
                   >
                     <span className="truncate">{row}</span>
-                    <span className={`shrink-0 ${i === 0 ? "text-clay-500" : "text-cream/35"}`}>
-                      {i === 0 ? "Due" : "Draft"}
-                    </span>
+                    <span className={`shrink-0 ${tone}`}>{count}</span>
                   </div>
                 ))}
               </div>
+              <div className="mt-2 border-t border-cream/10 pt-2 sm:mt-3">
+                <div className="text-[10px] uppercase tracking-wide text-cream/40">Answer scripts</div>
+                <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-cream/75 sm:text-xs">
+                  <span className="truncate">Biology open</span>
+                  <span className="shrink-0 text-cream/45">28/40</span>
+                </div>
+              </div>
             </div>
           </div>
-          <div className="min-w-0 rounded-xl border border-cream/10 bg-cream/[0.03] p-2.5 sm:p-3">
+          <div className="hidden min-w-0 rounded-xl border border-cream/10 bg-cream/[0.03] p-2.5 min-[380px]:block sm:p-3">
             <div className="text-[10px] uppercase tracking-wide text-cream/40">Subject spread</div>
-            <div className="mt-3 flex h-16 items-end gap-1.5 px-0.5 min-[380px]:mt-4 min-[380px]:h-[70%] sm:gap-2 sm:px-1">
+            <div className="mt-3 flex h-24 items-end gap-1.5 px-0.5 sm:mt-4 sm:h-32 sm:gap-2 sm:px-1 lg:h-[70%]">
               {[42, 68, 55, 81, 63, 74, 58].map((h, i) => (
                 <div
                   key={i}
