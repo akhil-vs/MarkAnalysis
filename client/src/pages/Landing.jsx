@@ -45,7 +45,7 @@ const FEATURES = [
   },
   {
     title: "Answer script valuation",
-    body: "Value the handwritten answer scripts students upload for an online exam. Preview the questions read from the paper, mark each answer, and download an Excel list. The timetable decides which subject they can photograph.",
+    body: "Share one student link and upload the question paper. Preview the questions read from it, then teachers mark each answer and download the marklist as an Excel list or submit it for consolidation.",
   },
   {
     title: "Exam queue",
