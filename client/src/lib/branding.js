@@ -5,7 +5,7 @@ export const PRODUCT_NAME = "TermLens";
 export const PRODUCT_SHORT_NAME = "TermLens";
 export const PRODUCT_TAGLINE = "See the school, not just the scores.";
 export const PRODUCT_BLURB =
-  "Role-based marks, answer scripts, hall tickets, and analytics for principals, exam coordinators, and teachers — built for live campuses.";
+  "Role-based marks, answer-script valuation, hall tickets, and analytics for principals, exam coordinators, and teachers — built for live campuses.";
 export const VENDOR_NAME = "PencilLabs";
 export const VENDOR_URL = "https://www.pencillabs.space/";
 

@@ -24,7 +24,7 @@ const EXAM_PATH = [
   {
     step: "02",
     title: "Collect marks and scripts",
-    body: "Teachers draft registers or bulk-upload. Upload the question paper, then students photograph only the subject the timetable has open.",
+    body: "Teachers draft registers or bulk-upload. For an online exam, students upload handwritten answer scripts so teachers can value each answer against the question paper.",
   },
   {
     step: "03",
@@ -44,8 +44,8 @@ const FEATURES = [
     body: "Teachers draft and submit registers. Principals and coordinators approve. AB, EX, and WH codes, electives, and theory-plus-practical papers stay on one register.",
   },
   {
-    title: "Handwritten answer scripts",
-    body: "Share one student link and upload the question paper. Preview the questions read from it, then teachers mark each answer and download an Excel list. The timetable decides which subject students can photograph.",
+    title: "Answer script valuation",
+    body: "Value the handwritten answer scripts students upload for an online exam. Preview the questions read from the paper, mark each answer, and download an Excel list. The timetable decides which subject they can photograph.",
   },
   {
     title: "Exam queue",
@@ -69,7 +69,7 @@ const FEATURES = [
   },
   {
     title: "Parent & student access",
-    body: "A read-only link shows families the approved marks for one exam. Students use a separate script link. Neither needs a staff password.",
+    body: "A read-only link shows families the approved marks for one exam. Students upload handwritten scripts for an online exam on a separate link. Neither needs a staff password.",
   },
   {
     title: "A campus you control",
@@ -92,7 +92,7 @@ function buildPlans(region) {
       perks: [
         "1 school · up to 300 students",
         "Mark entry, exam queue & late entry",
-        "Answer scripts for the trial exam",
+        "Answer-script valuation on the trial exam",
         "Core class & subject analytics",
         "Preview lists and hall tickets",
       ],
@@ -110,7 +110,7 @@ function buildPlans(region) {
         "Unlimited students & staff",
         "Deep insights & year comparison",
         "Official consolidated lists with letterhead",
-        "Hall tickets, answer scripts & parent portal",
+        "Hall tickets, answer-script valuation & parent portal",
         "Timetables, leave, cover & notices",
       ],
     },
@@ -218,7 +218,7 @@ export default function Landing() {
               {PRODUCT_BLURB}
             </p>
             <ul className="mt-5 flex max-w-lg flex-wrap gap-2">
-              {["Exam queue", "Answer scripts", "Hall tickets", "Consolidated lists", "Deep insights"].map(
+              {["Exam queue", "Answer script valuation", "Hall tickets", "Consolidated lists", "Deep insights"].map(
                 (label) => (
                   <li
                     key={label}
@@ -260,7 +260,7 @@ export default function Landing() {
             <h2 className="font-serif text-2xl min-[400px]:text-3xl sm:text-4xl">How an exam week runs</h2>
             <p className="mt-3 text-sm text-ink-700/75 sm:text-base">
               The same path the desks inside the app already follow — from the exam calendar to
-              approved marks, handwritten scripts, and the files you publish.
+              approved marks, answer-script valuation, and the files you publish.
             </p>
           </div>
           <ol className="mt-8 grid grid-cols-1 gap-x-8 gap-y-8 sm:mt-12 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-12 lg:grid-cols-4">
@@ -282,7 +282,7 @@ export default function Landing() {
         <div className="max-w-2xl">
           <h2 className="font-serif text-2xl min-[400px]:text-3xl sm:text-4xl">Built for the exam desk</h2>
           <p className="mt-3 text-sm text-ink-700/75 sm:text-base">
-            Registers, answer scripts, hall tickets, official lists, and leadership insight — one
+            Registers, answer-script valuation, hall tickets, official lists, and leadership insight — one
             workspace per school, with a clear role at every step.
           </p>
         </div>
@@ -506,9 +506,9 @@ function ProductStage() {
                 ))}
               </div>
               <div className="mt-2 border-t border-cream/10 pt-2 sm:mt-3">
-                <div className="text-[10px] uppercase tracking-wide text-cream/40">Answer scripts</div>
+                <div className="text-[10px] uppercase tracking-wide text-cream/40">Answer script valuation</div>
                 <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-cream/75 sm:text-xs">
-                  <span className="truncate">Biology open</span>
+                  <span className="truncate">Online exam</span>
                   <span className="shrink-0 text-cream/45">28/40</span>
                 </div>
               </div>
