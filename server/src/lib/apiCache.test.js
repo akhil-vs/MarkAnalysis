@@ -44,6 +44,8 @@ test("malformed JSON body returns 400 JSON", async () => {
       body: "{not-json",
     });
     assert.equal(res.status, 400);
-    assert.deepEqual(await res.json(), { error: "Invalid JSON body" });
+    const body = await res.json();
+    assert.equal(body.error, "Invalid JSON body");
+    assert.equal(body.requestId, res.headers.get("x-request-id"));
   });
 });
