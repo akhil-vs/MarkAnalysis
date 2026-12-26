@@ -61,10 +61,10 @@ export function clearAuthCookies(res) {
   res.clearCookie(REFRESH_COOKIE, base);
 }
 
-export async function createRefreshSession(userId, { userAgent } = {}) {
+export async function createRefreshSession(userId, { userAgent, client = prisma } = {}) {
   const raw = newRefreshToken();
   const expiresAt = new Date(Date.now() + REFRESH_MAX_AGE_MS);
-  await prisma.refreshToken.create({
+  await client.refreshToken.create({
     data: {
       userId,
       tokenHash: hashRefreshToken(raw),
@@ -107,19 +107,27 @@ export async function rotateRefreshSession(rawToken, { userAgent } = {}) {
       await revokeAllRefreshSessions(existing.userId);
       return null;
     }
-    return { raced: true };
+    return racedOrSignedOut(existing);
   }
   const expiresAt = asDate(existing.expiresAt);
   if (!expiresAt || expiresAt.getTime() <= Date.now()) {
     return null;
   }
-  const claimed = await prisma.refreshToken.updateMany({
-    where: { id: existing.id, revokedAt: null },
-    data: { revokedAt: new Date() },
+  // Claimed and replaced together, so a losing request never sees the old token gone without a new one.
+  const next = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.refreshToken.updateMany({
+      where: { id: existing.id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    return claimed.count === 1 ? createRefreshSession(existing.userId, { userAgent, client: tx }) : null;
   });
-  if (claimed.count !== 1) return { raced: true };
-  const next = await createRefreshSession(existing.userId, { userAgent });
-  return { userId: existing.userId, ...next };
+  return next ? { userId: existing.userId, ...next } : racedOrSignedOut(existing);
+}
+
+/** A lost race leaves a live session behind. Signing out everywhere, or deactivation, leaves none. */
+async function racedOrSignedOut({ userId }) {
+  const live = await prisma.refreshToken.findFirst({ where: { userId, revokedAt: null }, select: { id: true } });
+  return live ? { raced: true } : null;
 }
 
 export async function revokeRefreshSession(rawToken) {
