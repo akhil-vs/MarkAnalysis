@@ -7,6 +7,7 @@ import { ensureAnswerScriptsSchema } from "../lib/ensureSchema.js";
 import { hashPortalToken, mintPortalToken } from "../lib/portalToken.js";
 import { deleteBlob, putBlob } from "../lib/blobStore.js";
 import { logActivity } from "../lib/activityAudit.js";
+import { applyMarkPlans, parseMarkEntry, writePlan } from "../lib/markSave.js";
 import { contentDispositionAttachment } from "../lib/downloadName.js";
 import { studentTakesSubject } from "../lib/electiveEnrollment.js";
 import {
@@ -728,7 +729,6 @@ async function copyScriptToRegister(bundle, script, student, subject, userId) {
   const total = scriptTotal(questions, awards);
   const existing = await prisma.mark.findFirst({
     where: { studentId: student.id, subjectId: subject.id, examId: bundle.exam.id },
-    select: { id: true, status: true, marksObtained: true },
   });
   const planned = planRegisterCopy({
     total,
@@ -736,40 +736,17 @@ async function copyScriptToRegister(bundle, script, student, subject, userId) {
     existingStatus: existing?.status || null,
   });
   if (planned.error) return { name: student.name, error: planned.error };
-  if (!existing) {
-    const created = await prisma.mark.create({
-      data: {
-        studentId: student.id,
-        subjectId: subject.id,
-        examId: bundle.exam.id,
-        marksObtained: planned.marksObtained,
-        outcome: "SCORED",
-        enteredById: userId,
-        status: "DRAFT",
-      },
-    });
-    await prisma.markAudit.create({
-      data: {
-        markId: created.id,
-        changedById: userId,
-        oldValue: null,
-        newValue: planned.marksObtained,
-        reason: "Copied from the marked answer script",
-      },
-    });
-  } else if (existing.marksObtained !== planned.marksObtained) {
-    await prisma.mark.update({
-      where: { id: existing.id },
-      data: { marksObtained: planned.marksObtained, outcome: "SCORED" },
-    });
-    await prisma.markAudit.create({
-      data: {
-        markId: existing.id,
-        changedById: userId,
-        oldValue: existing.marksObtained,
-        newValue: planned.marksObtained,
-        reason: "Copied from the marked answer script",
-      },
+  const changed = existing?.marksObtained !== planned.marksObtained || existing?.outcome !== "SCORED";
+  if (changed) {
+    const parsed = parseMarkEntry(subject, existing, { marksObtained: planned.marksObtained });
+    if (parsed.error) return { name: student.name, error: parsed.error };
+    await applyMarkPlans(prisma, {
+      examId: bundle.exam.id,
+      userId,
+      plans: [writePlan(student.id, subject.id, existing, parsed)],
+      status: existing?.status || "DRAFT",
+      reason: "Copied from the marked answer script",
+      keepAuthor: true,
     });
   }
   return { name: student.name, marksObtained: planned.marksObtained };

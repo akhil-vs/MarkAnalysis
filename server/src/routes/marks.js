@@ -12,15 +12,14 @@ import {
   LATE_ENTRY_BLOCKED,
   mutateBlockFromAccess,
 } from "../lib/markAccess.js";
-import { auditValueFor, describeAuditValue } from "../lib/markCodes.js";
+import { auditLabel, auditValueFor } from "../lib/markCodes.js";
 import { formatEnteredMark, subjectHasPractical } from "../lib/subjectMarks.js";
 import {
   applyMarkPlans,
-  mapInChunks,
   normalizeMarkEntries,
   parseMarkEntry,
   planMarkMutations,
-  resultFromPlan,
+  writePlan,
 } from "../lib/markSave.js";
 import { studentWhereForExam } from "../lib/studentScope.js";
 import { SPREADSHEET_MAX_BYTES } from "../lib/uploadLimits.js";
@@ -57,7 +56,6 @@ function blockedMarkResponse(message) {
   return markErrorBody(MARK_ERROR.FORBIDDEN, message);
 }
 
-const WRITE_CHUNK = 25;
 
 export const marksRouter = Router();
 marksRouter.use(auth);
@@ -268,10 +266,9 @@ marksRouter.put("/", writeLimit, requireFeature("marks"), async (req, res) => {
     examId,
     userId: req.user.userId,
     plans,
-    chunkSize: WRITE_CHUNK,
   });
 
-  if (results.some((r) => r.ok)) invalidateInsightsCache();
+  if (plans.some((plan) => plan.type === "upsert" || plan.type === "delete")) invalidateInsightsCache();
   res.json({ results });
 });
 
@@ -281,13 +278,10 @@ marksRouter.get("/audit", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), requireF
   const actorWhere = actorFilterForViewer(req.user.role, actorRole, actorId);
   const paging = parsePageQuery(req.query, { defaultSize: 50, maxSize: AUDIT_LIMIT });
 
-  const markWhere = {};
-  if (examId || classSectionId) {
-    markWhere.mark = {
-      ...(examId && { examId }),
-      ...(classSectionId && { student: { classSectionId } }),
-    };
-  }
+  const markWhere = {
+    ...(examId && { examId }),
+    ...(classSectionId && { student: { classSectionId } }),
+  };
   if (actorWhere) markWhere.changedBy = actorWhere;
 
   const activityWhere = {};
@@ -301,13 +295,9 @@ marksRouter.get("/audit", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), requireF
       take: AUDIT_LIMIT,
       include: {
         changedBy: { select: { id: true, name: true, role: true } },
-        mark: {
-          include: {
-            student: { select: { name: true, rollNo: true } },
-            subject: { select: { name: true } },
-            exam: { select: { id: true, name: true } },
-          },
-        },
+        student: { select: { name: true, rollNo: true } },
+        subject: { select: { name: true } },
+        exam: { select: { id: true, name: true } },
       },
     }),
     prisma.activityAudit.findMany({
@@ -321,7 +311,7 @@ marksRouter.get("/audit", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), requireF
   ]);
 
   let rows = mergeAuditFeeds(
-    markAudits.filter((row) => row.mark).map(mapMarkAudit),
+    markAudits.map(mapMarkAudit),
     activityAudits.map(mapActivityAudit)
   );
 
@@ -566,50 +556,19 @@ marksRouter.post("/upload", uploadLimit, requireFeature("upload"), upload.single
   // on mark lists and analytics. Teachers still commit drafts and submit later.
   const markStatus = isLeadership(req.user.role) ? "APPROVED" : "DRAFT";
 
-  const saved = await mapInChunks(valid, WRITE_CHUNK, async (item) => {
-    const key = `${item.student.id}:${item.subject.id}`;
-    const existing = existingByKey.get(key);
-    const mark = await prisma.mark.upsert({
-      where: {
-        studentId_subjectId_examId: {
-          studentId: item.student.id,
-          subjectId: item.subject.id,
-          examId,
-        },
-      },
-      create: {
-        studentId: item.student.id,
-        subjectId: item.subject.id,
-        examId,
-        marksObtained: item.marksObtained,
-        practicalMarks: item.practicalMarks,
-        outcome: item.outcome,
-        enteredById: req.user.userId,
-        status: markStatus,
-      },
-      update: {
-        marksObtained: item.marksObtained,
-        practicalMarks: item.practicalMarks,
-        outcome: item.outcome,
-        enteredById: req.user.userId,
-        status: markStatus,
-      },
-    });
-    await prisma.markAudit.create({
-      data: {
-        markId: mark.id,
-        changedById: req.user.userId,
-        oldValue: existing ? auditValueFor(existing.outcome, existing.marksObtained) : null,
-        newValue: auditValueFor(item.outcome, item.marksObtained),
-      },
-    });
-    return mark;
+  await applyMarkPlans(prisma, {
+    examId,
+    userId: req.user.userId,
+    plans: valid.map(({ student, subject, ...parsed }) =>
+      writePlan(student.id, subject.id, existingByKey.get(`${student.id}:${subject.id}`), parsed)
+    ),
+    status: markStatus,
   });
 
   invalidateInsightsCache();
   res.json({
     preview: false,
-    saved: saved.length,
+    saved: valid.length,
     status: markStatus,
     errors,
     missingStudents,
@@ -840,52 +799,19 @@ marksRouter.post("/moderate", writeLimit, requireRole("PRINCIPAL", "EXAM_COORDIN
     ? auditValueFor(existing.outcome, existing.marksObtained)
     : null;
   const newAudit = auditValueFor(parsed.outcome, parsed.marksObtained);
-  // Moderation keeps approved registers approved; drafts / submitted promote to approved.
-  const nextStatus =
-    existing?.status === "APPROVED" || existing?.status === "SUBMITTED"
-      ? "APPROVED"
-      : existing?.status === "DRAFT"
-        ? "APPROVED"
-        : "APPROVED";
-
-  const mark = existing
-    ? await prisma.mark.update({
-        where: { id: existing.id },
-        data: {
-          marksObtained: parsed.marksObtained,
-          practicalMarks: parsed.practicalMarks,
-          outcome: parsed.outcome,
-          status: nextStatus,
-          enteredById: existing.enteredById || req.user.userId,
-        },
-      })
-    : await prisma.mark.create({
-        data: {
-          studentId,
-          subjectId,
-          examId,
-          marksObtained: parsed.marksObtained,
-          practicalMarks: parsed.practicalMarks,
-          outcome: parsed.outcome,
-          status: "APPROVED",
-          enteredById: req.user.userId,
-        },
-      });
-
-  await prisma.markAudit.create({
-    data: {
-      markId: mark.id,
-      changedById: req.user.userId,
-      oldValue: oldAudit,
-      newValue: newAudit,
-      reason: note,
-    },
+  const [{ mark }] = await applyMarkPlans(prisma, {
+    examId,
+    userId: req.user.userId,
+    plans: [writePlan(studentId, subjectId, existing, parsed)],
+    status: "APPROVED",
+    reason: note,
+    keepAuthor: true,
   });
 
   await logActivity({
     actorId: req.user.userId,
     action: "MARK_MODERATED",
-    summary: `Moderated ${subject.name} for ${student.rollNo} ${student.name}: ${describeAuditValue(oldAudit) ?? "—"} → ${describeAuditValue(newAudit)} (${note})`,
+    summary: `Moderated ${subject.name} for ${student.rollNo} ${student.name}: ${auditLabel(oldAudit, existing?.practicalMarks)} → ${auditLabel(newAudit, parsed.practicalMarks)} (${note})`,
     examId,
     meta: {
       studentId,

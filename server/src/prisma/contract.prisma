@@ -313,6 +313,7 @@ model Subject {
   tenant            School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   assignments       TeacherAssignment[]
   marks             Mark[]
+  markAudits MarkAudit[]
   markEntryRequests MarkEntryAccessRequest[]
   timetableEntries  TimetableEntry[]
   enrollments       StudentSubjectEnrollment[]
@@ -393,6 +394,7 @@ model Student {
   tenant       School       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   classSection ClassSection @relation(fields: [classSectionId], references: [id], onDelete: Cascade)
   marks        Mark[]
+  markAudits MarkAudit[]
   subjectEnrollments StudentSubjectEnrollment[]
   promotedFrom Student?  @relation("StudentPromotion", fields: [promotedFromId], references: [id], onDelete: SetNull)
   promotedTo   Student[] @relation("StudentPromotion")
@@ -450,6 +452,7 @@ model Exam {
   consolidationLockedBy   User?     @relation("ConsolidationLockedBy", fields: [consolidationLockedById], references: [id], onDelete: SetNull)
   tenant                  School    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   marks                   Mark[]
+  markAudits MarkAudit[]
   markEntryRequests       MarkEntryAccessRequest[]
   portalLinks             PortalAccessLink[]
   paperSchedules          ExamPaperSchedule[]
@@ -532,20 +535,31 @@ model Mark {
 model MarkAudit {
   id          String   @id @default(cuid(2))
   tenantId    String
-  markId      String
+  /// Null once the mark itself is cleared. The row still says whose mark it was.
+  markId      String?
+  studentId   String?
+  subjectId   String?
+  examId      String?
   changedById String
   oldValue    Float?
   newValue    Float
+  oldPractical Float?
+  newPractical Float?
   /// Present when leadership applies a moderation / grace adjustment.
   reason      String?
   timestamp   TimestamptzString @default(now())
 
   tenant    School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  mark      Mark   @relation(fields: [markId], references: [id], onDelete: Cascade)
+  mark      Mark?  @relation(fields: [markId], references: [id], onDelete: SetNull)
+  student   Student? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject   Subject? @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  exam      Exam?  @relation(fields: [examId], references: [id], onDelete: Cascade)
   changedBy User   @relation(fields: [changedById], references: [id])
 
   @@index([tenantId])
   @@index([markId])
+  @@index([studentId])
+  @@index([subjectId])
   // Performance optimization indexes
   @@index([timestamp])
   @@index([changedById, timestamp])

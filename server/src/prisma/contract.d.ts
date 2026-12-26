@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'dfdabe38cff440b28b0611703278b5747c2836b0164443c4f0b86b9d81836a49'>;
+  StorageHashBase<'889d670c21515cae2ce95d17521ff8cdccb856361c2f2759cb16a8a8e2830a72'>;
 export type ExecutionHash =
   ExecutionHashBase<'b2eea3996a131a6862881a6426070256cdf758d5afcfdb6127045577c24959e4'>;
 export type ProfileHash =
@@ -540,10 +540,15 @@ export type FieldOutputTypes = {
     readonly MarkAudit: {
       readonly id: CodecTypes['pg/text@1']['output'];
       readonly tenantId: CodecTypes['pg/text@1']['output'];
-      readonly markId: CodecTypes['pg/text@1']['output'];
+      readonly markId: CodecTypes['pg/text@1']['output'] | null;
+      readonly studentId: CodecTypes['pg/text@1']['output'] | null;
+      readonly subjectId: CodecTypes['pg/text@1']['output'] | null;
+      readonly examId: CodecTypes['pg/text@1']['output'] | null;
       readonly changedById: CodecTypes['pg/text@1']['output'];
       readonly oldValue: CodecTypes['pg/float8@1']['output'] | null;
       readonly newValue: CodecTypes['pg/float8@1']['output'];
+      readonly oldPractical: CodecTypes['pg/float8@1']['output'] | null;
+      readonly newPractical: CodecTypes['pg/float8@1']['output'] | null;
       readonly reason: CodecTypes['pg/text@1']['output'] | null;
       readonly timestamp: CodecTypes['pg/timestamptz-string@1']['output'];
     };
@@ -1125,10 +1130,15 @@ export type FieldInputTypes = {
     readonly MarkAudit: {
       readonly id: CodecTypes['pg/text@1']['input'];
       readonly tenantId: CodecTypes['pg/text@1']['input'];
-      readonly markId: CodecTypes['pg/text@1']['input'];
+      readonly markId: CodecTypes['pg/text@1']['input'] | null;
+      readonly studentId: CodecTypes['pg/text@1']['input'] | null;
+      readonly subjectId: CodecTypes['pg/text@1']['input'] | null;
+      readonly examId: CodecTypes['pg/text@1']['input'] | null;
       readonly changedById: CodecTypes['pg/text@1']['input'];
       readonly oldValue: CodecTypes['pg/float8@1']['input'] | null;
       readonly newValue: CodecTypes['pg/float8@1']['input'];
+      readonly oldPractical: CodecTypes['pg/float8@1']['input'] | null;
+      readonly newPractical: CodecTypes['pg/float8@1']['input'] | null;
       readonly reason: CodecTypes['pg/text@1']['input'] | null;
       readonly timestamp: CodecTypes['pg/timestamptz-string@1']['input'];
     };
@@ -1709,11 +1719,16 @@ export type StorageColumnTypes = {
     };
     readonly MarkAudit: {
       readonly changedById: CodecTypes['pg/text@1']['output'];
+      readonly examId: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/text@1']['output'];
-      readonly markId: CodecTypes['pg/text@1']['output'];
+      readonly markId: CodecTypes['pg/text@1']['output'] | null;
+      readonly newPractical: CodecTypes['pg/float8@1']['output'] | null;
       readonly newValue: CodecTypes['pg/float8@1']['output'];
+      readonly oldPractical: CodecTypes['pg/float8@1']['output'] | null;
       readonly oldValue: CodecTypes['pg/float8@1']['output'] | null;
       readonly reason: CodecTypes['pg/text@1']['output'] | null;
+      readonly studentId: CodecTypes['pg/text@1']['output'] | null;
+      readonly subjectId: CodecTypes['pg/text@1']['output'] | null;
       readonly tenantId: CodecTypes['pg/text@1']['output'];
       readonly timestamp: CodecTypes['pg/timestamptz-string@1']['output'];
     };
@@ -2294,11 +2309,16 @@ export type StorageColumnInputTypes = {
     };
     readonly MarkAudit: {
       readonly changedById: CodecTypes['pg/text@1']['input'];
+      readonly examId: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/text@1']['input'];
-      readonly markId: CodecTypes['pg/text@1']['input'];
+      readonly markId: CodecTypes['pg/text@1']['input'] | null;
+      readonly newPractical: CodecTypes['pg/float8@1']['input'] | null;
       readonly newValue: CodecTypes['pg/float8@1']['input'];
+      readonly oldPractical: CodecTypes['pg/float8@1']['input'] | null;
       readonly oldValue: CodecTypes['pg/float8@1']['input'] | null;
       readonly reason: CodecTypes['pg/text@1']['input'] | null;
+      readonly studentId: CodecTypes['pg/text@1']['input'] | null;
+      readonly subjectId: CodecTypes['pg/text@1']['input'] | null;
       readonly tenantId: CodecTypes['pg/text@1']['input'];
       readonly timestamp: CodecTypes['pg/timestamptz-string@1']['input'];
     };
@@ -5114,7 +5134,22 @@ type ContractBase = Omit<
                 readonly markId: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
+                };
+                readonly studentId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly subjectId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly examId: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                 };
                 readonly changedById: {
                   readonly nativeType: 'text';
@@ -5130,6 +5165,16 @@ type ContractBase = Omit<
                   readonly nativeType: 'float8';
                   readonly codecId: 'pg/float8@1';
                   readonly nullable: false;
+                };
+                readonly oldPractical: {
+                  readonly nativeType: 'float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                };
+                readonly newPractical: {
+                  readonly nativeType: 'float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
                 };
                 readonly reason: {
                   readonly nativeType: 'text';
@@ -5159,6 +5204,18 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'MarkAudit_studentId_idx_bf255322';
+                  readonly prefix: 'MarkAudit_studentId_idx';
+                  readonly columns: readonly ['studentId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarkAudit_subjectId_idx_84df2a1d';
+                  readonly prefix: 'MarkAudit_subjectId_idx';
+                  readonly columns: readonly ['subjectId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'MarkAudit_timestamp_idx_a2429bb8';
                   readonly prefix: 'MarkAudit_timestamp_idx';
                   readonly columns: readonly ['timestamp'];
@@ -5174,6 +5231,12 @@ type ContractBase = Omit<
                   readonly name: 'MarkAudit_tenantId_timestamp_idx_699dc902';
                   readonly prefix: 'MarkAudit_tenantId_timestamp_idx';
                   readonly columns: readonly ['tenantId', 'timestamp'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MarkAudit_examId_idx_a57bdadd';
+                  readonly prefix: 'MarkAudit_examId_idx';
+                  readonly columns: readonly ['examId'];
                   readonly unique: false;
                 },
                 {
@@ -5205,6 +5268,42 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Mark';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarkAudit';
+                    readonly columns: readonly ['studentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Student';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarkAudit';
+                    readonly columns: readonly ['subjectId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Subject';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MarkAudit';
+                    readonly columns: readonly ['examId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Exam';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9858,6 +9957,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['examId'];
                 };
               };
+              readonly markAudits: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MarkAudit';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['examId'];
+                };
+              };
               readonly markEntryRequests: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -10344,7 +10454,19 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly markId: {
-                readonly nullable: false;
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly studentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly subjectId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly examId: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly changedById: {
@@ -10357,6 +10479,14 @@ type ContractBase = Omit<
               };
               readonly newValue: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly oldPractical: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly newPractical: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
               };
               readonly reason: {
@@ -10380,11 +10510,41 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly exam: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Exam' };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['examId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly mark: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Mark' };
                 readonly cardinality: 'N:1';
                 readonly on: {
                   readonly localFields: readonly ['markId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly student: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Student';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['studentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly subject: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Subject';
+                };
+                readonly cardinality: 'N:1';
+                readonly on: {
+                  readonly localFields: readonly ['subjectId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -10407,9 +10567,14 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly tenantId: { readonly column: 'tenantId' };
                 readonly markId: { readonly column: 'markId' };
+                readonly studentId: { readonly column: 'studentId' };
+                readonly subjectId: { readonly column: 'subjectId' };
+                readonly examId: { readonly column: 'examId' };
                 readonly changedById: { readonly column: 'changedById' };
                 readonly oldValue: { readonly column: 'oldValue' };
                 readonly newValue: { readonly column: 'newValue' };
+                readonly oldPractical: { readonly column: 'oldPractical' };
+                readonly newPractical: { readonly column: 'newPractical' };
                 readonly reason: { readonly column: 'reason' };
                 readonly timestamp: { readonly column: 'timestamp' };
               };
@@ -12043,6 +12208,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly markAudits: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MarkAudit';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['studentId'];
+                };
+              };
               readonly marks: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Mark' };
                 readonly cardinality: '1:N';
@@ -12276,6 +12452,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'StudentSubjectEnrollment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['subjectId'];
+                };
+              };
+              readonly markAudits: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MarkAudit';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {

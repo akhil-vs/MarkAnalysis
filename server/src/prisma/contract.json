@@ -3010,6 +3010,21 @@
                   "namespace": "public"
                 }
               },
+              "markAudits": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "examId"
+                  ]
+                },
+                "to": {
+                  "model": "MarkAudit",
+                  "namespace": "public"
+                }
+              },
               "markEntryRequests": {
                 "cardinality": "1:N",
                 "on": {
@@ -3807,6 +3822,13 @@
                   "kind": "scalar"
                 }
               },
+              "examId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -3815,14 +3837,28 @@
                 }
               },
               "markId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
+              "newPractical": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
               "newValue": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "oldPractical": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/float8@1",
                   "kind": "scalar"
@@ -3836,6 +3872,20 @@
                 }
               },
               "reason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "studentId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "subjectId": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -3874,9 +3924,25 @@
                   "namespace": "public"
                 }
               },
+              "exam": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "examId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Exam",
+                  "namespace": "public"
+                }
+              },
               "mark": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "markId"
@@ -3887,6 +3953,38 @@
                 },
                 "to": {
                   "model": "Mark",
+                  "namespace": "public"
+                }
+              },
+              "student": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "studentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Student",
+                  "namespace": "public"
+                }
+              },
+              "subject": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "subjectId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Subject",
                   "namespace": "public"
                 }
               },
@@ -3912,20 +4010,35 @@
                 "changedById": {
                   "column": "changedById"
                 },
+                "examId": {
+                  "column": "examId"
+                },
                 "id": {
                   "column": "id"
                 },
                 "markId": {
                   "column": "markId"
                 },
+                "newPractical": {
+                  "column": "newPractical"
+                },
                 "newValue": {
                   "column": "newValue"
+                },
+                "oldPractical": {
+                  "column": "oldPractical"
                 },
                 "oldValue": {
                   "column": "oldValue"
                 },
                 "reason": {
                   "column": "reason"
+                },
+                "studentId": {
+                  "column": "studentId"
+                },
+                "subjectId": {
+                  "column": "subjectId"
                 },
                 "tenantId": {
                   "column": "tenantId"
@@ -6548,6 +6661,21 @@
                   "namespace": "public"
                 }
               },
+              "markAudits": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "studentId"
+                  ]
+                },
+                "to": {
+                  "model": "MarkAudit",
+                  "namespace": "public"
+                }
+              },
               "marks": {
                 "cardinality": "1:N",
                 "on": {
@@ -6923,6 +7051,21 @@
                 },
                 "to": {
                   "model": "StudentSubjectEnrollment",
+                  "namespace": "public"
+                }
+              },
+              "markAudits": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "subjectId"
+                  ]
+                },
+                "to": {
+                  "model": "MarkAudit",
                   "namespace": "public"
                 }
               },
@@ -12145,6 +12288,11 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "examId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -12153,12 +12301,22 @@
                 "markId": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
-                  "nullable": false
+                  "nullable": true
+                },
+                "newPractical": {
+                  "codecId": "pg/float8@1",
+                  "nativeType": "float8",
+                  "nullable": true
                 },
                 "newValue": {
                   "codecId": "pg/float8@1",
                   "nativeType": "float8",
                   "nullable": false
+                },
+                "oldPractical": {
+                  "codecId": "pg/float8@1",
+                  "nativeType": "float8",
+                  "nullable": true
                 },
                 "oldValue": {
                   "codecId": "pg/float8@1",
@@ -12166,6 +12324,16 @@
                   "nullable": true
                 },
                 "reason": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "studentId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "subjectId": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
@@ -12204,7 +12372,7 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
+                  "onDelete": "setNull",
                   "source": {
                     "columns": [
                       "markId"
@@ -12218,6 +12386,57 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Mark"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "studentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MarkAudit"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Student"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "subjectId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MarkAudit"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Subject"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "examId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MarkAudit"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Exam"
                   }
                 },
                 {
@@ -12257,10 +12476,34 @@
                 },
                 {
                   "columns": [
+                    "examId"
+                  ],
+                  "name": "MarkAudit_examId_idx_a57bdadd",
+                  "prefix": "MarkAudit_examId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "markId"
                   ],
                   "name": "MarkAudit_markId_idx_683904f6",
                   "prefix": "MarkAudit_markId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "studentId"
+                  ],
+                  "name": "MarkAudit_studentId_idx_bf255322",
+                  "prefix": "MarkAudit_studentId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "subjectId"
+                  ],
+                  "name": "MarkAudit_subjectId_idx_84df2a1d",
+                  "prefix": "MarkAudit_subjectId_idx",
                   "unique": false
                 },
                 {
@@ -15815,7 +16058,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "dfdabe38cff440b28b0611703278b5747c2836b0164443c4f0b86b9d81836a49"
+    "storageHash": "889d670c21515cae2ce95d17521ff8cdccb856361c2f2759cb16a8a8e2830a72"
   },
   "execution": {
     "executionHash": "b2eea3996a131a6862881a6426070256cdf758d5afcfdb6127045577c24959e4",

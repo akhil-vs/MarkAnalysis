@@ -1833,6 +1833,33 @@ export async function ensureStudentYearRollUnique() {
   await applyStatements(STUDENT_YEAR_ROLL_STATEMENTS);
 }
 
+const MARK_AUDIT_KEPT_STATEMENTS = [
+  `ALTER TABLE "MarkAudit"
+    ADD COLUMN IF NOT EXISTS "studentId" TEXT,
+    ADD COLUMN IF NOT EXISTS "subjectId" TEXT,
+    ADD COLUMN IF NOT EXISTS "examId" TEXT,
+    ADD COLUMN IF NOT EXISTS "oldPractical" DOUBLE PRECISION,
+    ADD COLUMN IF NOT EXISTS "newPractical" DOUBLE PRECISION,
+    ALTER COLUMN "markId" DROP NOT NULL,
+    DROP CONSTRAINT IF EXISTS "MarkAudit_markId_fkey",
+    ADD CONSTRAINT "MarkAudit_markId_fkey" FOREIGN KEY ("markId") REFERENCES "Mark"("id") ON DELETE SET NULL,
+    ADD CONSTRAINT "MarkAudit_studentId_fkey" FOREIGN KEY ("studentId") REFERENCES "Student"("id") ON DELETE CASCADE,
+    ADD CONSTRAINT "MarkAudit_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE CASCADE,
+    ADD CONSTRAINT "MarkAudit_examId_fkey" FOREIGN KEY ("examId") REFERENCES "Exam"("id") ON DELETE CASCADE`,
+  `CREATE INDEX IF NOT EXISTS "MarkAudit_studentId_idx" ON "MarkAudit"("studentId")`,
+  `CREATE INDEX IF NOT EXISTS "MarkAudit_subjectId_idx" ON "MarkAudit"("subjectId")`,
+  `CREATE INDEX IF NOT EXISTS "MarkAudit_examId_idx" ON "MarkAudit"("examId")`,
+];
+
+/** Audit rows name the pupil, subject, and exam themselves, so clearing a mark keeps its history. */
+export async function ensureMarkAuditKept() {
+  if (!(await columnExists("MarkAudit", "studentId"))) await applyStatements(MARK_AUDIT_KEPT_STATEMENTS);
+  await applyStatements([
+    `UPDATE "MarkAudit" a SET "studentId" = m."studentId", "subjectId" = m."subjectId", "examId" = m."examId"
+     FROM "Mark" m WHERE a."studentId" IS NULL AND m."id" = a."markId"`,
+  ]);
+}
+
 /** Records about pupils or colleagues that must outlive the staff account that created them. */
 const STAFF_AUTHOR_KEYS = [
   ["PortalAccessLink", "createdById"],
@@ -2167,6 +2194,7 @@ export async function ensurePendingSchema() {
         await ensureMarkAccessKindUnique();
         await ensureStudentYearRollUnique();
         await ensureStaffRecordsRetained();
+        await ensureMarkAuditKept();
         return { skipped: true, reason: "migrations-present" };
       }
       // Auth pieces first so concurrent login can finish while the rest runs.
@@ -2212,6 +2240,7 @@ export async function ensurePendingSchema() {
       await ensureExamConsolidationColumns();
       await ensureSchoolProfileDetailsColumns();
       await ensureStaffRecordsRetained();
+      await ensureMarkAuditKept();
     })().catch((err) => {
       ensurePromise = null;
       throw err;

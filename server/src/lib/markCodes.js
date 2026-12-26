@@ -95,3 +95,9 @@ export function describeAuditValue(value) {
   if (value === AUDIT_SENTINEL.WITHHELD) return "WH";
   return value;
 }
+
+/** An audited mark as people read it: "62", "62+18" with a practical, AB / EX / WH, or a dash. */
+export function auditLabel(value, practical = null) {
+  const label = describeAuditValue(value) ?? "—";
+  return practical == null ? String(label) : `${label}+${practical}`;
+}

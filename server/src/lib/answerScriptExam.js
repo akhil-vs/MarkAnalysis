@@ -29,7 +29,7 @@ export async function loadAnswerScriptExam(examId) {
   const classNames = resolveIncludedClassNames(exam);
   const subjects = await prisma.subject.findMany({
     where: classNames.length ? { className: { in: classNames } } : {},
-    select: { id: true, name: true, className: true, maxMarks: true, isElective: true },
+    select: { id: true, name: true, className: true, maxMarks: true, practicalMaxMarks: true, isElective: true },
     orderBy: [{ className: "asc" }, { name: "asc" }],
   });
   const sections = await prisma.classSection.findMany({
