@@ -31,15 +31,8 @@ jobs:
           npm run build
       - name: Dependency audit (high+)
         run: |
-          # Client: fail on high/critical (lockfile kept clean of high+).
           (cd client && npm audit --audit-level=high)
-          # Server: still soft — remaining highs are mostly Prisma/exceljs transitive and need upstream bumps.
-          # Set AUDIT_STRICT=1 to fail the server audit too.
-          if [ "${AUDIT_STRICT:-}" = "1" ]; then
-            (cd server && npm audit --audit-level=high)
-          else
-            (cd server && npm audit --audit-level=high) || true
-          fi
+          (cd server && npm audit --audit-level=high)
 
   lint:
     runs-on: ubuntu-latest
