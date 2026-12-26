@@ -63,7 +63,6 @@ import {
 } from "../lib/markAggregates.js";
 import { cachedTenantLoad } from "../lib/tenantCache.js";
 import { cachedInsight } from "../lib/insightsCache.js";
-import { clientIp } from "../lib/clientIp.js";
 import {
   classNameInSchoolSection,
   filterBySchoolSection,
@@ -90,11 +89,9 @@ analyticsRouter.use(
 );
 analyticsRouter.use(
   rateLimit({
+    name: "analytics",
     windowMs: 15 * 60 * 1000,
     max: 180,
-    // Prefer per-user buckets so multi-tab / NAT peers don't starve each other.
-    keyFn: (req) =>
-      `${req.user?.tenantId || "x"}:${req.user?.userId || clientIp(req)}`,
     message: "Too many analytics requests. Try again in a few minutes.",
   })
 );

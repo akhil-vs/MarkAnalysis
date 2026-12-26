@@ -33,6 +33,7 @@ exportsRouter.use(requireSchoolTenant);
 exportsRouter.use(requireFeature("consolidated", "analysis", "analysisStudents", "marks"));
 
 const exportLimit = rateLimit({
+  name: "export",
   windowMs: 15 * 60 * 1000,
   max: 60,
   message: "Too many export downloads. Try again in a few minutes.",

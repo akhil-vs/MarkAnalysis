@@ -9,6 +9,8 @@ import { prisma } from "./prisma.js";
 import { isProductionLike } from "./ensurePlatformAdmin.js";
 
 const memoryHits = new Map();
+/** Share of requests that also clear expired rows, so the table cannot grow for ever. */
+const EXPIRED_SWEEP_CHANCE = 0.005;
 
 /** Production store failures stay closed. Local and tests fall back to memory. */
 export function rateLimitOnStoreError(env = process.env) {
@@ -59,6 +61,9 @@ async function consumeDatabase(key, windowMs) {
       END
     RETURNING "count", "resetAt"
   `;
+  if (Math.random() < EXPIRED_SWEEP_CHANCE) {
+    await prisma.$executeRaw`DELETE FROM "RateLimitBucket" WHERE "resetAt" <= ${now}`;
+  }
   const row = rows?.[0];
   return {
     count: Number(row?.count) || 1,
@@ -116,14 +121,22 @@ export function attemptLimit({ name, windowMs = 15 * 60 * 1000, max }) {
   };
 }
 
+/** One person when signed in. A whole school can share an address, so that is only the fallback. */
+export function callerKey(req) {
+  return req.user?.userId ? `user:${req.user.userId}` : `ip:${clientIp(req) || "unknown"}`;
+}
+
+/** `name` keeps each limit's count apart from every other limit's. */
 export function rateLimit({
+  name,
   windowMs = 15 * 60 * 1000,
   max = 30,
-  keyFn = (req) => clientIp(req),
+  keyFn = callerKey,
   message = "Too many attempts. Try again later.",
-} = {}) {
+}) {
+  if (!name) throw new Error("rateLimit needs a name");
   return async function rateLimitMiddleware(req, res, next) {
-    const key = String(keyFn(req) || "unknown");
+    const key = `${name}|${keyFn(req) || "unknown"}`;
     let entry;
     try {
       entry = await consume(key, windowMs);

@@ -44,7 +44,7 @@ describe("rateLimit", () => {
   });
 
   it("allows requests under the max", async () => {
-    const limit = rateLimit({ windowMs: 60_000, max: 3, keyFn: () => "a" });
+    const limit = rateLimit({ name: "sample", windowMs: 60_000, max: 3, keyFn: () => "a" });
     for (let i = 0; i < 3; i++) {
       const res = mockRes();
       let nextCalled = false;
@@ -56,8 +56,32 @@ describe("rateLimit", () => {
     }
   });
 
+  it("counts each limit apart, even for the same person", async () => {
+    const writes = rateLimit({ name: "writes", max: 1 });
+    const exports = rateLimit({ name: "exports", max: 1 });
+    const status = async (limit, req) => {
+      const res = mockRes();
+      await limit(req, res, () => {});
+      return res.statusCode;
+    };
+    const req = mockReq({ user: { userId: "u1" } });
+    assert.equal(await status(writes, req), 200);
+    assert.equal(await status(writes, req), 429);
+    assert.equal(await status(exports, req), 200);
+    assert.throws(() => rateLimit({ max: 1 }), /name/);
+  });
+
+  it("counts signed-in colleagues on one address apart", async () => {
+    const limit = rateLimit({ name: "writes", max: 1 });
+    for (const user of [{ userId: "u1" }, { userId: "u2" }, undefined]) {
+      const res = mockRes();
+      await limit(mockReq({ user }), res, () => {});
+      assert.equal(res.statusCode, 200);
+    }
+  });
+
   it("blocks after max attempts", async () => {
-    const limit = rateLimit({ windowMs: 60_000, max: 2, keyFn: () => "b" });
+    const limit = rateLimit({ name: "sample", windowMs: 60_000, max: 2, keyFn: () => "b" });
     await limit(mockReq(), mockRes(), () => {});
     await limit(mockReq(), mockRes(), () => {});
     const res = mockRes();

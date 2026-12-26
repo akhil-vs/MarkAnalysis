@@ -39,6 +39,7 @@ platformRouter.use(auth);
 platformRouter.use(requirePlatformAdmin());
 
 const backupLimit = rateLimit({
+  name: "backup",
   windowMs: 60 * 60 * 1000,
   max: 10,
   message: "Too many backup operations. Try again later.",

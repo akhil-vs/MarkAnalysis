@@ -14,9 +14,10 @@ import { ensurePilotRequestsSchema } from "../lib/ensureSchema.js";
 export const pilotRequestsRouter = Router();
 
 const submitLimit = rateLimit({
+  name: "pilot",
   windowMs: 15 * 60 * 1000,
   max: 8,
-  keyFn: (req) => `pilot|${clientIp(req) || "unknown"}|${String(req.body?.contactEmail || "").toLowerCase()}`,
+  keyFn: (req) => `${clientIp(req) || "unknown"}|${String(req.body?.contactEmail || "").toLowerCase()}`,
   message: "Too many pilot requests. Try again in a few minutes.",
 });
 

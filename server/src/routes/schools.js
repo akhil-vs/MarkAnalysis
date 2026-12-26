@@ -23,6 +23,7 @@ import {
 export const schoolsRouter = Router();
 
 const registerLimit = rateLimit({
+  name: "school-register",
   windowMs: 15 * 60 * 1000,
   max: 10,
   keyFn: authAttemptKey,
@@ -30,6 +31,7 @@ const registerLimit = rateLimit({
 });
 
 const lookupLimit = rateLimit({
+  name: "join-code",
   windowMs: 15 * 60 * 1000,
   max: 30,
   message: "Too many join-code lookups. Try again in a few minutes.",

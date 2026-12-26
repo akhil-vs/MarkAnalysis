@@ -56,6 +56,7 @@ function mfaPlainSecret(user) {
 export const authRouter = Router();
 
 const authWriteLimit = rateLimit({
+  name: "auth",
   windowMs: 15 * 60 * 1000,
   max: 20,
   keyFn: authAttemptKey,
@@ -67,9 +68,10 @@ const authWriteLimit = rateLimit({
  * Refresh tokens cannot be guessed, which makes an address limit unnecessary here.
  */
 const refreshLimit = rateLimit({
+  name: "refresh",
   windowMs: 15 * 60 * 1000,
   max: 20,
-  keyFn: (req) => `refresh|${hashRefreshToken(req.cookies?.[REFRESH_COOKIE] || "none")}`,
+  keyFn: (req) => hashRefreshToken(req.cookies?.[REFRESH_COOKIE] || "none"),
   message: "Too many session checks. Try again in a few minutes.",
 });
 

@@ -63,11 +63,13 @@ marksRouter.use(requireSchoolTenant);
 marksRouter.use(requireFeature("marks", "upload", "pendingUploads", "audit"));
 
 const writeLimit = rateLimit({
+  name: "mark-write",
   windowMs: 15 * 60 * 1000,
   max: 120,
   message: "Too many mark writes. Try again in a few minutes.",
 });
 const uploadLimit = rateLimit({
+  name: "mark-upload",
   windowMs: 15 * 60 * 1000,
   max: 30,
   message: "Too many mark uploads. Try again in a few minutes.",

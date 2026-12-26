@@ -150,8 +150,10 @@ portalRouter.post(
 
 
 const portalSessionLimit = rateLimit({
+  name: "portal-session",
   windowMs: 15 * 60 * 1000,
-  max: 60,
+  // Families often share a mobile carrier's address, and links cannot be guessed.
+  max: 300,
   message: "Too many portal session attempts. Try again later.",
 });
 

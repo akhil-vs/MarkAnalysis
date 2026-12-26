@@ -35,8 +35,10 @@ const upload = multer({
 });
 
 const portalLimit = rateLimit({
+  name: "script-portal",
   windowMs: 15 * 60 * 1000,
-  max: 40,
+  // A whole year group may upload from one school connection; guesses are limited per pupil below.
+  max: 300,
   message: "Too many upload attempts. Wait a few minutes and try again.",
 });
 
