@@ -1,0 +1,977 @@
+[
+  {
+    "id": "addNativeEnumValue.UserStatus.DEACTIVATED",
+    "label": "Add value \"DEACTIVATED\" to enum type \"UserStatus\"",
+    "summary": "Adds value \"DEACTIVATED\" to enum type \"UserStatus\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "UserStatus"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"UserStatus\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserStatus",
+          "e"
+        ]
+      },
+      {
+        "description": "ensure value \"DEACTIVATED\" is absent from enum type \"UserStatus\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserStatus",
+          "DEACTIVATED"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"DEACTIVATED\" to enum type \"UserStatus\"",
+        "sql": "ALTER TYPE \"public\".\"UserStatus\" ADD VALUE 'DEACTIVATED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"DEACTIVATED\" exists on enum type \"UserStatus\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserStatus",
+          "DEACTIVATED"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.PortalAccessLink.PortalAccessLink_createdById_fkey",
+    "label": "Drop constraint \"PortalAccessLink_createdById_fkey\" on \"PortalAccessLink\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PortalAccessLink_createdById_fkey",
+        "table": "PortalAccessLink"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PortalAccessLink_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PortalAccessLink_createdById_fkey",
+          "public",
+          "\"public\".\"PortalAccessLink\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"PortalAccessLink_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PortalAccessLink\" DROP CONSTRAINT \"PortalAccessLink_createdById_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"PortalAccessLink_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PortalAccessLink_createdById_fkey",
+          "public",
+          "\"public\".\"PortalAccessLink\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PortalAccessLink.PortalAccessLink_createdById_fkey",
+    "label": "Add foreign key \"PortalAccessLink_createdById_fkey\" on \"PortalAccessLink\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PortalAccessLink_createdById_fkey",
+        "table": "PortalAccessLink"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PortalAccessLink_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PortalAccessLink_createdById_fkey",
+          "public",
+          "\"public\".\"PortalAccessLink\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PortalAccessLink_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PortalAccessLink\"\nADD CONSTRAINT \"PortalAccessLink_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PortalAccessLink_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PortalAccessLink_createdById_fkey",
+          "public",
+          "\"public\".\"PortalAccessLink\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.TeacherLeave.TeacherLeave_createdById_fkey",
+    "label": "Drop constraint \"TeacherLeave_createdById_fkey\" on \"TeacherLeave\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TeacherLeave_createdById_fkey",
+        "table": "TeacherLeave"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"TeacherLeave_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TeacherLeave_createdById_fkey",
+          "public",
+          "\"public\".\"TeacherLeave\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"TeacherLeave_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TeacherLeave\" DROP CONSTRAINT \"TeacherLeave_createdById_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"TeacherLeave_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TeacherLeave_createdById_fkey",
+          "public",
+          "\"public\".\"TeacherLeave\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TeacherLeave.TeacherLeave_createdById_fkey",
+    "label": "Add foreign key \"TeacherLeave_createdById_fkey\" on \"TeacherLeave\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TeacherLeave_createdById_fkey",
+        "table": "TeacherLeave"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TeacherLeave_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TeacherLeave_createdById_fkey",
+          "public",
+          "\"public\".\"TeacherLeave\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TeacherLeave_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TeacherLeave\"\nADD CONSTRAINT \"TeacherLeave_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TeacherLeave_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TeacherLeave_createdById_fkey",
+          "public",
+          "\"public\".\"TeacherLeave\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.TimetableSubstitution.TimetableSubstitution_assignedById_fkey",
+    "label": "Drop constraint \"TimetableSubstitution_assignedById_fkey\" on \"TimetableSubstitution\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TimetableSubstitution_assignedById_fkey",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"TimetableSubstitution_assignedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_assignedById_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"TimetableSubstitution_assignedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSubstitution_assignedById_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"TimetableSubstitution_assignedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_assignedById_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TimetableSubstitution.TimetableSubstitution_assignedById_fkey",
+    "label": "Add foreign key \"TimetableSubstitution_assignedById_fkey\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TimetableSubstitution_assignedById_fkey",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TimetableSubstitution_assignedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_assignedById_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TimetableSubstitution_assignedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\"\nADD CONSTRAINT \"TimetableSubstitution_assignedById_fkey\"\nFOREIGN KEY (\"assignedById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TimetableSubstitution_assignedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_assignedById_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.HallTicketIssue.HallTicketIssue_createdById_fkey",
+    "label": "Drop constraint \"HallTicketIssue_createdById_fkey\" on \"HallTicketIssue\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HallTicketIssue_createdById_fkey",
+        "table": "HallTicketIssue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"HallTicketIssue_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HallTicketIssue_createdById_fkey",
+          "public",
+          "\"public\".\"HallTicketIssue\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"HallTicketIssue_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HallTicketIssue\" DROP CONSTRAINT \"HallTicketIssue_createdById_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"HallTicketIssue_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HallTicketIssue_createdById_fkey",
+          "public",
+          "\"public\".\"HallTicketIssue\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.HallTicketIssue.HallTicketIssue_createdById_fkey",
+    "label": "Add foreign key \"HallTicketIssue_createdById_fkey\" on \"HallTicketIssue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "HallTicketIssue_createdById_fkey",
+        "table": "HallTicketIssue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"HallTicketIssue_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HallTicketIssue_createdById_fkey",
+          "public",
+          "\"public\".\"HallTicketIssue\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"HallTicketIssue_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"HallTicketIssue\"\nADD CONSTRAINT \"HallTicketIssue_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"HallTicketIssue_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "HallTicketIssue_createdById_fkey",
+          "public",
+          "\"public\".\"HallTicketIssue\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.RevaluationRequest.RevaluationRequest_requestedById_fkey",
+    "label": "Drop constraint \"RevaluationRequest_requestedById_fkey\" on \"RevaluationRequest\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RevaluationRequest_requestedById_fkey",
+        "table": "RevaluationRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"RevaluationRequest_requestedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RevaluationRequest_requestedById_fkey",
+          "public",
+          "\"public\".\"RevaluationRequest\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"RevaluationRequest_requestedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RevaluationRequest\" DROP CONSTRAINT \"RevaluationRequest_requestedById_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"RevaluationRequest_requestedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RevaluationRequest_requestedById_fkey",
+          "public",
+          "\"public\".\"RevaluationRequest\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.RevaluationRequest.RevaluationRequest_requestedById_fkey",
+    "label": "Add foreign key \"RevaluationRequest_requestedById_fkey\" on \"RevaluationRequest\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "RevaluationRequest_requestedById_fkey",
+        "table": "RevaluationRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"RevaluationRequest_requestedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RevaluationRequest_requestedById_fkey",
+          "public",
+          "\"public\".\"RevaluationRequest\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"RevaluationRequest_requestedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"RevaluationRequest\"\nADD CONSTRAINT \"RevaluationRequest_requestedById_fkey\"\nFOREIGN KEY (\"requestedById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"RevaluationRequest_requestedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "RevaluationRequest_requestedById_fkey",
+          "public",
+          "\"public\".\"RevaluationRequest\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.BoardPack.BoardPack_createdById_fkey",
+    "label": "Drop constraint \"BoardPack_createdById_fkey\" on \"BoardPack\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BoardPack_createdById_fkey",
+        "table": "BoardPack"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"BoardPack_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BoardPack_createdById_fkey",
+          "public",
+          "\"public\".\"BoardPack\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"BoardPack_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BoardPack\" DROP CONSTRAINT \"BoardPack_createdById_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"BoardPack_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BoardPack_createdById_fkey",
+          "public",
+          "\"public\".\"BoardPack\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.BoardPack.BoardPack_createdById_fkey",
+    "label": "Add foreign key \"BoardPack_createdById_fkey\" on \"BoardPack\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "BoardPack_createdById_fkey",
+        "table": "BoardPack"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"BoardPack_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BoardPack_createdById_fkey",
+          "public",
+          "\"public\".\"BoardPack\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"BoardPack_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"BoardPack\"\nADD CONSTRAINT \"BoardPack_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"BoardPack_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BoardPack_createdById_fkey",
+          "public",
+          "\"public\".\"BoardPack\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.CpdTrainingPlan.CpdTrainingPlan_createdById_fkey",
+    "label": "Drop constraint \"CpdTrainingPlan_createdById_fkey\" on \"CpdTrainingPlan\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CpdTrainingPlan_createdById_fkey",
+        "table": "CpdTrainingPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CpdTrainingPlan_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CpdTrainingPlan_createdById_fkey",
+          "public",
+          "\"public\".\"CpdTrainingPlan\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"CpdTrainingPlan_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CpdTrainingPlan\" DROP CONSTRAINT \"CpdTrainingPlan_createdById_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CpdTrainingPlan_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CpdTrainingPlan_createdById_fkey",
+          "public",
+          "\"public\".\"CpdTrainingPlan\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CpdTrainingPlan.CpdTrainingPlan_createdById_fkey",
+    "label": "Add foreign key \"CpdTrainingPlan_createdById_fkey\" on \"CpdTrainingPlan\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CpdTrainingPlan_createdById_fkey",
+        "table": "CpdTrainingPlan"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CpdTrainingPlan_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CpdTrainingPlan_createdById_fkey",
+          "public",
+          "\"public\".\"CpdTrainingPlan\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CpdTrainingPlan_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CpdTrainingPlan\"\nADD CONSTRAINT \"CpdTrainingPlan_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CpdTrainingPlan_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CpdTrainingPlan_createdById_fkey",
+          "public",
+          "\"public\".\"CpdTrainingPlan\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.CpdObservation.CpdObservation_observerId_fkey",
+    "label": "Drop constraint \"CpdObservation_observerId_fkey\" on \"CpdObservation\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CpdObservation_observerId_fkey",
+        "table": "CpdObservation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CpdObservation_observerId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CpdObservation_observerId_fkey",
+          "public",
+          "\"public\".\"CpdObservation\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"CpdObservation_observerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CpdObservation\" DROP CONSTRAINT \"CpdObservation_observerId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CpdObservation_observerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CpdObservation_observerId_fkey",
+          "public",
+          "\"public\".\"CpdObservation\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CpdObservation.CpdObservation_observerId_fkey",
+    "label": "Add foreign key \"CpdObservation_observerId_fkey\" on \"CpdObservation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CpdObservation_observerId_fkey",
+        "table": "CpdObservation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CpdObservation_observerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CpdObservation_observerId_fkey",
+          "public",
+          "\"public\".\"CpdObservation\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CpdObservation_observerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CpdObservation\"\nADD CONSTRAINT \"CpdObservation_observerId_fkey\"\nFOREIGN KEY (\"observerId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CpdObservation_observerId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CpdObservation_observerId_fkey",
+          "public",
+          "\"public\".\"CpdObservation\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.CpdAppraisal.CpdAppraisal_appraiserId_fkey",
+    "label": "Drop constraint \"CpdAppraisal_appraiserId_fkey\" on \"CpdAppraisal\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CpdAppraisal_appraiserId_fkey",
+        "table": "CpdAppraisal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CpdAppraisal_appraiserId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CpdAppraisal_appraiserId_fkey",
+          "public",
+          "\"public\".\"CpdAppraisal\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"CpdAppraisal_appraiserId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CpdAppraisal\" DROP CONSTRAINT \"CpdAppraisal_appraiserId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CpdAppraisal_appraiserId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CpdAppraisal_appraiserId_fkey",
+          "public",
+          "\"public\".\"CpdAppraisal\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CpdAppraisal.CpdAppraisal_appraiserId_fkey",
+    "label": "Add foreign key \"CpdAppraisal_appraiserId_fkey\" on \"CpdAppraisal\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "CpdAppraisal_appraiserId_fkey",
+        "table": "CpdAppraisal"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CpdAppraisal_appraiserId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CpdAppraisal_appraiserId_fkey",
+          "public",
+          "\"public\".\"CpdAppraisal\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CpdAppraisal_appraiserId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"CpdAppraisal\"\nADD CONSTRAINT \"CpdAppraisal_appraiserId_fkey\"\nFOREIGN KEY (\"appraiserId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CpdAppraisal_appraiserId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CpdAppraisal_appraiserId_fkey",
+          "public",
+          "\"public\".\"CpdAppraisal\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.AnswerScriptWindow.AnswerScriptWindow_createdById_fkey",
+    "label": "Drop constraint \"AnswerScriptWindow_createdById_fkey\" on \"AnswerScriptWindow\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptWindow_createdById_fkey",
+        "table": "AnswerScriptWindow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AnswerScriptWindow_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_createdById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"AnswerScriptWindow_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptWindow\" DROP CONSTRAINT \"AnswerScriptWindow_createdById_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"AnswerScriptWindow_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_createdById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptWindow.AnswerScriptWindow_createdById_fkey",
+    "label": "Add foreign key \"AnswerScriptWindow_createdById_fkey\" on \"AnswerScriptWindow\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptWindow_createdById_fkey",
+        "table": "AnswerScriptWindow"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptWindow_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_createdById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptWindow_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptWindow\"\nADD CONSTRAINT \"AnswerScriptWindow_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptWindow_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptWindow_createdById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptWindow\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.AnswerScriptMark.AnswerScriptMark_markedById_fkey",
+    "label": "Drop constraint \"AnswerScriptMark_markedById_fkey\" on \"AnswerScriptMark\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptMark_markedById_fkey",
+        "table": "AnswerScriptMark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AnswerScriptMark_markedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_markedById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"AnswerScriptMark_markedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptMark\" DROP CONSTRAINT \"AnswerScriptMark_markedById_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"AnswerScriptMark_markedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_markedById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AnswerScriptMark.AnswerScriptMark_markedById_fkey",
+    "label": "Add foreign key \"AnswerScriptMark_markedById_fkey\" on \"AnswerScriptMark\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AnswerScriptMark_markedById_fkey",
+        "table": "AnswerScriptMark"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AnswerScriptMark_markedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_markedById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AnswerScriptMark_markedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptMark\"\nADD CONSTRAINT \"AnswerScriptMark_markedById_fkey\"\nFOREIGN KEY (\"markedById\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AnswerScriptMark_markedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AnswerScriptMark_markedById_fkey",
+          "public",
+          "\"public\".\"AnswerScriptMark\""
+        ]
+      }
+    ]
+  }
+]

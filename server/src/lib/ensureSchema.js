@@ -1828,6 +1828,42 @@ export async function ensureStudentYearRollUnique() {
   await applyStatements(STUDENT_YEAR_ROLL_STATEMENTS);
 }
 
+/** Records about pupils or colleagues that must outlive the staff account that created them. */
+const STAFF_AUTHOR_KEYS = [
+  ["PortalAccessLink", "createdById"],
+  ["TeacherLeave", "createdById"],
+  ["TimetableSubstitution", "assignedById"],
+  ["HallTicketIssue", "createdById"],
+  ["RevaluationRequest", "requestedById"],
+  ["BoardPack", "createdById"],
+  ["CpdTrainingPlan", "createdById"],
+  ["CpdObservation", "observerId"],
+  ["CpdAppraisal", "appraiserId"],
+  ["AnswerScriptWindow", "createdById"],
+  ["AnswerScriptMark", "markedById"],
+];
+
+/** Replace ON DELETE CASCADE on author links, and add the status used for staff who have left. */
+export async function ensureStaffRecordsRetained() {
+  if (!(await enumHasLabel("UserStatus", "DEACTIVATED"))) {
+    await applyStatements([`ALTER TYPE "UserStatus" ADD VALUE IF NOT EXISTS 'DEACTIVATED'`]);
+  }
+  const cascading = await prisma.$queryRaw`
+    SELECT c.conname AS "name"
+    FROM pg_catalog.pg_constraint c
+    JOIN pg_catalog.pg_namespace n ON n.oid = c.connamespace
+    WHERE n.nspname = 'public' AND c.contype = 'f' AND c.confdeltype = 'c'
+  `;
+  const names = new Set(cascading.map((row) => row.name));
+  for (const [table, column] of STAFF_AUTHOR_KEYS) {
+    const name = `${table}_${column}_fkey`;
+    if (!names.has(name)) continue;
+    await applyStatements([
+      `ALTER TABLE "${table}" DROP CONSTRAINT "${name}", ADD CONSTRAINT "${name}" FOREIGN KEY ("${column}") REFERENCES "User"("id")`,
+    ]);
+  }
+}
+
 export const CATCHUP_MIGRATION_NAMES = [
   TIMETABLE_MIGRATION,
   MULTI_CLASS_PERIOD_MIGRATION,
@@ -2124,6 +2160,7 @@ export async function ensurePendingSchema() {
         await ensurePilotRequestsSchema();
         await ensureMarkAccessKindUnique();
         await ensureStudentYearRollUnique();
+        await ensureStaffRecordsRetained();
         return { skipped: true, reason: "migrations-present" };
       }
       // Auth pieces first so concurrent login can finish while the rest runs.
@@ -2167,6 +2204,7 @@ export async function ensurePendingSchema() {
       // school-wide lock, so this must run after those catch-ups.
       await ensureExamConsolidationColumns();
       await ensureSchoolProfileDetailsColumns();
+      await ensureStaffRecordsRetained();
     })().catch((err) => {
       ensurePromise = null;
       throw err;

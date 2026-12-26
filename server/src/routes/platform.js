@@ -146,7 +146,7 @@ platformRouter.get("/overview", async (_req, res) => {
       prisma.school.count(),
       prisma.school.count({ where: { status: "ACTIVE" } }),
       prisma.school.count({ where: { status: "SUSPENDED" } }),
-      prisma.user.count({ where: { role: { not: "PLATFORM_ADMIN" } } }),
+      prisma.user.count({ where: { role: { not: "PLATFORM_ADMIN" }, status: { not: "DEACTIVATED" } } }),
       prisma.student.count({ where: { status: "ACTIVE" } }),
       prisma.user.count({ where: { status: "PENDING", role: { not: "PLATFORM_ADMIN" } } }),
       prisma.pilotRequest.count({ where: { status: "PENDING" } }).catch(() => 0),

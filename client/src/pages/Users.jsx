@@ -126,7 +126,23 @@ function statusLabel(status) {
   if (status === "ACTIVE") return "Active";
   if (status === "PENDING") return "Pending";
   if (status === "REJECTED") return "Rejected";
+  if (status === "DEACTIVATED") return "Former staff";
   return status || "—";
+}
+
+function removalPrompt(row) {
+  if (row.status === "PENDING") {
+    return {
+      title: "Delete this sign-up?",
+      message: `${row.name} was never approved, so there are no records to keep. This cannot be undone.`,
+      confirmLabel: "Delete",
+    };
+  }
+  return {
+    title: "Deactivate staff account?",
+    message: `${row.name} will be signed out and can no longer sign in. Their timetable is cleared. Marks, answer scripts, and audit history stay on record under their name. You can reactivate the account later from the Former staff filter.`,
+    confirmLabel: "Deactivate",
+  };
 }
 
 const ACTION_ICONS = {
@@ -573,7 +589,7 @@ export default function Users() {
     try {
       await api(`/api/users/${id}`, { method: "PATCH", body: { status } });
       await loadUsers();
-      toast.success(status === "ACTIVE" ? "Staff account approved." : "Staff account rejected.");
+      toast.success(status === "ACTIVE" ? "Staff account is active." : "Staff account rejected.");
     } catch (err) {
       toast.error(err.message || "Could not update staff status");
     } finally {
@@ -638,12 +654,10 @@ export default function Users() {
         const remaining = (result.from?.assignments || []).length;
         if (remaining > 0) {
           setDeleting({ ...fromUser, assignments: result.from?.assignments || [] });
-          toast.error("Some papers remain. Transfer or remove them before deleting.");
+          toast.error("Some papers remain. Transfer or remove them before removing this account.");
         } else if (
           await confirm({
-            title: "Delete staff account?",
-            message: `Classes for ${fromUser.name} were transferred. Delete the account now?`,
-            confirmLabel: "Delete",
+            ...removalPrompt(fromUser),
             tone: "danger",
           })
         ) {
@@ -741,9 +755,7 @@ export default function Users() {
     }
     if (
       !(await confirm({
-        title: "Delete staff account?",
-        message: `Delete ${row.name}? This cannot be undone. Marks they entered stay on record, attributed to you.`,
-        confirmLabel: "Delete",
+        ...removalPrompt(row),
         tone: "danger",
       }))
     ) {
@@ -755,8 +767,8 @@ export default function Users() {
   async function performDelete(row) {
     setBusyId(row.id);
     try {
-      await api(`/api/users/${row.id}`, { method: "DELETE" });
-      toast.success("Staff account deleted.");
+      const data = await api(`/api/users/${row.id}`, { method: "DELETE" });
+      toast.success(data?.deactivated ? `${row.name} can no longer sign in.` : "Staff account deleted.");
       setDeleting(null);
       if (editingId === row.id) cancelEdit();
       await loadUsers();
@@ -765,7 +777,7 @@ export default function Users() {
         setDeleting(row);
         toast.error(err.message || "Transfer or remove classroom assignments first.");
       } else {
-        toast.error(err.message || "Could not delete staff account");
+        toast.error(err.message || "Could not remove staff account");
       }
     } finally {
       setBusyId("");
@@ -781,9 +793,7 @@ export default function Users() {
       setBusyId("");
       if (
         !(await confirm({
-          title: "Delete staff account?",
-          message: `Assignments for ${row.name} are cleared. Delete the account now?`,
-          confirmLabel: "Delete",
+          ...removalPrompt(row),
           tone: "danger",
         }))
       ) {
@@ -1181,6 +1191,7 @@ export default function Users() {
               <option value="ACTIVE">Active</option>
               <option value="PENDING">Pending</option>
               <option value="REJECTED">Rejected</option>
+              <option value="DEACTIVATED">Former staff</option>
             </select>
             <select
               className="field-filter sm:ml-auto"
@@ -1223,11 +1234,12 @@ export default function Users() {
                 const busy = busyId === u.id;
                 const canApprove = leadership && u.status !== "ACTIVE";
                 const canReject = leadership && u.status === "PENDING";
-                const canAssign = canManageStaffRow(u) && canHoldClassroomAssignments(u.role);
-                const canReset = user.role === "PRINCIPAL" && u.id !== user.id;
+                const former = u.status === "DEACTIVATED";
+                const canAssign = canManageStaffRow(u) && canHoldClassroomAssignments(u.role) && !former;
+                const canReset = user.role === "PRINCIPAL" && u.id !== user.id && !former;
                 const isLeadershipRole = u.role === "PRINCIPAL" || u.role === "EXAM_COORDINATOR";
                 const canEditRow = canManageStaffRow(u);
-                const canDeleteRow = canEditRow && u.id !== user.id;
+                const canDeleteRow = canEditRow && u.id !== user.id && !former;
                 const open = openStaffId === u.id;
                 const panelId = `staff-panel-${u.id}`;
                 const buttonId = `staff-trigger-${u.id}`;
@@ -1323,7 +1335,7 @@ export default function Users() {
                           <div className="flex flex-wrap items-center gap-1">
                             {canApprove && (
                               <IconAction
-                                tip={busy ? "Saving…" : "Approve"}
+                                tip={busy ? "Saving…" : u.status === "PENDING" ? "Approve" : "Reactivate"}
                                 icon="approve"
                                 tone="primary"
                                 busy={busy}
@@ -1393,7 +1405,7 @@ export default function Users() {
                             )}
                             {canDeleteRow && (
                               <IconAction
-                                tip="Delete"
+                                tip={u.status === "PENDING" ? "Delete" : "Deactivate"}
                                 icon="delete"
                                 tone="danger"
                                 disabled={tableBusy}
@@ -1721,11 +1733,11 @@ function DeleteBlockedModal({ user, busy, onClose, onTransfer, onClear }) {
   return (
     <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 sm:p-4 z-20">
       <div className="card w-full max-w-md rounded-b-none sm:rounded-xl p-5 safe-pb" role="dialog" aria-modal="true">
-        <h3 className="font-serif text-xl mb-1">Cannot delete yet</h3>
+        <h3 className="font-serif text-xl mb-1">Cannot deactivate yet</h3>
         <p className="text-sm text-ink-700/65 mb-4">
           <span className="font-medium text-ink-900">{user.name}</span> still has{" "}
           {paperCount} classroom paper{paperCount === 1 ? "" : "s"} assigned. Transfer those classes to a
-          replacement, or remove the assignments, before deleting this staff account.
+          replacement, or remove the assignments, before deactivating this staff account.
         </p>
         <div className="flex flex-col gap-2">
           <button type="button" className="btn-primary w-full" disabled={busy} onClick={onTransfer}>

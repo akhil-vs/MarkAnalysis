@@ -150,4 +150,96 @@ describe("API record integrity", { skip: hasDb ? false : "DATABASE_URL not set" 
       assert.match(res.json.error, /Aarav Fernandes/);
     });
   });
+
+  describe("staff who leave", () => {
+    async function addStaff(suffix, role = "EXAM_COORDINATOR") {
+      const res = await server.request("/api/users", {
+        method: "POST",
+        jar: principal.jar,
+        body: { name: `Leaver ${suffix}`, email: `${tag}-${suffix}@school.edu`, password: "password123", role },
+      });
+      assert.equal(res.status, 201, res.text);
+      return res.json;
+    }
+
+    it("keeps answer scripts, portal links, and audit names after removal", async () => {
+      const staff = await addStaff("coord");
+      const cls = await makeClass("S");
+      const pupil = await makePupil(cls, { academicYear: THIS_YEAR });
+      const kept = await inTenant(async () => {
+        const subject = await prisma.subject.create({
+          data: { name: "Physics", className: cls.className, maxMarks: 100, tenantId },
+        });
+        const exam = await prisma.exam.create({
+          data: { name: `${tag} scripts`, type: "UNIT_TEST", term: "Term 1", academicYear: THIS_YEAR, date: new Date(), tenantId },
+        });
+        const window = await prisma.answerScriptWindow.create({
+          data: {
+            tenantId,
+            examId: exam.id,
+            tokenHash: `${tag}-window`,
+            opensAt: new Date(),
+            closesAt: new Date(Date.now() + 3_600_000),
+            createdById: staff.id,
+          },
+        });
+        const paper = await prisma.answerScriptPaper.create({
+          data: { tenantId, windowId: window.id, examId: exam.id, subjectId: subject.id },
+        });
+        const script = await prisma.answerScript.create({
+          data: { tenantId, paperId: paper.id, examId: exam.id, studentId: pupil.id, subjectId: subject.id },
+        });
+        const link = await prisma.portalAccessLink.create({
+          data: { tenantId, tokenHash: `${tag}-link`, studentIds: [pupil.id], createdById: staff.id },
+        });
+        const audit = await prisma.activityAudit.create({
+          data: { tenantId, actorId: staff.id, action: "EXAM_CREATED", summary: `${tag} audit` },
+        });
+        return { window, script, link, audit };
+      });
+
+      const removed = await server.request(`/api/users/${staff.id}`, { method: "DELETE", jar: principal.jar });
+      assert.equal(removed.status, 200, removed.text);
+      assert.equal(removed.json.deactivated, true);
+
+      await inTenant(async () => {
+        assert.ok(await prisma.answerScriptWindow.findUnique({ where: { id: kept.window.id } }));
+        assert.ok(await prisma.answerScript.findUnique({ where: { id: kept.script.id } }));
+        assert.ok(await prisma.portalAccessLink.findUnique({ where: { id: kept.link.id } }));
+        const audit = await prisma.activityAudit.findUnique({ where: { id: kept.audit.id } });
+        assert.equal(audit.actorId, staff.id);
+        await assert.rejects(prisma.user.delete({ where: { id: staff.id } }), "the database refuses it too");
+      });
+
+      const login = await loginAs(server, { email: staff.email });
+      assert.equal(login.status, 403, login.text);
+
+      const listed = await server.request(`/api/users?q=${tag}-coord`, { jar: principal.jar });
+      assert.equal((listed.json.items || listed.json).length, 0);
+      const former = await server.request(`/api/users?q=${tag}-coord&status=DEACTIVATED`, { jar: principal.jar });
+      assert.equal((former.json.items || former.json).length, 1);
+
+      const back = await server.request(`/api/users/${staff.id}`, {
+        method: "PATCH",
+        jar: principal.jar,
+        body: { status: "ACTIVE" },
+      });
+      assert.equal(back.status, 200, back.text);
+      assert.equal((await loginAs(server, { email: staff.email })).status, 200);
+      await inTenant(async () => {
+        await prisma.activityAudit.deleteMany({ where: { actorId: staff.id } });
+        await prisma.portalAccessLink.delete({ where: { id: kept.link.id } });
+      });
+    });
+
+    it("signs out a deactivated member of staff straight away", async () => {
+      const staff = await addStaff("live");
+      const session = await loginAs(server, { email: staff.email });
+      assert.equal(session.status, 200, session.text);
+      await server.request(`/api/users/${staff.id}`, { method: "DELETE", jar: principal.jar });
+      assert.equal((await server.request("/api/auth/me", { jar: session.jar })).status, 401);
+      const refresh = await server.request("/api/auth/refresh", { method: "POST", jar: session.jar });
+      assert.equal(refresh.status, 401);
+    });
+  });
 });

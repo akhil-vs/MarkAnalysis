@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'89ebdaea3aeb191372278ed74fd68c84a61552323459dfc030de0921653ae918'>;
+  StorageHashBase<'ba49e4d748af13871facb88b20b4ab5bcb74b347feb31a3d01ed0cde26bf63c3'>;
 export type ExecutionHash =
   ExecutionHashBase<'b2eea3996a131a6862881a6426070256cdf758d5afcfdb6127045577c24959e4'>;
 export type ProfileHash =
@@ -818,7 +818,7 @@ export type FieldOutputTypes = {
       readonly mfaRecoveryHashes: CodecTypes['pg/jsonb@1']['output'] | null;
       readonly role: 'PLATFORM_ADMIN' | 'PRINCIPAL' | 'EXAM_COORDINATOR' | 'TEACHER';
       readonly roleTitle: CodecTypes['pg/text@1']['output'] | null;
-      readonly status: 'PENDING' | 'ACTIVE' | 'REJECTED';
+      readonly status: 'PENDING' | 'ACTIVE' | 'REJECTED' | 'DEACTIVATED';
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly workspace: CodecTypes['pg/jsonb@1']['output'] | null;
     };
@@ -1402,7 +1402,7 @@ export type FieldInputTypes = {
       readonly mfaRecoveryHashes: CodecTypes['pg/jsonb@1']['input'] | null;
       readonly role: 'PLATFORM_ADMIN' | 'PRINCIPAL' | 'EXAM_COORDINATOR' | 'TEACHER';
       readonly roleTitle: CodecTypes['pg/text@1']['input'] | null;
-      readonly status: 'PENDING' | 'ACTIVE' | 'REJECTED';
+      readonly status: 'PENDING' | 'ACTIVE' | 'REJECTED' | 'DEACTIVATED';
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly workspace: CodecTypes['pg/jsonb@1']['input'] | null;
     };
@@ -1986,7 +1986,7 @@ export type StorageColumnTypes = {
       readonly role: 'PLATFORM_ADMIN' | 'PRINCIPAL' | 'EXAM_COORDINATOR' | 'TEACHER';
       readonly roleTitle: CodecTypes['pg/text@1']['output'] | null;
       readonly schoolId: CodecTypes['pg/text@1']['output'] | null;
-      readonly status: 'PENDING' | 'ACTIVE' | 'REJECTED';
+      readonly status: 'PENDING' | 'ACTIVE' | 'REJECTED' | 'DEACTIVATED';
       readonly tenantId: CodecTypes['pg/text@1']['output'] | null;
       readonly workspace: CodecTypes['pg/jsonb@1']['output'] | null;
     };
@@ -2570,7 +2570,7 @@ export type StorageColumnInputTypes = {
       readonly role: 'PLATFORM_ADMIN' | 'PRINCIPAL' | 'EXAM_COORDINATOR' | 'TEACHER';
       readonly roleTitle: CodecTypes['pg/text@1']['input'] | null;
       readonly schoolId: CodecTypes['pg/text@1']['input'] | null;
-      readonly status: 'PENDING' | 'ACTIVE' | 'REJECTED';
+      readonly status: 'PENDING' | 'ACTIVE' | 'REJECTED' | 'DEACTIVATED';
       readonly tenantId: CodecTypes['pg/text@1']['input'] | null;
       readonly workspace: CodecTypes['pg/jsonb@1']['input'] | null;
     };
@@ -7917,7 +7917,7 @@ type ContractBase = Omit<
             };
             readonly UserStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['PENDING', 'ACTIVE', 'REJECTED'];
+              readonly values: readonly ['PENDING', 'ACTIVE', 'REJECTED', 'DEACTIVATED'];
             };
           };
         };

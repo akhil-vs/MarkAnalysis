@@ -419,6 +419,9 @@ authRouter.post("/login", authWriteLimit, async (req, res) => {
   if (user.status === "REJECTED") {
     return res.status(403).json({ error: "Account was rejected" });
   }
+  if (user.status !== "ACTIVE") {
+    return res.status(403).json({ error: "This account is no longer active. Contact your school office." });
+  }
 
   if (user.mfaEnabled && user.mfaSecret) {
     return res.json(issueMfaChallenge(user));
@@ -583,7 +586,7 @@ authRouter.post("/refresh", authWriteLimit, async (req, res) => {
     return res.status(401).json({ error: "Session expired" });
   }
   const user = await runWithoutTenant(() => prisma.user.findUnique({ where: { id: rotated.userId } }));
-  if (!user || user.status === "PENDING" || user.status === "REJECTED") {
+  if (!user || user.status !== "ACTIVE") {
     clearAuthCookies(res);
     return res.status(401).json({ error: "Session expired" });
   }

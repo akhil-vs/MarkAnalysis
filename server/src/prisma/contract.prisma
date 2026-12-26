@@ -11,6 +11,8 @@ native_enum UserStatus {
   PENDING = "PENDING"
   ACTIVE = "ACTIVE"
   REJECTED = "REJECTED"
+  /// Left the school. The row stays so marks, scripts, and audit history keep their author.
+  DEACTIVATED = "DEACTIVATED"
 }
 
 native_enum SchoolStatus {
@@ -419,7 +421,7 @@ model PortalAccessLink {
   createdAt   TimestamptzString  @default(now())
 
   tenant    School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  createdBy User   @relation("PortalLinkCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy User   @relation("PortalLinkCreator", fields: [createdById], references: [id], onDelete: NoAction)
   exam      Exam?  @relation(fields: [examId], references: [id], onDelete: SetNull)
 
   @@index([createdById])
@@ -734,7 +736,7 @@ model TeacherLeave {
 
   tenant          School                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   teacher         User                    @relation("TeacherOnLeave", fields: [teacherId], references: [id], onDelete: Cascade)
-  createdBy       User                    @relation("LeaveCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy       User                    @relation("LeaveCreator", fields: [createdById], references: [id], onDelete: NoAction)
   substitutions   TimetableSubstitution[]
 
   @@index([tenantId, teacherId, status])
@@ -767,7 +769,7 @@ model TimetableSubstitution {
   subject           Subject      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   originalTeacher   User         @relation("OriginalTeacher", fields: [originalTeacherId], references: [id], onDelete: Cascade)
   substituteTeacher User         @relation("SubstituteTeacher", fields: [substituteTeacherId], references: [id], onDelete: Cascade)
-  assignedBy        User         @relation("SubstitutionAssigner", fields: [assignedById], references: [id], onDelete: Cascade)
+  assignedBy        User         @relation("SubstitutionAssigner", fields: [assignedById], references: [id], onDelete: NoAction)
 
   @@unique([tenantId, date, periodId, classSectionId], map: "TimetableSub_slot_key")
   @@unique([tenantId, date, periodId, substituteTeacherId], map: "TimetableSub_teacher_key")
@@ -837,7 +839,7 @@ model HallTicketIssue {
   tenant       School       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   exam         Exam         @relation(fields: [examId], references: [id], onDelete: Cascade)
   classSection ClassSection @relation(fields: [classSectionId], references: [id], onDelete: Cascade)
-  createdBy    User         @relation("HallTicketCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy    User         @relation("HallTicketCreator", fields: [createdById], references: [id], onDelete: NoAction)
   updatedBy    User?        @relation("HallTicketUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
 
   @@unique([examId, classSectionId])
@@ -917,7 +919,7 @@ model RevaluationRequest {
   exam        Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
   student     Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
   subject     Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  requestedBy User    @relation("RevalRequester", fields: [requestedById], references: [id], onDelete: Cascade)
+  requestedBy User    @relation("RevalRequester", fields: [requestedById], references: [id], onDelete: NoAction)
   reviewedBy  User?   @relation("RevalReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
 
   @@unique([examId, studentId, subjectId])
@@ -940,7 +942,7 @@ model BoardPack {
 
   tenant    School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   exam      Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
-  createdBy User   @relation("BoardPackCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy User   @relation("BoardPackCreator", fields: [createdById], references: [id], onDelete: NoAction)
 
   @@index([tenantId, examId])
   @@map("BoardPack")
@@ -962,7 +964,7 @@ model CpdTrainingPlan {
 
   tenant    School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   teacher   User   @relation("CpdPlanTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
-  createdBy User   @relation("CpdPlanCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy User   @relation("CpdPlanCreator", fields: [createdById], references: [id], onDelete: NoAction)
 
   @@index([tenantId, teacherId])
   @@index([tenantId, academicYear])
@@ -985,7 +987,7 @@ model CpdObservation {
 
   tenant   School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   teacher  User   @relation("CpdObsTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
-  observer User   @relation("CpdObsObserver", fields: [observerId], references: [id], onDelete: Cascade)
+  observer User   @relation("CpdObsObserver", fields: [observerId], references: [id], onDelete: NoAction)
 
   @@index([tenantId, teacherId])
   @@map("CpdObservation")
@@ -1008,7 +1010,7 @@ model CpdAppraisal {
 
   tenant    School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   teacher   User   @relation("CpdAppraisalTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
-  appraiser User   @relation("CpdAppraisalAppraiser", fields: [appraiserId], references: [id], onDelete: Cascade)
+  appraiser User   @relation("CpdAppraisalAppraiser", fields: [appraiserId], references: [id], onDelete: NoAction)
 
   @@unique([teacherId, academicYear, periodLabel])
   @@index([tenantId, academicYear])
@@ -1123,7 +1125,7 @@ model AnswerScriptWindow {
 
   tenant    School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   exam      Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
-  createdBy User   @relation("AnswerWindowCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  createdBy User   @relation("AnswerWindowCreator", fields: [createdById], references: [id], onDelete: NoAction)
   papers    AnswerScriptPaper[]
 
   @@index([tenantId])
@@ -1262,7 +1264,7 @@ model AnswerScriptMark {
   tenant   School @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   script   AnswerScript @relation(fields: [scriptId], references: [id], onDelete: Cascade)
   question AnswerScriptQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  markedBy User @relation("AnswerMarkMarker", fields: [markedById], references: [id], onDelete: Cascade)
+  markedBy User @relation("AnswerMarkMarker", fields: [markedById], references: [id], onDelete: NoAction)
 
   @@unique([scriptId, questionId])
   @@index([tenantId])

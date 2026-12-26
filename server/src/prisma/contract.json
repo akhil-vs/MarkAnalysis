@@ -8874,7 +8874,8 @@
               "members": [
                 "PENDING",
                 "ACTIVE",
-                "REJECTED"
+                "REJECTED",
+                "DEACTIVATED"
               ],
               "typeName": "UserStatus"
             }
@@ -9365,7 +9366,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "markedById"
@@ -10135,7 +10135,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "createdById"
@@ -10294,7 +10293,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "createdById"
@@ -10557,7 +10555,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "appraiserId"
@@ -10889,7 +10886,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "observerId"
@@ -11068,7 +11064,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "createdById"
@@ -11721,7 +11716,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "createdById"
@@ -13069,7 +13063,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "createdById"
@@ -13615,7 +13608,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "requestedById"
@@ -14806,7 +14798,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "createdById"
@@ -15282,7 +15273,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "assignedById"
@@ -15800,7 +15790,8 @@
               "values": [
                 "PENDING",
                 "ACTIVE",
-                "REJECTED"
+                "REJECTED",
+                "DEACTIVATED"
               ]
             }
           }
@@ -15809,7 +15800,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "89ebdaea3aeb191372278ed74fd68c84a61552323459dfc030de0921653ae918"
+    "storageHash": "ba49e4d748af13871facb88b20b4ab5bcb74b347feb31a3d01ed0cde26bf63c3"
   },
   "execution": {
     "executionHash": "b2eea3996a131a6862881a6426070256cdf758d5afcfdb6127045577c24959e4",

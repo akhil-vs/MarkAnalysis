@@ -74,7 +74,7 @@ export function invalidateLiveStaffUserCache(userId) {
 /** Overlay JWT identity with the live user row so demotions and resets apply immediately. */
 export function applyLiveStaffUser(user) {
   if (!user) return { error: { status: 401, error: "Unauthorized" } };
-  if (user.status === "PENDING" || user.status === "REJECTED") {
+  if (user.status !== "ACTIVE") {
     return { error: { status: 401, error: "Unauthorized" } };
   }
   if (!STAFF_ROLES.has(user.role)) {
