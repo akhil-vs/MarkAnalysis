@@ -44,6 +44,7 @@ for (const relativePath of [
   "src",
   "prisma",
   "migrations",
+  "sql",
   "prisma.config.ts",
   "package-lock.json",
 ]) {

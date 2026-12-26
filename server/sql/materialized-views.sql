@@ -41,6 +41,10 @@ INNER JOIN "Exam" e ON e.id = m."examId"
 GROUP BY e.id, e.name, e."tenantId", cs.id, cs."className", cs.section, s.id, s.name, s."maxMarks";
 
 -- Indexes for fast lookups
+-- Concurrent refresh needs a unique index with no WHERE clause.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_mv_exam_statistics_unique
+  ON mv_exam_statistics(exam_id, class_section_id, subject_id);
+
 CREATE INDEX IF NOT EXISTS idx_mv_exam_statistics_exam 
   ON mv_exam_statistics(exam_id);
 
@@ -92,6 +96,9 @@ WHERE st.status = 'ACTIVE'
 GROUP BY st.id, st."rollNo", st.name, st."classSectionId", st."tenantId", e.id, e.name, e."academicYear";
 
 -- Indexes for student performance view
+CREATE UNIQUE INDEX IF NOT EXISTS idx_mv_student_performance_unique
+  ON mv_student_performance(student_id, exam_id);
+
 CREATE INDEX IF NOT EXISTS idx_mv_student_performance_student 
   ON mv_student_performance(student_id);
 

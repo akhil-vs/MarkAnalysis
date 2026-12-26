@@ -179,16 +179,22 @@ export async function initializeMaterializedViews() {
 
   try {
     const health = await checkMaterializedViewsHealth();
-    
-    if (!health.available) {
+    const fn = await pool.query(`SELECT to_regprocedure('refresh_analytics_views()') IS NOT NULL AS ok`);
+    const unique = await pool.query(
+      `SELECT COUNT(*)::int AS n FROM pg_indexes
+       WHERE indexname IN ('idx_mv_exam_statistics_unique', 'idx_mv_student_performance_unique')`
+    );
+    const ready = health.available && fn.rows[0]?.ok && unique.rows[0]?.n === 2;
+
+    if (!ready) {
       console.log('Materialized views not found, creating...');
       const fs = await import('fs/promises');
       const path = await import('path');
       const { fileURLToPath } = await import('url');
-      
+
       const __dirname = path.dirname(fileURLToPath(import.meta.url));
       const sqlPath = path.join(__dirname, '../../sql/materialized-views.sql');
-      
+
       try {
         const sql = await fs.readFile(sqlPath, 'utf-8');
         await pool.query(sql);

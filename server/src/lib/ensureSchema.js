@@ -1924,6 +1924,12 @@ export async function ensurePasswordResetTokenTable() {
   await applyStatements(PASSWORD_RESET_STATEMENTS);
 }
 
+/** Analytics views are outside the Prisma contract, so catch-up applies the same SQL as the migration. */
+export async function ensureAnalyticsViews() {
+  const { initializeMaterializedViews } = await import("./materializedViews.js");
+  await initializeMaterializedViews();
+}
+
 /** A pupil cannot sit in another school's class, even if the class id is known. */
 export async function ensureStudentClassSameSchool() {
   const rows = await prisma.$queryRaw`
@@ -2273,6 +2279,7 @@ export async function ensurePendingSchema() {
         await ensureMarkAuditKept();
         await ensureStudentClassSameSchool();
         await ensurePasswordResetTokenTable();
+        await ensureAnalyticsViews();
         return { skipped: true, reason: "migrations-present" };
       }
       // Auth pieces first so concurrent login can finish while the rest runs.
@@ -2321,6 +2328,7 @@ export async function ensurePendingSchema() {
       await ensureMarkAuditKept();
       await ensureStudentClassSameSchool();
       await ensurePasswordResetTokenTable();
+      await ensureAnalyticsViews();
     })().catch((err) => {
       ensurePromise = null;
       throw err;
