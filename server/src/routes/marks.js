@@ -40,7 +40,6 @@ import { getSchoolLetterhead } from "../lib/school.js";
 import { writeExcelLetterhead } from "../lib/letterhead.js";
 import { requireSchoolTenant } from "../lib/tenant.js";
 import { invalidateInsightsCache } from "../lib/insightsCache.js";
-import { publicStudent } from "../lib/hallTickets.js";
 import { studentListOmit } from "../lib/markSelects.js";
 import { contentDispositionAttachment } from "../lib/downloadName.js";
 import { MARK_ERROR, markErrorBody } from "../lib/markErrorCodes.js";
@@ -128,10 +127,14 @@ marksRouter.get("/", requireFeature("marks", "pendingUploads"), async (req, res)
     subjects = subjects.filter((s) => s.id === subjectId);
   }
 
+  const page = parsePageQuery(req.query);
+  const studentWhere = await studentWhereForExam(classSectionId, exam);
+  const studentTotal = page.paged ? await prisma.student.count({ where: studentWhere }) : 0;
   const students = await prisma.student.findMany({
-    where: await studentWhereForExam(classSectionId, exam),
+    where: studentWhere,
     orderBy: { rollNo: "asc" },
-    omit: studentListOmit,
+    select: { id: true, name: true, rollNo: true, classSectionId: true },
+    ...(page.paged ? { skip: page.skip, take: page.take } : {}),
   });
 
   const studentIds = students.map((s) => s.id);
@@ -150,7 +153,18 @@ marksRouter.get("/", requireFeature("marks", "pendingUploads"), async (req, res)
             studentId: { in: studentIds },
             subjectId: { in: subjectIds },
           },
-          include: { enteredBy: { select: { id: true, name: true } } },
+          select: {
+            id: true,
+            studentId: true,
+            subjectId: true,
+            examId: true,
+            marksObtained: true,
+            practicalMarks: true,
+            outcome: true,
+            status: true,
+            enteredById: true,
+            enteredBy: { select: { id: true, name: true } },
+          },
         })
       : Promise.resolve([]),
     electiveSubjectIds.length && studentIds.length
@@ -171,11 +185,16 @@ marksRouter.get("/", requireFeature("marks", "pendingUploads"), async (req, res)
   res.json({
     classSection,
     subjects,
-    students: students.map(publicStudent),
+    students,
     marks,
     entryAccess,
     electiveEnrollments: electiveEnrollmentMap(subjects, electiveRows),
     classTeacherView: req.user.role === "TEACHER" && classSection.classTeacherId === req.user.userId,
+    ...(page.paged
+      ? (({ items, ...meta }) => meta)(
+          pageResult({ items: students, total: studentTotal, page: page.page, pageSize: page.pageSize })
+        )
+      : {}),
   });
 });
 
