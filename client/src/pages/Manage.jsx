@@ -1255,17 +1255,32 @@ function StudentsTab() {
   }
 
   const [uploadMode, setUploadMode] = useState(null);
+  const [importYear, setImportYear] = useState("");
 
-  async function send(commit) {
+  async function confirmRenames(renames) {
+    const shown = renames.slice(0, 5).map((r) => `${r.classLabel} roll ${r.roll}: ${r.from} becomes ${r.to}`);
+    if (renames.length > shown.length) shown.push(`and ${renames.length - shown.length} more`);
+    return confirm({
+      title: `Change ${renames.length} pupil name${renames.length === 1 ? "" : "s"}?`,
+      message: `These pupils keep their existing marks under the new name. ${shown.join("; ")}. Only continue if this corrects the spelling of the same pupil.`,
+      confirmLabel: "Change names and import",
+      tone: "danger",
+    });
+  }
+
+  async function send(commit, { renamesConfirmed = false } = {}) {
     if (!file) return toast.error("Choose a CSV or Excel file");
     if (busy) return;
     const body = new FormData();
+    if (importYear) body.append("academicYear", importYear);
+    if (renamesConfirmed) body.append("confirmRenames", "true");
     body.append("file", file);
     if (classSectionId) body.append("classSectionId", classSectionId);
     body.append("commit", commit ? "true" : "false");
     setBusy(true);
     setUploadMode(commit ? "commit" : "preview");
     toast.info(commit ? "Uploading students…" : "Checking file…");
+    let pendingRenames = null;
     try {
       const data = await api("/api/students/upload", { method: "POST", body });
       setPreview(data);
@@ -1276,10 +1291,17 @@ function StudentsTab() {
       );
       if (commit) await load();
     } catch (err) {
-      toast.error(err.message);
+      if (err.code === "RENAMES_NEED_CONFIRMATION" && err.data?.renames?.length) {
+        pendingRenames = err.data.renames;
+      } else {
+        toast.error(err.message);
+      }
     } finally {
       setBusy(false);
       setUploadMode(null);
+    }
+    if (pendingRenames && (await confirmRenames(pendingRenames))) {
+      await send(true, { renamesConfirmed: true });
     }
   }
 
@@ -1298,6 +1320,17 @@ function StudentsTab() {
               <option key={c.id} value={c.id}>{c.className}-{c.section}</option>
             ))}
           </select>
+          <AcademicYearField
+            className="field-filter max-w-full"
+            value={importYear}
+            onChange={(year) => {
+              setImportYear(year);
+              setPreview(null);
+            }}
+            extraOptions={yearOptions}
+            disabled={busy}
+            required
+          />
           <button
             type="button"
             className="btn-ghost"
@@ -1349,6 +1382,25 @@ function StudentsTab() {
                 : `Import complete · ${preview.created ?? 0} added` +
                   (preview.updated ? `, ${preview.updated} updated` : "")}
             </div>
+            {preview.preview && (preview.validCount ?? 0) > 0 && (
+              <p className="text-ink-700/80">
+                {preview.createCount ?? 0} new, {preview.updateCount ?? 0} already on record for {preview.academicYear}.
+              </p>
+            )}
+            {preview.preview && preview.renames?.length > 0 && (
+              <div className="rounded-lg border border-clay-500/40 bg-clay-500/10 p-2.5 text-clay-600">
+                <div className="font-medium">
+                  {preview.renames.length} pupil name{preview.renames.length === 1 ? "" : "s"} will change. Existing marks stay with the record.
+                </div>
+                <ul className="list-disc pl-5">
+                  {preview.renames.map((r) => (
+                    <li key={r.row}>
+                      Row {r.row}: {r.classLabel} roll {r.roll}, {r.from} becomes {r.to}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {preview.preview && preview.sample?.length > 0 && (
               <div>
                 <div className="font-medium text-ink-800">Sample rows</div>

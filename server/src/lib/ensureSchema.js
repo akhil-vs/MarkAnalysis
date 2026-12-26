@@ -1812,6 +1812,22 @@ export async function ensurePilotRequestsSchema() {
   await recordMigration(PILOT_REQUEST_MIGRATION, PILOT_REQUEST_CHECKSUM);
 }
 
+const STUDENT_YEAR_ROLL_STATEMENTS = [
+  `ALTER TABLE "Student" ADD CONSTRAINT "Student_rollNo_classSectionId_academicYear_key" UNIQUE ("rollNo", "classSectionId", "academicYear")`,
+  `ALTER TABLE "Student" DROP CONSTRAINT IF EXISTS "Student_rollNo_classSectionId_key"`,
+  `DROP INDEX IF EXISTS "Student_rollNo_classSectionId_key"`,
+];
+
+/** Roll numbers are unique per section and year, so next year's pupil never collides with last year's. */
+export async function ensureStudentYearRollUnique() {
+  const [hasOld, hasNew] = await Promise.all([
+    indexExists("Student_rollNo_classSectionId_key"),
+    indexExists("Student_rollNo_classSectionId_academicYear_key"),
+  ]);
+  if (hasNew && !hasOld) return;
+  await applyStatements(STUDENT_YEAR_ROLL_STATEMENTS);
+}
+
 export const CATCHUP_MIGRATION_NAMES = [
   TIMETABLE_MIGRATION,
   MULTI_CLASS_PERIOD_MIGRATION,
@@ -2107,6 +2123,7 @@ export async function ensurePendingSchema() {
         await ensureTeacherLeaveSchema();
         await ensurePilotRequestsSchema();
         await ensureMarkAccessKindUnique();
+        await ensureStudentYearRollUnique();
         return { skipped: true, reason: "migrations-present" };
       }
       // Auth pieces first so concurrent login can finish while the rest runs.
@@ -2144,6 +2161,7 @@ export async function ensurePendingSchema() {
         ensureTeacherLeaveSchema(),
         ensurePilotRequestsSchema(),
         ensureMarkAccessKindUnique(),
+        ensureStudentYearRollUnique(),
       ]);
       // Exam ceilings backfill from Subject.consolidationMaxMarks and copy the
       // school-wide lock, so this must run after those catch-ups.

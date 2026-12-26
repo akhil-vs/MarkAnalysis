@@ -5,7 +5,8 @@ import { prisma } from "../lib/prisma.js";
 import { auth, requireRole, requireFeature, getTeacherClassIds } from "../middleware/auth.js";
 import { cell, parseDob, parseSpreadsheet } from "../lib/upload.js";
 import { academicYearFromDate, nextAcademicYear, nextClassName } from "../lib/stats.js";
-import { assertAllowedAcademicYear } from "../lib/academicYears.js";
+import { assertAllowedAcademicYear, publicAcademicYears } from "../lib/academicYears.js";
+import { importUpdateData, planStudentImport } from "../lib/studentImport.js";
 import { pageResult, parsePageQuery } from "../lib/pagination.js";
 import { parseClassSectionIds } from "../lib/studentQuery.js";
 import { BULK_PHOTO_MAX_FILES, SPREADSHEET_MAX_BYTES } from "../lib/uploadLimits.js";
@@ -66,6 +67,15 @@ function receiveBulkPhotos(req, res, next) {
 
 function omitPhoto(student) {
   return publicStudent(student);
+}
+
+/** Two pupils on the active roster cannot share a roll, even if their years differ. */
+async function activeRollClash({ classSectionId, rollNo, exceptId }) {
+  const holder = await prisma.student.findFirst({
+    where: { classSectionId, rollNo, status: "ACTIVE", ...(exceptId ? { id: { not: exceptId } } : {}) },
+    select: { name: true, academicYear: true },
+  });
+  return holder ? `Roll ${rollNo} is already used in this class by ${holder.name} (${holder.academicYear})` : null;
 }
 
 async function assertTeacherCanAccessClass(req, classSectionId) {
@@ -132,8 +142,18 @@ studentsRouter.get("/template", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), as
 });
 
 studentsRouter.post("/upload", ...requireRecordsWrite, upload.single("file"), async (req, res) => {
-  const { classSectionId, commit } = req.body || {};
+  const { classSectionId, commit, confirmRenames } = req.body || {};
   if (!req.file) return res.status(400).json({ error: "File is required" });
+
+  const profile = await getSchoolProfile();
+  const yearCheck = assertAllowedAcademicYear(
+    String(req.body?.academicYear || "").trim() ||
+      publicAcademicYears(profile).currentAcademicYear ||
+      academicYearFromDate(new Date()),
+    profile
+  );
+  if (!yearCheck.ok) return res.status(400).json({ error: yearCheck.error });
+  const academicYear = yearCheck.value;
 
   const classes = await prisma.classSection.findMany();
   const byLabel = new Map(classes.map((c) => [`${c.className}|${c.section}`.toLowerCase(), c]));
@@ -178,6 +198,7 @@ studentsRouter.post("/upload", ...requireRecordsWrite, upload.single("file"), as
     seen.add(key);
     const admissionNo = String(cell(row, "Admission No", "Admission", "admissionNo") || "").trim() || null;
     valid.push({
+      row: line,
       name,
       rollNo,
       admissionNo,
@@ -189,62 +210,83 @@ studentsRouter.post("/upload", ...requireRecordsWrite, upload.single("file"), as
     });
   });
 
+  // Inside the commit transaction this runs again, so a preview that has gone stale
+  // cannot overwrite a pupil added in the meantime.
+  const planFor = async (db) => {
+    const sectionIds = [...new Set(valid.map((item) => item.classSectionId))];
+    const existing = sectionIds.length
+      ? await db.student.findMany({
+          where: { classSectionId: { in: sectionIds } },
+          select: {
+            id: true,
+            name: true,
+            rollNo: true,
+            admissionNo: true,
+            classSectionId: true,
+            academicYear: true,
+            status: true,
+          },
+        })
+      : [];
+    return planStudentImport(valid, existing, academicYear);
+  };
+
   if (commit !== "true" && commit !== true) {
-    return res.json({ preview: true, validCount: valid.length, errors, sample: valid.slice(0, 8) });
+    const plan = await planFor(prisma);
+    const accepted = [...plan.creates, ...plan.updates.map((u) => u.item)].sort((a, b) => a.row - b.row);
+    return res.json({
+      preview: true,
+      academicYear,
+      validCount: accepted.length,
+      createCount: plan.creates.length,
+      updateCount: plan.updates.length,
+      renames: plan.renames,
+      errors: [...errors, ...plan.errors].sort((a, b) => a.row - b.row),
+      sample: accepted.slice(0, 8),
+    });
   }
 
-  let created = 0;
-  let updated = 0;
-  const existingRows = await prisma.student.findMany({
-    where: {
-      OR: valid.map((item) => ({
-        rollNo: item.rollNo,
-        classSectionId: item.classSectionId,
-      })),
-    },
-    select: { id: true, rollNo: true, classSectionId: true },
+  const confirmed = confirmRenames === "true" || confirmRenames === true;
+  const plan = await prisma.$transaction(async (tx) => {
+    const next = await planFor(tx);
+    if (next.renames.length && !confirmed) return { ...next, needsConfirmation: true };
+    if (next.creates.length) {
+      await tx.student.createMany({
+        data: next.creates.map((item) => ({
+          name: item.name,
+          rollNo: item.rollNo,
+          admissionNo: item.admissionNo,
+          classSectionId: item.classSectionId,
+          academicYear,
+          status: "ACTIVE",
+          dob: item.dob,
+          guardianName: item.guardianName,
+          guardianPhone: item.guardianPhone,
+          tenantId: req.tenantId,
+        })),
+      });
+    }
+    for (const { item, student } of next.updates) {
+      await tx.student.update({ where: { id: student.id }, data: importUpdateData(item) });
+    }
+    return next;
   });
-  const existingKeys = new Set(existingRows.map((r) => `${r.classSectionId}:${r.rollNo}`));
 
-  // Batch upserts in chunks to cut round-trips vs per-row findUnique+upsert.
-  const CHUNK = 50;
-  for (let i = 0; i < valid.length; i += CHUNK) {
-    const chunk = valid.slice(i, i + CHUNK);
-    await Promise.all(
-      chunk.map(async (item) => {
-        const key = `${item.classSectionId}:${item.rollNo}`;
-        const wasExisting = existingKeys.has(key);
-        await prisma.student.upsert({
-          where: {
-            rollNo_classSectionId: { rollNo: item.rollNo, classSectionId: item.classSectionId },
-          },
-          create: {
-            name: item.name,
-            rollNo: item.rollNo,
-            admissionNo: item.admissionNo,
-            classSectionId: item.classSectionId,
-            academicYear: academicYearFromDate(new Date()) || "2025-26",
-            status: "ACTIVE",
-            dob: item.dob,
-            guardianName: item.guardianName,
-            guardianPhone: item.guardianPhone,
-            tenantId: req.tenantId,
-          },
-          update: {
-            name: item.name,
-            admissionNo: item.admissionNo,
-            dob: item.dob,
-            guardianName: item.guardianName,
-            guardianPhone: item.guardianPhone,
-          },
-        });
-        if (wasExisting) updated += 1;
-        else created += 1;
-      })
-    );
+  if (plan.needsConfirmation) {
+    return res.status(409).json({
+      error: `This file changes the name of ${plan.renames.length} pupil${plan.renames.length === 1 ? "" : "s"} already on record. Check the preview and confirm before importing.`,
+      code: "RENAMES_NEED_CONFIRMATION",
+      renames: plan.renames,
+    });
   }
 
-  res.json({ preview: false, created, updated, errors });
+  res.json({
+    preview: false,
+    academicYear,
+    created: plan.creates.length,
+    updated: plan.updates.length,
+    errors: [...errors, ...plan.errors].sort((a, b) => a.row - b.row),
+  });
 });
 
 studentsRouter.get("/", async (req, res) => {
@@ -580,6 +622,8 @@ studentsRouter.post("/", ...requireRecordsWrite, async (req, res) => {
   const year = String(academicYear || "").trim() || academicYearFromDate(new Date()) || "2025-26";
   const yearCheck = assertAllowedAcademicYear(year, await getSchoolProfile());
   if (!yearCheck.ok) return res.status(400).json({ error: yearCheck.error });
+  const clash = await activeRollClash({ classSectionId, rollNo: String(rollNo) });
+  if (clash) return res.status(409).json({ error: clash, code: "CONFLICT" });
   const created = await prisma.student.create({
     data: {
       name,
@@ -624,6 +668,18 @@ studentsRouter.patch("/:id", ...requireRecordsWrite, async (req, res) => {
     const yearCheck = assertAllowedAcademicYear(String(academicYear).trim(), await getSchoolProfile());
     if (!yearCheck.ok) return res.status(400).json({ error: yearCheck.error });
     data.academicYear = yearCheck.value;
+  }
+  if (data.rollNo || data.classSectionId || data.status === "ACTIVE") {
+    const current = await prisma.student.findUnique({
+      where: { id: req.params.id },
+      select: { rollNo: true, classSectionId: true, status: true },
+    });
+    if (!current) return res.status(404).json({ error: "Not found" });
+    const next = { ...current, ...data };
+    const moved = ["rollNo", "classSectionId", "status"].some((key) => next[key] !== current[key]);
+    const clash =
+      moved && next.status === "ACTIVE" ? await activeRollClash({ ...next, exceptId: req.params.id }) : null;
+    if (clash) return res.status(409).json({ error: clash, code: "CONFLICT" });
   }
   const updated = await prisma.student.update({
     where: { id: req.params.id },

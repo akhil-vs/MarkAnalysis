@@ -395,7 +395,8 @@ model Student {
   revaluationRequests RevaluationRequest[]
   answerScripts       AnswerScript[]
 
-  @@unique([rollNo, classSectionId])
+  /// Rolls are reused each year, so a promoted pupil keeps theirs beside next year's pupil.
+  @@unique([rollNo, classSectionId, academicYear])
   @@index([classSectionId, academicYear, status])
   @@index([tenantId])
   // Performance optimization indexes
