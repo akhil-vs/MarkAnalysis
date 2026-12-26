@@ -5,6 +5,7 @@ import Layout from "./components/Layout.jsx";
 import { LoadingState } from "./components/Spinner.jsx";
 import { guardFeatureForRoute, guardRolesForRoute, paths } from "./lib/nav.js";
 import { hasFeature, hasTimetableAccess } from "./lib/features.js";
+import { loginUrl } from "./lib/loginReturn.js";
 
 const Landing = lazy(() => import("./pages/Landing.jsx"));
 const Login = lazy(() => import("./pages/Login.jsx"));
@@ -149,7 +150,7 @@ function AppHome() {
   if (!user) {
     // Entry marketing page only at `/`. Other app paths still require sign-in.
     if (location.pathname === "/") return <Landing />;
-    return <Navigate to="/login" replace />;
+    return <Navigate to={loginUrl(`${location.pathname}${location.search}`)} replace />;
   }
   return (
     <Guard>

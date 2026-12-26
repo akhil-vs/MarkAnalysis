@@ -92,6 +92,11 @@ export function isRefreshReuse(existing, now = Date.now(), graceMs = REUSE_GRACE
   return now - revokedAt.getTime() > graceMs;
 }
 
+/**
+ * Exchange a refresh token for a new one.
+ * `{ raced: true }` means another tab exchanged this token a moment ago, so the browser already
+ * holds (or is about to hold) newer cookies and must not have them cleared.
+ */
 export async function rotateRefreshSession(rawToken, { userAgent } = {}) {
   if (!rawToken) return null;
   const tokenHash = hashRefreshToken(rawToken);
@@ -100,17 +105,19 @@ export async function rotateRefreshSession(rawToken, { userAgent } = {}) {
   if (existing.revokedAt) {
     if (isRefreshReuse(existing)) {
       await revokeAllRefreshSessions(existing.userId);
+      return null;
     }
-    return null;
+    return { raced: true };
   }
   const expiresAt = asDate(existing.expiresAt);
   if (!expiresAt || expiresAt.getTime() <= Date.now()) {
     return null;
   }
-  await prisma.refreshToken.update({
-    where: { id: existing.id },
+  const claimed = await prisma.refreshToken.updateMany({
+    where: { id: existing.id, revokedAt: null },
     data: { revokedAt: new Date() },
   });
+  if (claimed.count !== 1) return { raced: true };
   const next = await createRefreshSession(existing.userId, { userAgent });
   return { userId: existing.userId, ...next };
 }

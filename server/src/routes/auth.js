@@ -15,6 +15,7 @@ import { authAttemptKey, rateLimit } from "../lib/rateLimit.js";
 import {
   clearAuthCookies,
   createRefreshSession,
+  hashRefreshToken,
   REFRESH_COOKIE,
   revokeAllRefreshSessions,
   revokeRefreshSession,
@@ -58,6 +59,17 @@ const authWriteLimit = rateLimit({
   max: 20,
   keyFn: authAttemptKey,
   message: "Too many sign-in attempts. Try again in a few minutes.",
+});
+
+/**
+ * A whole school shares one address and every open tab refreshes, so count per session.
+ * Refresh tokens cannot be guessed, which makes an address limit unnecessary here.
+ */
+const refreshLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  keyFn: (req) => `refresh|${hashRefreshToken(req.cookies?.[REFRESH_COOKIE] || "none")}`,
+  message: "Too many session checks. Try again in a few minutes.",
 });
 
 /** Fields needed for login / session — avoid selecting live-ops columns on the auth hot path. */
@@ -575,7 +587,12 @@ authRouter.post("/mfa/disable", auth, async (req, res) => {
   res.json({ ok: true, user: publicUser(updated) });
 });
 
-authRouter.post("/refresh", authWriteLimit, async (req, res) => {
+function requireRefreshCookie(req, res, next) {
+  if (req.cookies?.[REFRESH_COOKIE]) return next();
+  return res.status(401).json({ error: "Session expired" });
+}
+
+authRouter.post("/refresh", requireRefreshCookie, refreshLimit, async (req, res) => {
   const rotated = await runWithoutTenant(() =>
     rotateRefreshSession(req.cookies?.[REFRESH_COOKIE], {
       userAgent: req.get("user-agent"),
@@ -584,6 +601,9 @@ authRouter.post("/refresh", authWriteLimit, async (req, res) => {
   if (!rotated) {
     clearAuthCookies(res);
     return res.status(401).json({ error: "Session expired" });
+  }
+  if (rotated.raced) {
+    return res.status(409).json({ error: "Session was just renewed in another tab", code: "REFRESH_RACED" });
   }
   const user = await runWithoutTenant(() => prisma.user.findUnique({ where: { id: rotated.userId } }));
   if (!user || user.status !== "ACTIVE") {

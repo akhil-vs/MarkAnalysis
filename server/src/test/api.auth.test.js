@@ -99,6 +99,28 @@ describe("API auth (real database)", () => {
     assert.equal(me.status, 200);
   });
 
+  it("keeps a whole school signed in when many sessions refresh from one address", async (t) => {
+    if (!server) return t.skip("DATABASE_URL not set");
+    const login = await loginAs(server, { email: "anita.sharma@school.edu" });
+    for (let i = 0; i < 25; i += 1) {
+      const res = await server.request("/api/auth/refresh", { method: "POST", jar: login.jar });
+      assert.equal(res.status, 200, `refresh ${i + 1}: ${res.text}`);
+    }
+  });
+
+  it("does not sign a browser out when two tabs refresh together", async (t) => {
+    if (!server) return t.skip("DATABASE_URL not set");
+    const login = await loginAs(server, { email: "anita.sharma@school.edu" });
+    const otherTab = new CookieJar();
+    otherTab.cookies = new Map(login.jar.cookies);
+    const results = await Promise.all(
+      [login.jar, otherTab].map((jar) => server.request("/api/auth/refresh", { method: "POST", jar }))
+    );
+    assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
+    const late = results.find((r) => r.status === 409);
+    assert.equal(late.headers.getSetCookie().length, 0, "the newer cookies must survive");
+  });
+
   it("logout clears cookies and blocks /me", async (t) => {
     if (!server) return t.skip("DATABASE_URL not set");
     const login = await loginAs(server, { email: "coordinator@school.edu" });

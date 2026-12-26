@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 import { FieldError } from "../components/FieldError.jsx";
 import { BusyLabel } from "../components/Spinner.jsx";
 import { firstError, parseEmail, parseJoinCode, parsePassword, requiredText } from "../lib/formValidation.js";
+import { nextFromSearch } from "../lib/loginReturn.js";
 import { preloadDashboardModules } from "../lib/dashboardPrefetch.js";
 import { SHOW_PUBLIC_REGISTRATION } from "../lib/publicAccess.js";
 import {
@@ -15,6 +16,7 @@ import PoweredBy from "../components/PoweredBy.jsx";
 export default function Login() {
   const { user, login, verifyMfa, beginOptimisticLogin, logout } = useAuth();
   const navigate = useNavigate();
+  const returnTo = nextFromSearch(useLocation().search);
   const [mode, setMode] = useState("email");
   const [email, setEmail] = useState("");
   const [schoolId, setSchoolId] = useState("");
@@ -31,14 +33,15 @@ export default function Login() {
     preloadDashboardModules();
   }, []);
 
-  if (user) {
-    const home = user.role === "PLATFORM_ADMIN" ? "/platform" : "/";
-    return <Navigate to={user.mustChangePassword ? "/profile" : home} replace />;
+  function startPage(signedIn) {
+    if (signedIn?.mustChangePassword) return "/profile";
+    return returnTo || (signedIn?.role === "PLATFORM_ADMIN" ? "/platform" : "/");
   }
 
+  if (user) return <Navigate to={startPage(user)} replace />;
+
   function goHome(data) {
-    const home = data?.user?.role === "PLATFORM_ADMIN" ? "/platform" : "/";
-    navigate(data?.user?.mustChangePassword ? "/profile" : home);
+    navigate(startPage(data?.user));
   }
 
   async function signIn(payload) {
@@ -179,6 +182,11 @@ export default function Login() {
   return (
     <AuthShell title="Sign in" subtitle="Sign in with your school email or staff ID.">
       <form onSubmit={onSubmit} className="space-y-4">
+        {returnTo && (
+          <p role="status" className="rounded-md bg-ink-900/5 p-3 text-sm">
+            Sign in to go back to the page you were on.
+          </p>
+        )}
         <div className="flex gap-2 text-xs">
           {["email", "schoolId"].map((m) => (
             <button

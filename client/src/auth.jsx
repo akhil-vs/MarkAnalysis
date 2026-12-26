@@ -145,8 +145,10 @@ export function AuthProvider({ children }) {
       try {
         const data = await api("/api/auth/me");
         applySession(data);
-      } catch {
-        clearSession();
+      } catch (err) {
+        // A busy or unreachable server does not mean the person is signed out.
+        const known = Boolean(readAuthCache());
+        if (!known || err.status === 401 || err.status === 403) clearSession();
       } finally {
         setLoading(false);
         refreshInflight.current = null;

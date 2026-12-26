@@ -1,3 +1,5 @@
+import { loginUrl } from "./lib/loginReturn.js";
+
 const SESSION_KEY = "sma_session";
 
 /** Soft flag so the SPA knows a cookie session may exist (cookies themselves are httpOnly). */
@@ -130,6 +132,21 @@ function invalidateForMutation(path) {
 
 let refreshPromise = null;
 
+let sessionEnding = false;
+/** True once the browser is on its way to sign-in, so pages must not hold it up with a prompt. */
+export function isSessionEnding() {
+  return sessionEnding;
+}
+
+function goToLogin() {
+  sessionEnding = true;
+  window.location.assign(loginUrl(`${window.location.pathname}${window.location.search}`));
+}
+
+/**
+ * "ok" when the cookies are fresh, "expired" when the person must sign in again, and
+ * "unavailable" when the server could not say (busy, offline). Only "expired" may end the session.
+ */
 async function tryRefreshSession() {
   if (!refreshPromise) {
     refreshPromise = fetch("/api/auth/refresh", {
@@ -137,23 +154,31 @@ async function tryRefreshSession() {
       credentials: "include",
       cache: "no-store",
     })
-      .then((res) => {
-        if (!res.ok) {
+      .then(async (res) => {
+        if (res.status === 409) {
+          // Another tab renewed the shared cookies; give its response time to land.
+          await sleep(300);
+        } else if (!res.ok) {
+          if (res.status !== 401 && res.status !== 403) return "unavailable";
           setSessionHint(false);
-          return false;
+          return "expired";
         }
         setSessionHint(true);
-        return true;
+        return "ok";
       })
-      .catch(() => {
-        setSessionHint(false);
-        return false;
-      })
+      .catch(() => "unavailable")
       .finally(() => {
         refreshPromise = null;
       });
   }
   return refreshPromise;
+}
+
+function sessionCheckFailure() {
+  const err = new Error("We could not confirm your sign-in. Nothing on this page is lost. Try again in a moment.");
+  err.status = 0;
+  err.code = "SESSION_CHECK_FAILED";
+  return err;
 }
 
 function networkFailure(err) {
@@ -238,7 +263,7 @@ function xhrFormUpload(path, { method = "POST", body, headers, onUploadProgress 
   });
 }
 
-async function request(path, { method = "GET", body, headers, onUploadProgress } = {}, { retry = true, rateLimitRetry = true } = {}) {
+async function request(path, { method = "GET", body, headers, onUploadProgress } = {}, { refreshes = 2, rateLimitRetry = true } = {}) {
   const isForm = typeof FormData !== "undefined" && body instanceof FormData;
   const trackUpload = isForm && typeof onUploadProgress === "function" && typeof XMLHttpRequest !== "undefined";
   let res;
@@ -261,7 +286,7 @@ async function request(path, { method = "GET", body, headers, onUploadProgress }
 
   if (
     res.status === 401 &&
-    retry &&
+    refreshes > 0 &&
     path !== "/api/auth/login" &&
     path !== "/api/auth/refresh" &&
     path !== "/api/auth/logout" &&
@@ -274,9 +299,11 @@ async function request(path, { method = "GET", body, headers, onUploadProgress }
       throw err;
     }
     const refreshed = await tryRefreshSession();
-    if (refreshed) return request(path, { method, body, headers, onUploadProgress }, { retry: false, rateLimitRetry });
-    setSessionHint(false);
-    if (!path.startsWith("/api/auth")) window.location.assign("/login");
+    if (refreshed === "ok") {
+      return request(path, { method, body, headers, onUploadProgress }, { refreshes: refreshes - 1, rateLimitRetry });
+    }
+    if (refreshed === "unavailable") throw sessionCheckFailure();
+    if (!path.startsWith("/api/auth")) goToLogin();
   }
 
   // One short retry on analytics rate limits when the window resets soon.
@@ -290,7 +317,7 @@ async function request(path, { method = "GET", body, headers, onUploadProgress }
         : 750;
     if (waitMs > 0 && waitMs <= 4000) {
       await sleep(waitMs);
-      return request(path, { method, body, headers, onUploadProgress }, { retry, rateLimitRetry: false });
+      return request(path, { method, body, headers, onUploadProgress }, { refreshes, rateLimitRetry: false });
     }
   }
 
@@ -333,7 +360,7 @@ export async function api(path, { method = "GET", body, headers, onUploadProgres
 }
 
 
-export async function download(path, filename) {
+export async function download(path, filename, { refreshes = 2 } = {}) {
   let res;
   try {
     res = await fetch(path, {
@@ -344,10 +371,10 @@ export async function download(path, filename) {
     throw networkFailure(err);
   }
   if (res.status === 401) {
-    const refreshed = await tryRefreshSession();
-    if (refreshed) return download(path, filename);
-    setSessionHint(false);
-    window.location.assign("/login");
+    const refreshed = refreshes > 0 ? await tryRefreshSession() : "expired";
+    if (refreshed === "ok") return download(path, filename, { refreshes: refreshes - 1 });
+    if (refreshed === "unavailable") throw sessionCheckFailure();
+    goToLogin();
     throw new Error("Unauthorized");
   }
   if (!res.ok) {
