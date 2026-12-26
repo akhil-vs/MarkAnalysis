@@ -1879,6 +1879,36 @@ export async function ensureMarkAuditKept() {
   ]);
 }
 
+const STUDENT_CLASS_SAME_SCHOOL = [
+  `ALTER TABLE "Student" DROP CONSTRAINT IF EXISTS "Student_classSectionId_fkey"`,
+  `DROP INDEX IF EXISTS "Student_classSectionId_idx_095a6e92"`,
+  `DO $$ BEGIN
+    ALTER TABLE "ClassSection" ADD CONSTRAINT "ClassSection_id_tenantId_key" UNIQUE ("id", "tenantId");
+  EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL;
+  END $$`,
+  `CREATE INDEX IF NOT EXISTS "Student_classSectionId_tenantId_idx_cb43c28b" ON "Student" ("classSectionId", "tenantId")`,
+  `DO $$ BEGIN
+    ALTER TABLE "Student"
+      ADD CONSTRAINT "Student_classSectionId_tenantId_fkey"
+      FOREIGN KEY ("classSectionId", "tenantId")
+      REFERENCES "ClassSection" ("id", "tenantId")
+      ON DELETE CASCADE;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END $$`,
+];
+
+/** A pupil cannot sit in another school's class, even if the class id is known. */
+export async function ensureStudentClassSameSchool() {
+  const rows = await prisma.$queryRaw`
+    SELECT EXISTS (
+      SELECT 1 FROM pg_constraint
+      WHERE conname = 'Student_classSectionId_tenantId_fkey' AND contype = 'f'
+    ) AS "ready"
+  `;
+  if (rows?.[0]?.ready) return;
+  await applyStatements(STUDENT_CLASS_SAME_SCHOOL);
+}
+
 /** Records about pupils or colleagues that must outlive the staff account that created them. */
 const STAFF_AUTHOR_KEYS = [
   ["PortalAccessLink", "createdById"],
@@ -2214,6 +2244,7 @@ export async function ensurePendingSchema() {
         await ensureStudentYearRollUnique();
         await ensureStaffRecordsRetained();
         await ensureMarkAuditKept();
+        await ensureStudentClassSameSchool();
         return { skipped: true, reason: "migrations-present" };
       }
       // Auth pieces first so concurrent login can finish while the rest runs.
@@ -2260,6 +2291,7 @@ export async function ensurePendingSchema() {
       await ensureSchoolProfileDetailsColumns();
       await ensureStaffRecordsRetained();
       await ensureMarkAuditKept();
+      await ensureStudentClassSameSchool();
     })().catch((err) => {
       ensurePromise = null;
       throw err;

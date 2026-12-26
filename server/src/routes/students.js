@@ -70,6 +70,12 @@ function omitPhoto(student) {
   return publicStudent(student);
 }
 
+/** A class id from another school is treated as missing. */
+async function schoolClass(classSectionId) {
+  if (!classSectionId) return null;
+  return prisma.classSection.findUnique({ where: { id: String(classSectionId) }, select: { id: true } });
+}
+
 /** Two pupils on the active roster cannot share a roll, even if their years differ. */
 async function activeRollClash({ classSectionId, rollNo, exceptId }) {
   const holder = await prisma.student.findFirst({
@@ -623,6 +629,7 @@ studentsRouter.post("/", ...requireRecordsWrite, async (req, res) => {
   const year = String(academicYear || "").trim() || academicYearFromDate(new Date()) || "2025-26";
   const yearCheck = assertAllowedAcademicYear(year, await getSchoolProfile());
   if (!yearCheck.ok) return res.status(400).json({ error: yearCheck.error });
+  if (!(await schoolClass(classSectionId))) return res.status(404).json({ error: "Class not found" });
   const clash = await activeRollClash({ classSectionId, rollNo: String(rollNo) });
   if (clash) return res.status(409).json({ error: clash, code: "CONFLICT" });
   const created = await prisma.student.create({
@@ -669,6 +676,9 @@ studentsRouter.patch("/:id", ...requireRecordsWrite, async (req, res) => {
     const yearCheck = assertAllowedAcademicYear(String(academicYear).trim(), await getSchoolProfile());
     if (!yearCheck.ok) return res.status(400).json({ error: yearCheck.error });
     data.academicYear = yearCheck.value;
+  }
+  if (data.classSectionId && !(await schoolClass(data.classSectionId))) {
+    return res.status(404).json({ error: "Class not found" });
   }
   if (data.rollNo || data.classSectionId || data.status === "ACTIVE") {
     const current = await prisma.student.findUnique({

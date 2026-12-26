@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'889d670c21515cae2ce95d17521ff8cdccb856361c2f2759cb16a8a8e2830a72'>;
+  StorageHashBase<'2e20dcdda65bb5cb4f057a5a886d00f6c4c853d3b1a9d63a5adf325380dd2c42'>;
 export type ExecutionHash =
   ExecutionHashBase<'b2eea3996a131a6862881a6426070256cdf758d5afcfdb6127045577c24959e4'>;
 export type ProfileHash =
@@ -3770,6 +3770,7 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
                 { readonly columns: readonly ['tenantId', 'className', 'section'] },
+                { readonly columns: readonly ['id', 'tenantId'] },
               ];
               indexes: readonly [
                 {
@@ -6783,9 +6784,9 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'Student_classSectionId_idx_095a6e92';
-                  readonly prefix: 'Student_classSectionId_idx';
-                  readonly columns: readonly ['classSectionId'];
+                  readonly name: 'Student_classSectionId_tenantId_idx_cb43c28b';
+                  readonly prefix: 'Student_classSectionId_tenantId_idx';
+                  readonly columns: readonly ['classSectionId', 'tenantId'];
                   readonly unique: false;
                 },
                 {
@@ -6812,12 +6813,12 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Student';
-                    readonly columns: readonly ['classSectionId'];
+                    readonly columns: readonly ['classSectionId', 'tenantId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ClassSection';
-                    readonly columns: readonly ['id'];
+                    readonly columns: readonly ['id', 'tenantId'];
                   };
                 },
                 {
@@ -9247,8 +9248,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['classSectionId'];
+                  readonly localFields: readonly ['id', 'tenantId'];
+                  readonly targetFields: readonly ['classSectionId', 'tenantId'];
                 };
               };
               readonly tenant: {
@@ -12204,8 +12205,8 @@ type ContractBase = Omit<
                 };
                 readonly cardinality: 'N:1';
                 readonly on: {
-                  readonly localFields: readonly ['classSectionId'];
-                  readonly targetFields: readonly ['id'];
+                  readonly localFields: readonly ['classSectionId', 'tenantId'];
+                  readonly targetFields: readonly ['id', 'tenantId'];
                 };
               };
               readonly markAudits: {

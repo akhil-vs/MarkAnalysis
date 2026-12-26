@@ -1856,10 +1856,12 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "id"
+                    "id",
+                    "tenantId"
                   ],
                   "targetFields": [
-                    "classSectionId"
+                    "classSectionId",
+                    "tenantId"
                   ]
                 },
                 "to": {
@@ -6650,10 +6652,12 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "classSectionId"
+                    "classSectionId",
+                    "tenantId"
                   ],
                   "targetFields": [
-                    "id"
+                    "id",
+                    "tenantId"
                   ]
                 },
                 "to": {
@@ -10597,6 +10601,12 @@
                     "className",
                     "section"
                   ]
+                },
+                {
+                  "columns": [
+                    "id",
+                    "tenantId"
+                  ]
                 }
               ]
             },
@@ -14352,14 +14362,16 @@
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "classSectionId"
+                      "classSectionId",
+                      "tenantId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Student"
                   },
                   "target": {
                     "columns": [
-                      "id"
+                      "id",
+                      "tenantId"
                     ],
                     "namespaceId": "public",
                     "tableName": "ClassSection"
@@ -14396,19 +14408,20 @@
                 },
                 {
                   "columns": [
-                    "classSectionId"
-                  ],
-                  "name": "Student_classSectionId_idx_095a6e92",
-                  "prefix": "Student_classSectionId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
                     "classSectionId",
                     "status"
                   ],
                   "name": "Student_classSectionId_status_idx_5d63d2bf",
                   "prefix": "Student_classSectionId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "classSectionId",
+                    "tenantId"
+                  ],
+                  "name": "Student_classSectionId_tenantId_idx_cb43c28b",
+                  "prefix": "Student_classSectionId_tenantId_idx",
                   "unique": false
                 },
                 {
@@ -16058,7 +16071,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "889d670c21515cae2ce95d17521ff8cdccb856361c2f2759cb16a8a8e2830a72"
+    "storageHash": "2e20dcdda65bb5cb4f057a5a886d00f6c4c853d3b1a9d63a5adf325380dd2c42"
   },
   "execution": {
     "executionHash": "b2eea3996a131a6862881a6426070256cdf758d5afcfdb6127045577c24959e4",

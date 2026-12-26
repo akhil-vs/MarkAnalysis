@@ -269,6 +269,7 @@ model ClassSection {
   timetableSubstitutions TimetableSubstitution[]
 
   @@unique([tenantId, className, section])
+  @@unique([id, tenantId])
   @@index([tenantId])
   @@index([classTeacherId])
   @@map("ClassSection")
@@ -392,7 +393,7 @@ model Student {
   promotedFromId String?
 
   tenant       School       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  classSection ClassSection @relation(fields: [classSectionId], references: [id], onDelete: Cascade)
+  classSection ClassSection @relation(fields: [classSectionId, tenantId], references: [id, tenantId], onDelete: Cascade)
   marks        Mark[]
   markAudits MarkAudit[]
   subjectEnrollments StudentSubjectEnrollment[]

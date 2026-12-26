@@ -1,0 +1,76 @@
+[
+  {
+    "id": "student.classSameSchool",
+    "label": "Require a pupil and their class to belong to the same school",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "drop the class key that ignores the school",
+        "sql": "ALTER TABLE \"public\".\"Student\" DROP CONSTRAINT IF EXISTS \"Student_classSectionId_fkey\""
+      },
+      {
+        "description": "drop the single-column class index",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"Student_classSectionId_idx_095a6e92\""
+      },
+      {
+        "description": "allow a class to be referenced together with its school",
+        "sql": "DO $$ BEGIN\n        ALTER TABLE \"public\".\"ClassSection\" ADD CONSTRAINT \"ClassSection_id_tenantId_key\" UNIQUE (\"id\", \"tenantId\");\n      EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL;\n      END $$"
+      },
+      {
+        "description": "index pupils by class and school",
+        "sql": "CREATE INDEX IF NOT EXISTS \"Student_classSectionId_tenantId_idx_cb43c28b\" ON \"public\".\"Student\" (\"classSectionId\", \"tenantId\")"
+      },
+      {
+        "description": "require the class and the pupil to share a school",
+        "sql": "DO $$ BEGIN\n        ALTER TABLE \"public\".\"Student\"\n          ADD CONSTRAINT \"Student_classSectionId_tenantId_fkey\"\n          FOREIGN KEY (\"classSectionId\", \"tenantId\")\n          REFERENCES \"public\".\"ClassSection\" (\"id\", \"tenantId\")\n          ON DELETE CASCADE;\n      EXCEPTION WHEN duplicate_object THEN NULL;\n      END $$"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "the school-scoped class key is in place",
+        "sql": "SELECT EXISTS (\n        SELECT 1 FROM pg_constraint\n        WHERE conrelid = '\"public\".\"Student\"'::regclass\n          AND conname = 'Student_classSectionId_tenantId_fkey'\n          AND contype = 'f'\n      ) AND NOT EXISTS (\n        SELECT 1 FROM pg_constraint\n        WHERE conrelid = '\"public\".\"Student\"'::regclass\n          AND conname = 'Student_classSectionId_fkey'\n      ) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "unique.MarkEntryAccessRequest.MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI",
+    "label": "Add unique constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\" on \"MarkEntryAccessRequest\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "drop constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\"",
+        "sql": "ALTER TABLE \"public\".\"MarkEntryAccessRequest\" DROP CONSTRAINT IF EXISTS \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\""
+      },
+      {
+        "description": "drop index \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\""
+      },
+      {
+        "description": "drop index \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_key\""
+      },
+      {
+        "description": "drop index \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_kin\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_kin\""
+      },
+      {
+        "description": "add constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\"",
+        "sql": "ALTER TABLE \"public\".\"MarkEntryAccessRequest\" ADD CONSTRAINT \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\" UNIQUE (\"examId\", \"teacherId\", \"classSectionId\", \"subjectId\", \"kind\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\" covers 5 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"MarkEntryAccessRequest\"'::regclass AND conname = 'MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI' AND contype = 'u' AND cardinality(conkey) = 5) AS \"result\""
+      }
+    ]
+  }
+]

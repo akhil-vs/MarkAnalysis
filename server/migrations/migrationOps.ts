@@ -89,6 +89,65 @@ export function uniqueConstraint(
   });
 }
 
+/**
+ * A pupil's class must belong to the same school. Safe to run after the start-up catch-up
+ * has already replaced the single-column class key.
+ */
+export const studentClassSameSchool = rawSql({
+  id: 'student.classSameSchool',
+  label: 'Require a pupil and their class to belong to the same school',
+  operationClass: 'widening',
+  target,
+  precheck: [],
+  execute: [
+    step(
+      'drop the class key that ignores the school',
+      `ALTER TABLE "public"."Student" DROP CONSTRAINT IF EXISTS "Student_classSectionId_fkey"`,
+    ),
+    step(
+      'drop the single-column class index',
+      `DROP INDEX IF EXISTS "public"."Student_classSectionId_idx_095a6e92"`,
+    ),
+    step(
+      'allow a class to be referenced together with its school',
+      `DO $$ BEGIN
+        ALTER TABLE "public"."ClassSection" ADD CONSTRAINT "ClassSection_id_tenantId_key" UNIQUE ("id", "tenantId");
+      EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL;
+      END $$`,
+    ),
+    step(
+      'index pupils by class and school',
+      `CREATE INDEX IF NOT EXISTS "Student_classSectionId_tenantId_idx_cb43c28b" ON "public"."Student" ("classSectionId", "tenantId")`,
+    ),
+    step(
+      'require the class and the pupil to share a school',
+      `DO $$ BEGIN
+        ALTER TABLE "public"."Student"
+          ADD CONSTRAINT "Student_classSectionId_tenantId_fkey"
+          FOREIGN KEY ("classSectionId", "tenantId")
+          REFERENCES "public"."ClassSection" ("id", "tenantId")
+          ON DELETE CASCADE;
+      EXCEPTION WHEN duplicate_object THEN NULL;
+      END $$`,
+    ),
+  ],
+  postcheck: [
+    step(
+      'the school-scoped class key is in place',
+      `SELECT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = '"public"."Student"'::regclass
+          AND conname = 'Student_classSectionId_tenantId_fkey'
+          AND contype = 'f'
+      ) AND NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conrelid = '"public"."Student"'::regclass
+          AND conname = 'Student_classSectionId_fkey'
+      ) AS "result"`,
+    ),
+  ],
+});
+
 /** Late-entry and edit requests for one register can coexist. */
 export const accessRequestPerKind = uniqueConstraint(
   'MarkEntryAccessRequest',
