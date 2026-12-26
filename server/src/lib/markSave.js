@@ -22,7 +22,7 @@ export function normalizeMarkEntries(entries) {
  * @param {Map} args.subjectMap id -> subject
  * @param {Map} args.markMap `${studentId}:${subjectId}` -> existing mark
  * @param {Set|null} args.writableKeys `${classSectionId}:${subjectId}` for teachers; null = all writable
- * @param {object|null} args.accessBySubject entryAccess.bySubject map for teachers
+ * @param {Map|null} args.accessByRegister `${classSectionId}:${subjectId}` -> entry access for teachers
  * @param {Set|null} args.enrollmentKeys elective `${studentId}:${subjectId}` pairs
  */
 export function planMarkMutations({
@@ -31,7 +31,7 @@ export function planMarkMutations({
   subjectMap,
   markMap,
   writableKeys = null,
-  accessBySubject = null,
+  accessByRegister = null,
   enrollmentKeys = null,
 }) {
   const plans = [];
@@ -71,8 +71,9 @@ export function planMarkMutations({
 
     const existing = markMap.get(`${studentId}:${subjectId}`) || null;
 
-    if (accessBySubject) {
-      const blocked = mutateBlockFromAccess(accessBySubject[subjectId], existing?.status);
+    if (accessByRegister) {
+      const access = accessByRegister.get(`${student.classSectionId}:${subjectId}`);
+      const blocked = mutateBlockFromAccess(access, existing?.status);
       if (blocked) {
         plans.push({ type: "error", studentId, subjectId, error: blocked });
         continue;

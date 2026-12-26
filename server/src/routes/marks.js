@@ -228,28 +228,28 @@ marksRouter.put("/", writeLimit, requireFeature("marks"), async (req, res) => {
     : new Set();
 
   let writableKeys = null;
-  let accessBySubject = null;
+  let accessByRegister = null;
   if (req.user.role === "TEACHER") {
     const assignments = await getAssignments(req.user.userId);
     writableKeys = new Set(assignments.map((a) => `${a.classSectionId}:${a.subjectId}`));
 
-    // Register saves are per class; prefetch access once per class section present.
+    // Deadlines and edit grants belong to one class and subject, so never share them between classes.
     const classSectionIds = [
       ...new Set(students.map((s) => s.classSectionId).filter(Boolean)),
     ];
-    accessBySubject = {};
-    const accessMaps = await Promise.all(
-      classSectionIds.map((classSectionId) =>
-        getMarkEntryAccessMap(req.user, examId, classSectionId, subjectIds, {
+    accessByRegister = new Map();
+    await Promise.all(
+      classSectionIds.map(async (classSectionId) => {
+        const access = await getMarkEntryAccessMap(req.user, examId, classSectionId, subjectIds, {
           writableSubjectIds: assignments
             .filter((a) => a.classSectionId === classSectionId)
             .map((a) => a.subjectId),
-        })
-      )
+        });
+        for (const [subjectId, row] of Object.entries(access.bySubject)) {
+          accessByRegister.set(`${classSectionId}:${subjectId}`, row);
+        }
+      })
     );
-    for (const map of accessMaps) {
-      Object.assign(accessBySubject, map.bySubject || {});
-    }
   }
 
   const plans = planMarkMutations({
@@ -258,7 +258,7 @@ marksRouter.put("/", writeLimit, requireFeature("marks"), async (req, res) => {
     subjectMap,
     markMap,
     writableKeys,
-    accessBySubject,
+    accessByRegister,
     enrollmentKeys,
   });
 

@@ -87,9 +87,7 @@ describe("planMarkMutations", () => {
       subjectMap,
       markMap,
       writableKeys: new Set(["c1:math"]),
-      accessBySubject: {
-        math: { canEnter: true, canEditLocked: false },
-      },
+      accessByRegister: new Map([["c1:math", { canEnter: true, canEditLocked: false }]]),
     });
 
     // Last duplicate for s2:math wins (empty → delete), but submitted without edit → error
@@ -124,7 +122,7 @@ describe("planMarkMutations", () => {
         ],
       ]),
       writableKeys: null,
-      accessBySubject: null,
+      accessByRegister: null,
     });
     assert.equal(plans.length, 1);
     assert.equal(plans[0].type, "delete");
@@ -142,7 +140,7 @@ describe("planMarkMutations", () => {
       subjectMap,
       markMap: new Map(),
       writableKeys: new Set(["c1:math"]),
-      accessBySubject: { math: { canEnter: true, canEditLocked: true } },
+      accessByRegister: new Map([["c1:math", { canEnter: true, canEditLocked: true }]]),
     });
     assert.equal(plans[0].type, "error");
     assert.equal(plans[0].error, "Marks cannot be negative");
@@ -155,7 +153,7 @@ describe("planMarkMutations", () => {
       subjectMap,
       markMap: new Map(),
       writableKeys: new Set(["other:math"]),
-      accessBySubject: { math: { canEnter: true, canEditLocked: true } },
+      accessByRegister: new Map([["c1:math", { canEnter: true, canEditLocked: true }]]),
     });
     assert.equal(plans[0].error, "Not assigned");
   });
@@ -170,7 +168,7 @@ describe("planMarkMutations", () => {
       subjectMap: electiveMap,
       markMap: new Map(),
       writableKeys: null,
-      accessBySubject: null,
+      accessByRegister: null,
       enrollmentKeys: new Set(["s2:comp"]),
     });
     assert.equal(plans[0].type, "error");
