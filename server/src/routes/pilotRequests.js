@@ -2,7 +2,7 @@ import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
 import { clientIp } from "../lib/clientIp.js";
 import { rateLimit } from "../lib/rateLimit.js";
-import { queueEmail } from "../lib/mailer.js";
+import { queueEmail, sendQueuedMail } from "../lib/mailer.js";
 import { logger } from "../lib/logger.js";
 import {
   parsePilotRequestBody,
@@ -55,7 +55,7 @@ pilotRequestsRouter.post("/", submitLimit, async (req, res) => {
   const notify = pilotNotifyEmail();
   if (notify) {
     try {
-      await queueEmail({
+      const mail = await queueEmail({
         tenantId: null,
         toEmail: notify,
         kind: "pilot_request",
@@ -77,6 +77,7 @@ pilotRequestsRouter.post("/", submitLimit, async (req, res) => {
         ].join("\n"),
         meta: { pilotRequestId: row.id },
       });
+      await sendQueuedMail(mail.id);
     } catch (err) {
       logger.warn("pilot_request_email_queue_failed", { error: err?.message, id: row.id });
     }

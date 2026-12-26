@@ -32,5 +32,6 @@ cronRouter.all("/mail", async (req, res) => {
 cronRouter.all("/digests", async (req, res) => {
   if (!guard(req, res)) return;
   const digests = await runSchoolDigests();
-  res.json({ ok: true, digests });
+  const mail = await flushEmailOutbox({ limit: 40 });
+  res.json({ ok: true, digests, mail });
 });

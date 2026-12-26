@@ -2,7 +2,7 @@ import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
 import { auth, requireLeadership, requireRole, requireFeature } from "../middleware/auth.js";
 import { logActivity, classLabel } from "../lib/activityAudit.js";
-import { queueEmail } from "../lib/mailer.js";
+import { queueEmail, sendQueuedMail } from "../lib/mailer.js";
 import { requireSchoolTenant } from "../lib/tenant.js";
 import { invalidateExamCatalog } from "../lib/examCatalog.js";
 import { parseMarkEntry, writeMarkPlans, writePlan } from "../lib/markSave.js";
@@ -259,6 +259,7 @@ boardRouter.post("/report-cards/notify-parents", async (req, res) => {
   const label = classLabel(release.classSection);
   let queued = 0;
   let skipped = 0;
+  const queuedIds = [];
 
   for (const student of students) {
     const toEmail = String(student.guardianEmail || "").trim();
@@ -280,7 +281,7 @@ boardRouter.post("/report-cards/notify-parents", async (req, res) => {
       "School Examinations Office",
     ].join("\n");
 
-    await queueEmail({
+    const mail = await queueEmail({
       tenantId: req.tenantId,
       toEmail,
       subject: `Report card ready · ${student.name} · ${exam?.name || "Exam"}`,
@@ -294,8 +295,11 @@ boardRouter.post("/report-cards/notify-parents", async (req, res) => {
         releaseId: release.id,
       },
     });
+    queuedIds.push(mail.id);
     queued += 1;
   }
+
+  await sendQueuedMail(queuedIds);
 
   const updated = await prisma.reportCardRelease.update({
     where: { id: release.id },

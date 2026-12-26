@@ -52,13 +52,15 @@ export function captureException(err, context = {}) {
 export async function notifyIncident({ requestId, summary, path }) {
   const toEmail = String(process.env.ALERT_EMAIL || "").trim();
   if (!toEmail || !requestId) return null;
-  const { queueEmail } = await import("./mailer.js");
+  const { queueEmail, sendQueuedMail } = await import("./mailer.js");
   const { runWithoutTenant } = await import("./tenant.js");
-  return runWithoutTenant(() => queueEmail({
+  const row = await runWithoutTenant(() => queueEmail({
     toEmail,
     subject: `TermLens error ${requestId}`,
     bodyText: [`Request ${requestId}`, summary || "Server error", path || ""].filter(Boolean).join("\n"),
     kind: "incident_alert",
     meta: { requestId },
   }));
+  await sendQueuedMail(row.id);
+  return row;
 }

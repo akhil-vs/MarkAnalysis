@@ -115,9 +115,9 @@ describe("API password reset", { skip: hasDb ? false : "DATABASE_URL not set" },
     assert.equal(newLogin.status, 200);
   });
 
-  it("flushes queued mail at least every two minutes", async () => {
+  it("keeps the scheduled mail flush to once a day", async () => {
     const vercel = JSON.parse(await readFile(path.join(root, "vercel.json"), "utf8"));
     const mailCron = vercel.crons.find((cron) => cron.path === "/api/cron/mail");
-    assert.equal(mailCron.schedule, "*/2 * * * *");
+    assert.match(mailCron.schedule, /^\d+ \d+ \* \* \*$/);
   });
 });

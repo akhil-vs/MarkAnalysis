@@ -58,6 +58,18 @@ export async function queueEmail({
   });
 }
 
+/** Send specific outbox rows now. A failed send stays queued for the next flush. */
+export async function sendQueuedMail(ids) {
+  const list = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
+  if (!list.length) return { sent: 0, failed: 0, skipped: 0, processed: 0 };
+  try {
+    return await flushEmailOutbox({ limit: list.length, ids: list });
+  } catch (err) {
+    logger.warn("immediate mail flush failed", { error: err?.message || String(err) });
+    return { sent: 0, failed: 0, skipped: 0, processed: 0, error: err?.message || String(err) };
+  }
+}
+
 function createTransport() {
   if (process.env.SMTP_URL) {
     return nodemailer.createTransport(process.env.SMTP_URL);

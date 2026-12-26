@@ -3,7 +3,7 @@
  * The request always returns the same message so an address cannot be probed.
  */
 import { hashRefreshToken, newRefreshToken } from "./authCookies.js";
-import { flushEmailOutbox, queueEmail } from "./mailer.js";
+import { queueEmail, sendQueuedMail } from "./mailer.js";
 import { hashPassword, validatePasswordPolicy } from "./password.js";
 import { prisma } from "./prisma.js";
 import { runWithoutTenant } from "./tenant.js";
@@ -71,11 +71,7 @@ export async function requestPasswordReset(email, { now = Date.now() } = {}) {
       meta: { userId: user.id },
     });
 
-    try {
-      await flushEmailOutbox({ limit: 1, ids: [row.id] });
-    } catch {
-      // The row stays pending for the next mail flush.
-    }
+    await sendQueuedMail(row.id);
     return { queued: true, outboxId: row.id };
   });
 }

@@ -28,7 +28,7 @@ Production must not move forward when a required check fails. These settings liv
 - Set `trust proxy` via `TRUST_PROXY` (defaults to 1 hop on Vercel/production). Rate limits use `req.ip` only — never raw `X-Forwarded-For`.
 - CSP enforces in production/Vercel by default; set `CSP_ENFORCE=false` to stay report-only.
 - Passwords: min 10 chars, letter + number (`validatePasswordPolicy`). Hashing via `bcryptjs` (`hashPassword` / `verifyPassword`). Production hosts require 12 characters with upper case, lower case, and a number.
-- A locked-out user can ask for a reset at `/forgot-password`. The API emails a one-hour link and flushes that message immediately. Vercel cron flushes the outbox every two minutes, and a long-running API flushes every minute, so queued mail is sent promptly.
+- A locked-out user can ask for a reset at `/forgot-password`. The API emails a one-hour link and sends that message before the request returns. Other queued mail is sent when it is created. The Vercel mail cron runs once a day, which Hobby accounts allow, and retries anything still waiting. A long-running API also flushes every minute.
 - Optional error reporting: set `SENTRY_DSN` (`@sentry/node` is a server dependency) and `ALERT_EMAIL` for the operator who should receive the request id. See [`INCIDENT_RUNBOOK.md`](./INCIDENT_RUNBOOK.md).
 - Responses include `X-Request-Id`.
 
