@@ -254,7 +254,7 @@ export default function LateEntryRequests({ embedded = false } = {}) {
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="font-medium text-ink-900">{r.teacher?.name || "—"}</div>
-                        <div className="text-xs text-ink-700/60 mt-0.5 break-words">
+                        <div className="text-xs text-ink-700/80 mt-0.5 break-words">
                           {r.classLabel || r.classSectionId} · {r.subject?.name || "—"}
                         </div>
                       </div>
@@ -263,12 +263,12 @@ export default function LateEntryRequests({ embedded = false } = {}) {
                         <span className={statusTone(r.status)}>{statusLabel(r.status)}</span>
                       </div>
                     </div>
-                    <div className="text-xs text-ink-700/55 break-words">
+                    <div className="text-xs text-ink-700/80 break-words">
                       {r.exam?.name || "—"}
                       {r.requestedAt ? ` · ${new Date(r.requestedAt).toLocaleString()}` : ""}
                     </div>
                     {r.reviewedAt && (
-                      <div className="text-xs text-ink-700/50">
+                      <div className="text-xs text-ink-700/80">
                         Reviewed {new Date(r.reviewedAt).toLocaleString()}
                         {r.reviewedBy?.name ? ` by ${r.reviewedBy.name}` : ""}
                       </div>
@@ -331,7 +331,7 @@ export default function LateEntryRequests({ embedded = false } = {}) {
                             <div>
                               <div>{new Date(r.reviewedAt).toLocaleString()}</div>
                               {r.reviewedBy?.name && (
-                                <div className="text-[10px] text-ink-700/50">by {r.reviewedBy.name}</div>
+                                <div className="text-[10px] text-ink-700/80">by {r.reviewedBy.name}</div>
                               )}
                             </div>
                           ) : (

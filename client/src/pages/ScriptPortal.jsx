@@ -237,9 +237,9 @@ export default function ScriptPortal() {
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <p className="text-xs uppercase tracking-[0.14em] text-ink-700/55">{PRODUCT_SHORT_NAME}</p>
+        <p className="text-xs uppercase tracking-[0.14em] text-ink-700/80">{PRODUCT_SHORT_NAME}</p>
         <h1 className="mt-2 text-2xl font-semibold">Upload answer script</h1>
-        <p className="mt-1 text-sm text-ink-700/70">
+        <p className="mt-1 text-sm text-ink-700/80">
           {meta?.schoolName ? `${meta.schoolName}. ` : ""}
           {meta?.examName ? `${meta.examName}. ` : ""}
           Add a photo of each page for the subject on the exam timetable. Only that subject can be uploaded. PDF files are not accepted.
@@ -259,7 +259,7 @@ export default function ScriptPortal() {
             {notice}
           </p>
         )}
-        {uploading && <p className="mt-3 text-sm text-ink-700/70">{uploading}</p>}
+        {uploading && <p className="mt-3 text-sm text-ink-700/80">{uploading}</p>}
 
         {!session && (
           <form className="mt-6 space-y-3 rounded-2xl border border-ink-900/10 bg-white/80 p-5" onSubmit={onIdentify}>
@@ -377,7 +377,7 @@ export default function ScriptPortal() {
               <section key={subject.subjectId} className="rounded-2xl border border-ink-900/10 bg-white/80 p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="text-lg font-medium">{subject.name}</h2>
-                  <p className="text-xs text-ink-700/70">
+                  <p className="text-xs text-ink-700/80">
                     {subject.pageCount} photo{subject.pageCount === 1 ? "" : "s"}
                     {subject.submittedAt ? " · submitted" : ""}
                     {subject.marked ? " · teacher has started marking" : ""}
@@ -437,7 +437,7 @@ export default function ScriptPortal() {
               );
             })}
             {!subjects.length && (
-              <p className="text-sm text-ink-700/70">No subjects are open for you on this exam.</p>
+              <p className="text-sm text-ink-700/80">No subjects are open for you on this exam.</p>
             )}
           </div>
         )}

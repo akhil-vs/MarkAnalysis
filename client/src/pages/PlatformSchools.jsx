@@ -93,7 +93,7 @@ export default function PlatformSchools() {
                   <Link to={`/platform/schools/${school.id}`} className="font-medium hover:underline">
                     {school.name}
                   </Link>
-                  {school.email && <div className="text-xs text-ink-700/55">{school.email}</div>}
+                  {school.email && <div className="text-xs text-ink-700/80">{school.email}</div>}
                 </td>
                 <td className="font-mono text-xs">{school.slug}</td>
                 <td>{school.board || "—"}</td>
@@ -108,7 +108,7 @@ export default function PlatformSchools() {
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={8} className="text-ink-700/60 py-8 text-center">
+                <td colSpan={8} className="text-ink-700/80 py-8 text-center">
                   {schools.length ? "No schools match this search." : "No schools yet."}
                 </td>
               </tr>

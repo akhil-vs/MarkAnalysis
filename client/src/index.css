@@ -76,7 +76,7 @@ body {
 
   .table-cards td::before {
     content: attr(data-label);
-    @apply shrink-0 text-[10px] font-semibold uppercase tracking-wide text-ink-700/50 pt-0.5;
+    @apply shrink-0 text-[10px] font-semibold uppercase tracking-wide text-ink-700/80 pt-0.5;
     max-width: 40%;
   }
 
@@ -164,7 +164,7 @@ body {
 }
 
 .label {
-  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-ink-700/70;
+  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-ink-700/80;
 }
 
 .table {
@@ -172,7 +172,7 @@ body {
 }
 
 .table th {
-  @apply text-left font-medium text-ink-700/70 pb-2 px-2;
+  @apply text-left font-medium text-ink-700/80 pb-2 px-2;
 }
 
 .table td {
@@ -224,7 +224,7 @@ body {
 }
 
 .mark-chip-empty {
-  @apply bg-ink-900/5 text-ink-700/45;
+  @apply bg-ink-900/5 text-ink-700/80;
 }
 
 .mark-chip-pending {
@@ -232,7 +232,7 @@ body {
 }
 
 .mark-chip-submitted {
-  @apply bg-ink-900/10 text-ink-700/70;
+  @apply bg-ink-900/10 text-ink-700/80;
 }
 
 .status-badge {
@@ -248,7 +248,7 @@ body {
 }
 
 .status-badge-rejected {
-  @apply bg-ink-900/10 text-ink-700/55;
+  @apply bg-ink-900/10 text-ink-700/80;
 }
 
 .btn-danger {

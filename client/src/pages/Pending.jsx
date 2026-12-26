@@ -8,7 +8,7 @@ export default function Pending() {
       <div className="card max-w-lg w-full p-6 sm:p-8 text-center">
         <div className="font-serif text-xl text-ink-900 mb-4">{PRODUCT_SHORT_NAME}</div>
         <h1 className="font-serif text-2xl sm:text-3xl">Awaiting approval</h1>
-        <p className="mt-3 text-ink-700/70">
+        <p className="mt-3 text-ink-700/80">
           Your account is with the principal. You can sign in once it is activated.
         </p>
         <Link className="btn-primary mt-6" to="/login">

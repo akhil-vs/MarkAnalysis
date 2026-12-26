@@ -39,9 +39,9 @@ export default function Privacy() {
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-14">
-        <p className="text-xs font-medium uppercase tracking-wide text-ink-700/55">Trust</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-ink-700/80">Trust</p>
         <h1 className="mt-2 font-serif text-3xl sm:text-4xl">Privacy & data protection</h1>
-        <p className="mt-3 text-sm leading-relaxed text-ink-700/75 sm:text-base">
+        <p className="mt-3 text-sm leading-relaxed text-ink-700/80 sm:text-base">
           How {PRODUCT_NAME} handles school data during pilots and live terms. This page is a
           product summary, not legal advice — engage counsel for production deployments that
           process minors’ data.
@@ -50,7 +50,7 @@ export default function Privacy() {
           {SECTIONS.map((section) => (
             <li key={section.title}>
               <h2 className="font-serif text-xl text-ink-900">{section.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-700/75 sm:text-base">
+              <p className="mt-2 text-sm leading-relaxed text-ink-700/80 sm:text-base">
                 {section.body}
               </p>
             </li>

@@ -313,7 +313,7 @@ function ClassesTab() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="font-serif text-lg">Add class with divisions</h3>
-              <p className="text-sm text-ink-700/60 mt-0.5">
+              <p className="text-sm text-ink-700/80 mt-0.5">
                 Enter the class once, then add every division and optional class teacher in one step.
                 Teachers already assigned as class teacher are labelled in the list.
               </p>
@@ -323,7 +323,7 @@ function ClassesTab() {
             </button>
           </div>
           <div className="max-w-xs">
-            <label className="block text-xs font-medium text-ink-700/70 mb-1" htmlFor="batch-class-name">
+            <label className="block text-xs font-medium text-ink-700/80 mb-1" htmlFor="batch-class-name">
               Class
             </label>
             <input
@@ -722,7 +722,7 @@ function SubjectsTab() {
       {missingGulfSuggestions.length > 0 && (
         <div className="rounded-xl border border-ink-900/10 bg-paper/70 px-3 py-3 space-y-2">
           <h3 className="font-medium text-ink-900">Gulf host-country subjects</h3>
-          <p className="text-sm text-ink-700/65">
+          <p className="text-sm text-ink-700/80">
             Your school profile has Gulf extras enabled. Add these to the pool, then assign them to
             classes like any other subject.
           </p>
@@ -744,7 +744,7 @@ function SubjectsTab() {
       <div className="grid lg:grid-cols-3 gap-4">
         <form className="card p-4 space-y-3" onSubmit={savePool}>
           <h3 className="font-serif text-lg">{editingPoolId ? "Edit pool subject" : "Add to subject pool"}</h3>
-          <p className="text-xs text-ink-700/55">
+          <p className="text-xs text-ink-700/80">
             Pool subjects are shared across the school. Pick them for each class below — one set covers every division.
           </p>
           <div>
@@ -778,7 +778,7 @@ function SubjectsTab() {
               required
               disabled={busy}
             />
-            <p className="mt-1 text-xs text-ink-700/55">
+            <p className="mt-1 text-xs text-ink-700/80">
               Theory ceiling for mark entry. Must be 1 or more.
             </p>
           </div>
@@ -892,7 +892,7 @@ function SubjectsTab() {
         <div className="flex flex-col sm:flex-row sm:items-end gap-3 justify-between">
           <div className="space-y-1 min-w-0">
             <h3 className="font-serif text-lg">Subjects for a class</h3>
-            <p className="text-xs text-ink-700/55">
+            <p className="text-xs text-ink-700/80">
               Select from the pool. The same subjects apply to every division of this class.
             </p>
           </div>
@@ -929,7 +929,7 @@ function SubjectsTab() {
         {classOptions.length === 0 ? (
           <p className="text-sm text-clay-600">Add a class under Classes before selecting subjects.</p>
         ) : pool.length === 0 ? (
-          <p className="text-sm text-ink-700/60">Add subjects to the pool first, then select them for this class.</p>
+          <p className="text-sm text-ink-700/80">Add subjects to the pool first, then select them for this class.</p>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {pool.map((item) => {
@@ -950,7 +950,7 @@ function SubjectsTab() {
                   />
                   <span className="min-w-0">
                     <span className="font-medium text-ink-900 block truncate">{item.name}</span>
-                    <span className="text-xs text-ink-700/55">
+                    <span className="text-xs text-ink-700/80">
                       Max {item.maxMarks}
                       {item.practicalMaxMarks != null ? ` · Prac ${item.practicalMaxMarks}` : ""}
                       {item.isElective ? " · Elective" : ""}
@@ -964,7 +964,7 @@ function SubjectsTab() {
 
         {classSubjects.length > 0 && (
           <div className="border-t border-ink-900/10 pt-3 space-y-2">
-            <p className="text-xs font-medium text-ink-700/70">
+            <p className="text-xs font-medium text-ink-700/80">
               Currently on class {assignClassName}
             </p>
             <div className="overflow-x-auto">
@@ -1018,7 +1018,7 @@ function SubjectsTab() {
               </button>
             </div>
             {enrollmentCandidates.length === 0 ? (
-              <p className="text-xs text-ink-700/55">No students in this class yet.</p>
+              <p className="text-xs text-ink-700/80">No students in this class yet.</p>
             ) : (
               enrollmentCandidates.map((student) => (
                 <label key={student.id} className="flex items-center gap-2 text-sm">
@@ -1028,10 +1028,10 @@ function SubjectsTab() {
                     disabled={busy}
                     onChange={() => toggleEnrollment(student.id)}
                   />
-                  <span className="tabular-nums text-ink-700/55 w-10">{student.rollNo}</span>
+                  <span className="tabular-nums text-ink-700/80 w-10">{student.rollNo}</span>
                   <span>{student.name}</span>
                   {student.classSection?.section ? (
-                    <span className="text-xs text-ink-700/45">§{student.classSection.section}</span>
+                    <span className="text-xs text-ink-700/80">§{student.classSection.section}</span>
                   ) : null}
                 </label>
               ))
@@ -1309,7 +1309,7 @@ function StudentsTab() {
     <div className="space-y-4">
       <div className="card p-5 space-y-3" aria-busy={Boolean(uploadMode)}>
         <h3 className="font-serif text-lg">Bulk upload students</h3>
-        <p className="text-sm text-ink-700/60">
+        <p className="text-sm text-ink-700/80">
           Spreadsheet columns: Class, Section, Roll No, Name, Admission No, Date of Birth, Guardian Name, Guardian Phone.
           If you pick a class below, Class/Section can be left blank in the file.
         </p>
@@ -1356,7 +1356,7 @@ function StudentsTab() {
             }}
           />
           {file && (
-            <p className="text-xs text-ink-700/65">
+            <p className="text-xs text-ink-700/80">
               Selected: <span className="font-medium text-ink-800">{file.name}</span>
             </p>
           )}
@@ -1415,7 +1415,7 @@ function StudentsTab() {
               </div>
             )}
             {preview.preview && (preview.validCount ?? 0) === 0 && !preview.errors?.length && (
-              <p className="text-ink-700/70">
+              <p className="text-ink-700/80">
                 No student rows found. Fill Roll No and Name (and Class/Section if needed), then preview again.
               </p>
             )}
@@ -1426,7 +1426,7 @@ function StudentsTab() {
                 ))}
               </ul>
             ) : (preview.validCount ?? preview.created ?? 0) > 0 ? (
-              <p className="text-ink-700/70">No row errors.</p>
+              <p className="text-ink-700/80">No row errors.</p>
             ) : null}
           </div>
         )}
@@ -1466,7 +1466,7 @@ function StudentsTab() {
         </form>
         <div className="lg:col-span-2 card">
           {canManagePhotos && (
-            <p className="px-3 pt-3 text-sm text-ink-700/70">
+            <p className="px-3 pt-3 text-sm text-ink-700/80">
               Upload or clear passport photos on{" "}
               <Link className="underline underline-offset-2" to="/student-photos">
                 Student photos
@@ -1532,22 +1532,22 @@ function StudentsTab() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-medium text-ink-900">{r.name}</div>
-                      <div className="text-xs text-ink-700/55 mt-0.5">
+                      <div className="text-xs text-ink-700/80 mt-0.5">
                         Roll {r.rollNo}
                         {r.admissionNo ? ` · Adm ${r.admissionNo}` : ""}
                       </div>
                     </div>
-                    <span className="shrink-0 text-xs font-medium text-ink-700/70">
+                    <span className="shrink-0 text-xs font-medium text-ink-700/80">
                       {r.classSection.className}-{r.classSection.section}
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-700/55">
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-700/80">
                     <span>{r.academicYear || "—"}</span>
                     <span>{r.dob ? new Date(r.dob).toLocaleDateString() : "No DOB"}</span>
                     <span>{r.hasPhoto ? "Photo on file" : "No photo"}</span>
                   </div>
                   {(r.guardianName || r.guardianPhone) && (
-                    <div className="text-xs text-ink-700/60 break-words">
+                    <div className="text-xs text-ink-700/80 break-words">
                       {[r.guardianName, r.guardianPhone].filter(Boolean).join(" · ")}
                     </div>
                   )}
@@ -1718,7 +1718,7 @@ function PromoteTab() {
     <div className="space-y-4">
       <div className="card p-5 space-y-3">
         <h3 className="font-serif text-lg">Promote a class</h3>
-        <p className="text-sm text-ink-700/65">
+        <p className="text-sm text-ink-700/80">
           Creates a new enrollment in the destination class for the next academic year and keeps this year’s
           marks on the previous record. Year-on-year analysis follows the promotion chain.
         </p>

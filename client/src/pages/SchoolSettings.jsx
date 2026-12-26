@@ -287,11 +287,11 @@ function LogoCard({ hasLogo, nonce, onChange }) {
           {preview ? (
             <img src={preview} alt="School logo" className="h-full w-full object-contain p-1" />
           ) : (
-            <span className="px-2 text-center text-[11px] text-ink-700/50">PNG or JPEG</span>
+            <span className="px-2 text-center text-[11px] text-ink-700/80">PNG or JPEG</span>
           )}
         </div>
         <div className="min-w-0 space-y-2">
-          <p className="text-sm text-ink-700/70">
+          <p className="text-sm text-ink-700/80">
             Used on report cards, class summaries, consolidated lists, and Excel downloads. Square PNG or JPEG, up to 1 MB.
           </p>
           <input
@@ -543,7 +543,7 @@ export default function SchoolSettings() {
             <>
               <section className="space-y-3" role="tabpanel" aria-labelledby="school-profile-tab-identity">
                 <h3 className="font-serif text-xl">Identity</h3>
-                <p className="text-sm text-ink-700/65">
+                <p className="text-sm text-ink-700/80">
                   Name, crest, and address print as the header on every downloadable PDF and Excel document.
                 </p>
                 <LogoCard
@@ -567,7 +567,7 @@ export default function SchoolSettings() {
                   <div>
                     <label className="label">School code</label>
                     <input className="field font-mono bg-ink-900/5" value={form.slug} readOnly />
-                    <p className="mt-1 text-xs text-ink-700/55">
+                    <p className="mt-1 text-xs text-ink-700/80">
                       Staff use this code when they request an account. Platform admins can change it.
                     </p>
                   </div>
@@ -721,7 +721,7 @@ export default function SchoolSettings() {
                         <option key={zone} value={zone}>{zone.replaceAll("_", " ")}</option>
                       ))}
                     </select>
-                    <p className="mt-1 text-xs text-ink-700/65">
+                    <p className="mt-1 text-xs text-ink-700/80">
                       Answer-script upload opens at the timetable&apos;s start times in this time zone.
                     </p>
                   </div>
@@ -754,7 +754,7 @@ export default function SchoolSettings() {
             <div role="tabpanel" aria-labelledby="school-profile-tab-years" className="space-y-5">
               <section className="space-y-3">
                 <h3 className="font-serif text-xl">Academic years</h3>
-                <p className="text-sm text-ink-700/65">
+                <p className="text-sm text-ink-700/80">
                   Create the years your school uses for students, exams, CPD, and analytics. Saved years
                   appear as selection lists across the app. Mark one as current so new forms default to it.
                 </p>
@@ -781,7 +781,7 @@ export default function SchoolSettings() {
                   </button>
                 </div>
                 {!academicYears.length ? (
-                  <p className="text-sm text-ink-700/55 rounded-lg border border-dashed border-ink-900/15 bg-paper/50 px-3 py-4">
+                  <p className="text-sm text-ink-700/80 rounded-lg border border-dashed border-ink-900/15 bg-paper/50 px-3 py-4">
                     No academic years saved yet. Add at least one so staff can pick years from a list
                     instead of typing them.
                   </p>
@@ -798,7 +798,7 @@ export default function SchoolSettings() {
                           />
                           <span className="font-medium tabular-nums">{y}</span>
                           {currentAcademicYear === y && (
-                            <span className="text-[11px] uppercase tracking-wide text-ink-700/55">
+                            <span className="text-[11px] uppercase tracking-wide text-ink-700/80">
                               Current
                             </span>
                           )}
@@ -814,7 +814,7 @@ export default function SchoolSettings() {
                     ))}
                   </ul>
                 )}
-                <p className="text-xs text-ink-700/55">
+                <p className="text-xs text-ink-700/80">
                   Click Save profile to store the list. Removing a year does not delete existing student or
                   exam records that already use it.
                 </p>
@@ -827,7 +827,7 @@ export default function SchoolSettings() {
               {user?.role === "PRINCIPAL" ? (
                 <section className="space-y-3">
                   <h3 className="font-serif text-xl">Optional modules</h3>
-                  <p className="text-sm text-ink-700/65">
+                  <p className="text-sm text-ink-700/80">
                     CPD is hidden by default. Turn it on when your school is ready. Staff still need
                     the matching permission under Staff → Role access. Day-to-day marks, approvals,
                     consolidated mark lists (CML), and hall tickets always live under{" "}
@@ -843,7 +843,7 @@ export default function SchoolSettings() {
                       />
                       <span>
                         <span className="font-medium text-ink-900">Show CPD</span>
-                        <span className="block text-ink-700/60">
+                        <span className="block text-ink-700/80">
                           Training plans, classroom observations, appraisals, and certificates.
                         </span>
                       </span>
@@ -854,7 +854,7 @@ export default function SchoolSettings() {
 
               {joinCode ? (
                 <div className="rounded-xl border border-ink-900/10 bg-paper p-3">
-                  <div className="text-xs font-medium uppercase tracking-wide text-ink-700/55">Staff join code</div>
+                  <div className="text-xs font-medium uppercase tracking-wide text-ink-700/80">Staff join code</div>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <code className="font-mono text-lg tracking-widest">{joinCode}</code>
                     {user?.role === "PRINCIPAL" && (
@@ -863,12 +863,12 @@ export default function SchoolSettings() {
                       </button>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-ink-700/60">
+                  <p className="mt-1 text-xs text-ink-700/80">
                     Teachers and coordinators enter this code when they request an account.
                   </p>
                 </div>
               ) : (
-                <p className="text-sm text-ink-700/65">No staff join code is available for this school yet.</p>
+                <p className="text-sm text-ink-700/80">No staff join code is available for this school yet.</p>
               )}
             </div>
           )}
@@ -877,7 +877,7 @@ export default function SchoolSettings() {
             <div role="tabpanel" aria-labelledby="school-profile-tab-grading" className="space-y-5">
               <div>
                 <h3 className="font-serif text-xl mb-2">Grading framework</h3>
-                <p className="text-sm text-ink-700/65 mb-3">
+                <p className="text-sm text-ink-700/80 mb-3">
                   Choose a CBSE or Gulf preset, then fine-tune pass rules. These drive pass rates,
                   distinction lists, letter grades, and Insights. Values cannot be negative.
                 </p>
@@ -905,7 +905,7 @@ export default function SchoolSettings() {
                     </option>
                   ))}
                 </select>
-                <p className="text-xs text-ink-700/55 mb-3">
+                <p className="text-xs text-ink-700/80 mb-3">
                   Saving with a named scheme (not Custom) applies that scheme’s pass mark, bands, and
                   subject-pass rules. Pick Custom to keep the numbers you edit below.
                 </p>
@@ -1045,7 +1045,7 @@ export default function SchoolSettings() {
               {assessment.region === "GULF" && (
                 <section className="rounded-xl border border-ink-900/10 bg-paper/60 p-3 space-y-3">
                   <h4 className="font-medium text-ink-900">Gulf extras</h4>
-                  <p className="text-sm text-ink-700/65">
+                  <p className="text-sm text-ink-700/80">
                     Host-country subjects suggested in Records → Subjects. Enable what your ministry
                     requires; bilingual report wording is remembered for letterheads and portal copy.
                   </p>
@@ -1071,7 +1071,7 @@ export default function SchoolSettings() {
                     </label>
                   ))}
                   {assessment.gulfSuggestedSubjects?.length > 0 && (
-                    <p className="text-xs text-ink-700/60">
+                    <p className="text-xs text-ink-700/80">
                       Suggested pool subjects:{" "}
                       {assessment.gulfSuggestedSubjects.map((s) => s.name).join(", ")}.
                     </p>
@@ -1081,7 +1081,7 @@ export default function SchoolSettings() {
 
               <section className="rounded-xl border border-ink-900/10 bg-paper/60 p-3 space-y-3">
                 <h4 className="font-medium text-ink-900">Teacher comparison (Insights)</h4>
-                <p className="text-sm text-ink-700/65">
+                <p className="text-sm text-ink-700/80">
                   Same-subject averages are for developmental review, not ranking staff in public. Soften
                   how coordinators see peer gaps.
                 </p>
@@ -1188,7 +1188,7 @@ export default function SchoolSettings() {
                 <label className="label">Annual exam weights</label>
                 <div className="grid sm:grid-cols-3 gap-2">
                   <div>
-                    <div className="text-[11px] text-ink-700/55 mb-1">Unit test</div>
+                    <div className="text-[11px] text-ink-700/80 mb-1">Unit test</div>
                     <input
                       className="field"
                       type="number"
@@ -1206,7 +1206,7 @@ export default function SchoolSettings() {
                     />
                   </div>
                   <div>
-                    <div className="text-[11px] text-ink-700/55 mb-1">Mid term</div>
+                    <div className="text-[11px] text-ink-700/80 mb-1">Mid term</div>
                     <input
                       className="field"
                       type="number"
@@ -1224,7 +1224,7 @@ export default function SchoolSettings() {
                     />
                   </div>
                   <div>
-                    <div className="text-[11px] text-ink-700/55 mb-1">Final</div>
+                    <div className="text-[11px] text-ink-700/80 mb-1">Final</div>
                     <input
                       className="field"
                       type="number"

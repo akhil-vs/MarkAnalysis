@@ -94,7 +94,7 @@ export function HelpHint({ help, label = "What's on this page", size = "md", ton
               : "text-cream/70 hover:text-cream hover:bg-white/10"
             : open
               ? "text-clay-600 bg-clay-500/10"
-              : "text-ink-700/45 hover:text-clay-600"
+              : "text-ink-700/80 hover:text-clay-600"
         }`}
         aria-label={label}
         aria-expanded={open}
@@ -129,7 +129,7 @@ export function HelpHint({ help, label = "What's on this page", size = "md", ton
             {about && <p className="mt-2 text-sm leading-relaxed text-ink-700/80">{about}</p>}
             {useful && (
               <div className="mt-3 pt-3 border-t border-ink-900/10">
-                <div className="text-[10px] font-medium uppercase tracking-wider text-ink-700/50">How it is useful</div>
+                <div className="text-[10px] font-medium uppercase tracking-wider text-ink-700/80">How it is useful</div>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-700/80">{useful}</p>
               </div>
             )}

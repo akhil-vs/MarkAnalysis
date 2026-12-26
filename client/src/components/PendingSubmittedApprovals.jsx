@@ -75,7 +75,7 @@ export default function PendingSubmittedApprovals({ className = "", limit = 8, e
   const list = rows || [];
   const shown = list.slice(0, limit);
   const queueLink = (
-    <Link className="text-sm underline text-ink-700/70 shrink-0" to={paths.approvals()}>
+    <Link className="text-sm underline text-ink-700/80 shrink-0" to={paths.approvals()}>
       {list.length ? `View all (${list.length})` : "Open exam queue"}
     </Link>
   );
@@ -86,11 +86,11 @@ export default function PendingSubmittedApprovals({ className = "", limit = 8, e
         <p className="text-sm text-ink-800">
           <span className="font-medium">Submitted marks. </span>
           {rows == null ? (
-            <span className="text-ink-700/70">Checking every exam…</span>
+            <span className="text-ink-700/80">Checking every exam…</span>
           ) : error ? (
             <span className="text-clay-600">{error}</span>
           ) : (
-            <span className="text-ink-700/70">None waiting on any exam.</span>
+            <span className="text-ink-700/80">None waiting on any exam.</span>
           )}
         </p>
         {queueLink}
@@ -104,11 +104,11 @@ export default function PendingSubmittedApprovals({ className = "", limit = 8, e
       title="Submitted marks to approve"
       action={queueLink}
     >
-      <p className="mb-3 text-xs leading-relaxed text-ink-700/60">
+      <p className="mb-3 text-xs leading-relaxed text-ink-700/80">
         These rows can belong to any exam. Approving one row does not approve another teacher’s register.
       </p>
       {rows == null ? (
-        <p className="text-sm text-ink-700/55 inline-flex items-center gap-2">
+        <p className="text-sm text-ink-700/80 inline-flex items-center gap-2">
           <Spinner className="h-3.5 w-3.5" label="" />
           Loading submitted marks…
         </p>

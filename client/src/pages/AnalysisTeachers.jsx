@@ -46,7 +46,7 @@ export default function AnalysisTeachers() {
         {rows.map((t) => (
           <Link key={t.teacherId} to={paths.teacher(t.teacherId)} className="card p-4 hover:border-clay-500">
             <div className="font-serif text-2xl">{t.name}</div>
-            <div className="text-sm text-ink-700/60 mt-1">{t.subjects.join(" · ") || "No assignments"}</div>
+            <div className="text-sm text-ink-700/80 mt-1">{t.subjects.join(" · ") || "No assignments"}</div>
             <div className="mt-3 flex justify-between text-sm">
               <span>{t.average ?? "—"}% avg</span>
               <span>{t.passRate ?? "—"}% pass</span>
@@ -56,7 +56,7 @@ export default function AnalysisTeachers() {
         ))}
         {!rows.length && <EmptyNote>No active teachers.</EmptyNote>}
       </div>
-      <p className="text-xs text-ink-700/50 mt-4">
+      <p className="text-xs text-ink-700/80 mt-4">
         Open a teacher to see year-on-year change and same-subject comparison with colleagues.
       </p>
     </div>

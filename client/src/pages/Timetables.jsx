@@ -109,7 +109,7 @@ function DateNav({ date, dayName, onChange }) {
       <button type="button" className="btn-ghost" onClick={() => onChange(todayYmd())}>
         Today
       </button>
-      {dayName && <span className="text-sm text-ink-700/65">{dayName}</span>}
+      {dayName && <span className="text-sm text-ink-700/80">{dayName}</span>}
     </div>
   );
 }
@@ -140,22 +140,22 @@ function SlotCell({ entries, onAssignCover }) {
         return (
           <div key={entry.id} className={shell}>
             {(uncovered || cover || entry.coveredBy) && (
-              <div className="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-700/55">
+              <div className="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-700/80">
                 {uncovered ? "Needs cover" : cover ? "Cover" : "On leave · covered"}
               </div>
             )}
             <div className="text-sm font-medium leading-snug truncate">{entry.subject?.name}</div>
-            <div className="text-xs text-ink-700/65 truncate">
+            <div className="text-xs text-ink-700/80 truncate">
               {entry.classSection?.label}
               {entry.room ? ` · ${entry.room}` : ""}
             </div>
             {cover && entry.originalTeacher && (
-              <div className="mt-0.5 text-[11px] text-ink-700/55 truncate">
+              <div className="mt-0.5 text-[11px] text-ink-700/80 truncate">
                 for {entry.originalTeacher.name}
               </div>
             )}
             {entry.coveredBy && (
-              <div className="mt-0.5 text-[11px] text-ink-700/55 truncate">
+              <div className="mt-0.5 text-[11px] text-ink-700/80 truncate">
                 → {entry.coveredBy.name}
               </div>
             )}
@@ -279,7 +279,7 @@ function AccordionChevron({ open }) {
       fill="none"
       stroke="currentColor"
       strokeWidth="1.9"
-      className={`shrink-0 text-ink-700/45 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+      className={`shrink-0 text-ink-700/80 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
       aria-hidden="true"
     >
       <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -326,7 +326,7 @@ function TeachersList({ onPutOnLeave, canAssignSubs }) {
     return (
       <div>
         <p className="text-sm text-clay-600 mb-2">{error}</p>
-        <p className="text-sm text-ink-700/65">
+        <p className="text-sm text-ink-700/80">
           Try refreshing after the latest deployment finishes applying database updates.
         </p>
       </div>
@@ -371,7 +371,7 @@ function TeachersList({ onPutOnLeave, canAssignSubs }) {
             ))}
           </select>
         </TableToolbar>
-        <div className="text-sm text-ink-700/70">
+        <div className="text-sm text-ink-700/80">
           {table.matched} teacher{table.matched === 1 ? "" : "s"} · {visibleSlots} weekly slots
         </div>
       </div>
@@ -403,7 +403,7 @@ function TeachersList({ onPutOnLeave, canAssignSubs }) {
                     </span>
                     <span className="min-w-0 flex-1 text-left">
                       <span className="font-medium text-ink-900">{t.name}</span>
-                      <span className="mt-0.5 block truncate text-xs text-ink-700/55">
+                      <span className="mt-0.5 block truncate text-xs text-ink-700/80">
                         {subjects.slice(0, 3).join(" · ") || "No subjects"}
                         {subjects.length > 3 ? ` +${subjects.length - 3}` : ""}
                       </span>
@@ -424,10 +424,10 @@ function TeachersList({ onPutOnLeave, canAssignSubs }) {
                   <div className="space-y-3 rounded-lg border border-ink-900/10 bg-white/70 p-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45 mb-1">
+                        <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80 mb-1">
                           Classes
                         </div>
-                        <p className="text-sm text-ink-700/75">
+                        <p className="text-sm text-ink-700/80">
                           {classes.length ? classes.join(", ") : "No classes"}
                         </p>
                       </div>
@@ -437,7 +437,7 @@ function TeachersList({ onPutOnLeave, canAssignSubs }) {
                     </div>
 
                     <div>
-                      <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45 mb-1.5">
+                      <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80 mb-1.5">
                         Actions
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -505,7 +505,7 @@ function CompactEntryCell({ entries }) {
       {list.map((entry) => (
         <div key={entry.id} className="min-w-0">
           <div className="text-sm font-medium leading-snug truncate">{entry.subject?.name}</div>
-          <div className="text-[11px] text-ink-700/65 truncate">
+          <div className="text-[11px] text-ink-700/80 truncate">
             {entry.classSection?.label}
             {entry.room ? ` · ${entry.room}` : ""}
           </div>
@@ -551,7 +551,7 @@ function TeacherAccordionTimetable({ teacherId }) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45">Weekly timetable</div>
+        <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80">Weekly timetable</div>
         <Link to={`/timetables/teachers/${teacherId}`} className="text-xs font-medium text-clay-600 hover:underline">
           Open full page
         </Link>
@@ -601,11 +601,11 @@ function CompactWeeklyGrid({ data, grid }) {
           >
             <thead>
               <tr>
-                <th className="text-left font-medium text-ink-700/70 px-2 py-1 w-24 sticky left-0 bg-cream z-[1]">
+                <th className="text-left font-medium text-ink-700/80 px-2 py-1 w-24 sticky left-0 bg-cream z-[1]">
                   Period
                 </th>
                 {visibleDays.map((day) => (
-                  <th key={day} className="text-left font-medium text-ink-700/70 px-2 py-1 min-w-[7rem]">
+                  <th key={day} className="text-left font-medium text-ink-700/80 px-2 py-1 min-w-[7rem]">
                     {data.dayNames?.[day]}
                   </th>
                 ))}
@@ -616,7 +616,7 @@ function CompactWeeklyGrid({ data, grid }) {
                 <tr key={period.id}>
                   <td className="align-top px-2 py-1 sticky left-0 bg-cream z-[1]">
                     <div className="font-medium">{period.name}</div>
-                    <div className="text-[11px] text-ink-700/50">
+                    <div className="text-[11px] text-ink-700/80">
                       {period.startTime}–{period.endTime}
                     </div>
                   </td>
@@ -679,8 +679,8 @@ function TeacherAccordionLeave({ teacher, canAssignSubs, onReviewCovers }) {
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45">Put on leave</div>
-      <p className="text-sm text-ink-700/65">
+      <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80">Put on leave</div>
+      <p className="text-sm text-ink-700/80">
         Approved leave overlays {teacher.name}&apos;s timetable for these dates.
       </p>
       {error && <p className="text-sm text-clay-600">{error}</p>}
@@ -817,7 +817,7 @@ function TeacherAccordionHours({ teacherId }) {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45">Hrs history</div>
+        <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80">Hrs history</div>
         <Link to={fullPageTo} className="text-xs font-medium text-clay-600 hover:underline">
           Open full page
         </Link>
@@ -847,7 +847,7 @@ function TeacherAccordionHours({ teacherId }) {
       </div>
       <form className="flex flex-wrap items-end gap-2" onSubmit={applyRange}>
         <label className="block">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45">From</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80">From</span>
           <input
             type="date"
             className="field-filter mt-1"
@@ -856,7 +856,7 @@ function TeacherAccordionHours({ teacherId }) {
           />
         </label>
         <label className="block">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45">To</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80">To</span>
           <input
             type="date"
             className="field-filter mt-1"
@@ -873,7 +873,7 @@ function TeacherAccordionHours({ teacherId }) {
       {!data && !error && <InlineLoading label="Loading hours history…" />}
       {data && (
         <>
-          <p className="text-sm text-ink-700/65">
+          <p className="text-sm text-ink-700/80">
             {from} → {to}
             {isCurrentWeek ? " · this week" : mode === "range" ? " · custom range" : ""}
             {" · "}
@@ -902,7 +902,7 @@ function TeacherAccordionHours({ teacherId }) {
                     <tr key={day.date}>
                       <td>
                         {day.date}
-                        <div className="text-[11px] text-ink-700/50">
+                        <div className="text-[11px] text-ink-700/80">
                           {day.dayName}
                           {day.onLeave ? <span className="text-clay-600"> · Leave</span> : ""}
                         </div>
@@ -995,7 +995,7 @@ function AssignCoverModal({ slot, date, onClose, onSaved }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="font-serif text-2xl leading-tight">Assign cover</h3>
-            <p className="mt-1 text-sm text-ink-700/65">
+            <p className="mt-1 text-sm text-ink-700/80">
               {slot.subject?.name} · {slot.classSection?.label} · {date}
             </p>
           </div>
@@ -1026,12 +1026,12 @@ function AssignCoverModal({ slot, date, onClose, onSaved }) {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="font-medium">{c.name}</div>
-                  <div className="text-xs text-ink-700/60">
+                  <div className="text-xs text-ink-700/80">
                     Score {c.score?.toFixed?.(1) ?? c.score}
                     {c.freeRemaining != null ? ` · ${c.freeRemaining} free left` : ""}
                   </div>
                   {c.reasons?.length > 0 && (
-                    <div className="mt-0.5 text-[11px] text-ink-700/50 truncate">
+                    <div className="mt-0.5 text-[11px] text-ink-700/80 truncate">
                       {c.reasons.slice(0, 3).join(" · ")}
                     </div>
                   )}
@@ -1109,7 +1109,7 @@ function DailyBoard({ date, onDateChange, onPutOnLeave, canAssignCover }) {
       </div>
 
       {data?.summary && (
-        <p className="mb-3 text-sm text-ink-700/65">
+        <p className="mb-3 text-sm text-ink-700/80">
           {data.summary.onLeaveCount} on leave
           {" · "}
           <span className="text-clay-600">{data.summary.uncoveredCount} need cover</span>
@@ -1124,7 +1124,7 @@ function DailyBoard({ date, onDateChange, onPutOnLeave, canAssignCover }) {
 
       {data && teachingPeriods.length > 0 && (
         <>
-          <p className="mb-3 text-sm text-ink-700/65">
+          <p className="mb-3 text-sm text-ink-700/80">
             {filteredTeachers.length} teachers · green cells are free that period
             {isMdUp ? " · click and drag to scroll periods" : " · tap a period cell below"}
           </p>
@@ -1140,7 +1140,7 @@ function DailyBoard({ date, onDateChange, onPutOnLeave, canAssignCover }) {
                       >
                         {teacher.name}
                       </Link>
-                      <div className="text-[11px] text-ink-700/50">
+                      <div className="text-[11px] text-ink-700/80">
                         {teacher.onLeave && <span className="text-clay-600 font-medium">Leave · </span>}
                         {teacher.taughtCount} period{teacher.taughtCount === 1 ? "" : "s"}
                         {" · "}
@@ -1150,7 +1150,7 @@ function DailyBoard({ date, onDateChange, onPutOnLeave, canAssignCover }) {
                     {!teacher.onLeave && onPutOnLeave && (
                       <button
                         type="button"
-                        className="shrink-0 text-[11px] text-ink-700/55 hover:text-clay-600"
+                        className="shrink-0 text-[11px] text-ink-700/80 hover:text-clay-600"
                         onClick={() => onPutOnLeave(teacher.id)}
                       >
                         Put on leave
@@ -1162,7 +1162,7 @@ function DailyBoard({ date, onDateChange, onPutOnLeave, canAssignCover }) {
                       .filter((p) => !p.isBreak)
                       .map((period) => (
                         <li key={period.id} className="flex gap-2 items-start">
-                          <div className="w-16 shrink-0 text-[11px] text-ink-700/55 pt-1">
+                          <div className="w-16 shrink-0 text-[11px] text-ink-700/80 pt-1">
                             <div className="font-medium text-ink-800">{period.name}</div>
                             <div>
                               {period.startTime}
@@ -1196,13 +1196,13 @@ function DailyBoard({ date, onDateChange, onPutOnLeave, canAssignCover }) {
               <table className="w-full text-sm border-separate border-spacing-1 min-w-[48rem]">
                 <thead>
                   <tr>
-                    <th className="text-left font-medium text-ink-700/70 px-2 py-1 sticky left-0 bg-cream z-10 min-w-[9rem]">
+                    <th className="text-left font-medium text-ink-700/80 px-2 py-1 sticky left-0 bg-cream z-10 min-w-[9rem]">
                       Teacher
                     </th>
                     {(data.periods || []).map((period) => (
-                      <th key={period.id} className="text-left font-medium text-ink-700/70 px-2 py-1 min-w-[7.5rem]">
+                      <th key={period.id} className="text-left font-medium text-ink-700/80 px-2 py-1 min-w-[7.5rem]">
                         <div>{period.name}</div>
-                        <div className="text-[11px] font-normal text-ink-700/50">
+                        <div className="text-[11px] font-normal text-ink-700/80">
                           {period.startTime}–{period.endTime}
                         </div>
                       </th>
@@ -1219,7 +1219,7 @@ function DailyBoard({ date, onDateChange, onPutOnLeave, canAssignCover }) {
                         >
                           {teacher.name}
                         </Link>
-                        <div className="text-[11px] text-ink-700/50">
+                        <div className="text-[11px] text-ink-700/80">
                           {teacher.onLeave && <span className="text-clay-600 font-medium">Leave · </span>}
                           {teacher.taughtCount} period{teacher.taughtCount === 1 ? "" : "s"}
                           {" · "}
@@ -1234,7 +1234,7 @@ function DailyBoard({ date, onDateChange, onPutOnLeave, canAssignCover }) {
                         {!teacher.onLeave && onPutOnLeave && (
                           <button
                             type="button"
-                            className="mt-1 text-[11px] text-ink-700/55 hover:text-clay-600"
+                            className="mt-1 text-[11px] text-ink-700/80 hover:text-clay-600"
                             onClick={() => onPutOnLeave(teacher.id)}
                           >
                             Put on leave
@@ -1244,7 +1244,7 @@ function DailyBoard({ date, onDateChange, onPutOnLeave, canAssignCover }) {
                       {(data.periods || []).map((period) => (
                         <td key={`${teacher.id}-${period.id}`} className="align-top">
                           {period.isBreak ? (
-                            <div className="min-h-[3.25rem] rounded-lg bg-ink-900/[0.04] px-2 py-2 text-xs text-ink-700/45">
+                            <div className="min-h-[3.25rem] rounded-lg bg-ink-900/[0.04] px-2 py-2 text-xs text-ink-700/80">
                               {period.name}
                             </div>
                           ) : (
@@ -1366,7 +1366,7 @@ function FreeFinder({ date, periodId, onDateChange, onPeriodChange }) {
 
       {result && !loading && (
         <div className="space-y-5">
-          <p className="text-sm text-ink-700/65">
+          <p className="text-sm text-ink-700/80">
             {result.dayName}
             {result.period ? ` · ${result.period.name} (${result.period.startTime}–${result.period.endTime})` : ""}
             {" · "}
@@ -1683,7 +1683,7 @@ function LeaveCoverPanel({ date, onDateChange, initialTeacherId, canApproveLeave
       {canApproveLeave && pending && pending.length > 0 && (
         <div className="card p-4 sm:p-5">
           <h3 className="font-serif text-2xl mb-1">Pending leave requests</h3>
-          <p className="text-sm text-ink-700/65 mb-3">
+          <p className="text-sm text-ink-700/80 mb-3">
             Approve to overlay leave on timetables, or reject the request.
           </p>
           {error && <p className="text-sm text-clay-600 mb-2">{error}</p>}
@@ -1735,7 +1735,7 @@ function LeaveCoverPanel({ date, onDateChange, initialTeacherId, canApproveLeave
       {canApproveLeave && (
         <form onSubmit={submitLeave} className="card p-4 sm:p-5 space-y-3 max-w-xl">
           <h3 className="font-serif text-2xl">Put a teacher on leave</h3>
-          <p className="text-sm text-ink-700/65">
+          <p className="text-sm text-ink-700/80">
             Approved leave overlays the weekly timetable for those dates. Principal, vice principal,
             supervisors, and coordinators are notified. Auto-suggest picks a{" "}
             <span className="font-medium text-ink-800">different free teacher for each vacated period</span>{" "}
@@ -1814,7 +1814,7 @@ function LeaveCoverPanel({ date, onDateChange, initialTeacherId, canApproveLeave
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h3 className="font-serif text-2xl">Cover planner</h3>
-              <p className="text-sm text-ink-700/65">
+              <p className="text-sm text-ink-700/80">
                 {plan.leave?.teacher?.name} · {plan.vacatedCount} vacated
                 {plan.alreadyCoveredCount ? ` · ${plan.alreadyCoveredCount} already covered` : ""}
               </p>
@@ -1859,7 +1859,7 @@ function LeaveCoverPanel({ date, onDateChange, initialTeacherId, canApproveLeave
                       <tr key={key}>
                         <td>
                           {s.date}
-                          <div className="text-[11px] text-ink-700/50">{s.dayName}</div>
+                          <div className="text-[11px] text-ink-700/80">{s.dayName}</div>
                         </td>
                         <td>{s.period?.name || "—"}</td>
                         <td>{s.classSection?.label || "—"}</td>
@@ -1881,7 +1881,7 @@ function LeaveCoverPanel({ date, onDateChange, initialTeacherId, canApproveLeave
                             ))}
                           </select>
                         </td>
-                        <td className="text-xs text-ink-700/60">
+                        <td className="text-xs text-ink-700/80">
                           {s.score != null ? Number(s.score).toFixed(1) : "—"}
                         </td>
                       </tr>

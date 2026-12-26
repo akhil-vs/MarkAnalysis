@@ -256,17 +256,17 @@ export default function AuditLog() {
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-ink-700/50 shrink-0">
+                  <div className="text-[11px] text-ink-700/80 shrink-0">
                     {new Date(r.timestamp).toLocaleString()}
                   </div>
                 </div>
                 <div className="text-sm font-medium text-ink-800">{r.actionLabel || r.action}</div>
-                <div className="text-sm text-ink-700/70 break-words">
+                <div className="text-sm text-ink-700/80 break-words">
                   {r.source === "mark" ? (
                     <>
                       {r.student ? `${r.student.rollNo} ${r.student.name}` : "—"}
                       {(r.subject?.name || r.exam?.name) && (
-                        <span className="block text-xs text-ink-700/50 mt-0.5">
+                        <span className="block text-xs text-ink-700/80 mt-0.5">
                           {[r.subject?.name, r.exam?.name].filter(Boolean).join(" · ")}
                         </span>
                       )}
@@ -276,7 +276,7 @@ export default function AuditLog() {
                   )}
                 </div>
                 {r.source === "mark" && (r.oldLabel != null || r.newLabel != null) && (
-                  <div className="text-xs text-ink-700/55">
+                  <div className="text-xs text-ink-700/80">
                     {r.oldLabel ?? "—"} → {r.newLabel ?? "—"}
                   </div>
                 )}
@@ -315,7 +315,7 @@ export default function AuditLog() {
                           <div className="text-sm">
                             {r.student ? `${r.student.rollNo} ${r.student.name}` : "—"}
                           </div>
-                          <div className="text-xs text-ink-700/55">
+                          <div className="text-xs text-ink-700/80">
                             {[r.subject?.name, r.exam?.name].filter(Boolean).join(" · ")}
                           </div>
                         </div>

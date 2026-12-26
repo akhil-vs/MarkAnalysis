@@ -99,7 +99,7 @@ export default function RequestPilot() {
             {PRODUCT_SHORT_NAME}
           </Link>
           <nav className="flex items-center gap-2">
-            <Link to="/privacy" className="hidden text-sm text-ink-700/70 hover:text-ink-900 sm:inline">
+            <Link to="/privacy" className="hidden text-sm text-ink-700/80 hover:text-ink-900 sm:inline">
               Privacy
             </Link>
             <Link to="/login" className="btn-ghost px-3 py-2 text-sm">
@@ -110,12 +110,12 @@ export default function RequestPilot() {
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-14">
-        <p className="text-xs font-medium uppercase tracking-wide text-ink-700/55">
+        <p className="text-xs font-medium uppercase tracking-wide text-ink-700/80">
           School pilot
         </p>
         <h1 className="mt-2 font-serif text-3xl leading-tight sm:text-4xl">{PRODUCT_NAME}</h1>
         <p className="mt-3 font-serif text-xl text-ink-800 sm:text-2xl">{PRODUCT_TAGLINE}</p>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-700/75 sm:text-base">
+        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-700/80 sm:text-base">
           {PRODUCT_BLURB} A pilot is a short, invite-led trial for one campus and one exam cycle.
         </p>
 
@@ -137,7 +137,7 @@ export default function RequestPilot() {
         ) : (
           <form onSubmit={onSubmit} className="mt-10 space-y-5 rounded-2xl border border-ink-900/10 bg-cream/60 p-5 sm:p-8">
             <h2 className="font-serif text-2xl">Request a school pilot</h2>
-            <p className="text-sm text-ink-700/70">
+            <p className="text-sm text-ink-700/80">
               Tell us about your school. {VENDOR_NAME} reviews each request and provisions a private campus if it is a fit.
             </p>
 
@@ -269,7 +269,7 @@ export default function RequestPilot() {
                 </span>
                 <div className="min-w-0">
                   <h3 className="font-serif text-lg text-ink-900">{step.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-700/75">{step.body}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-700/80">{step.body}</p>
                 </div>
               </li>
             ))}

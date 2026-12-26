@@ -48,14 +48,14 @@ export default function AnalysisSubjects() {
                 <Link className="font-serif text-2xl hover:underline" to={paths.subjectByName(s.name)}>
                   {s.name}
                 </Link>
-                <div className="text-sm text-ink-700/60 mt-1">
+                <div className="text-sm text-ink-700/80 mt-1">
                   {s.teacherCount} teacher{s.teacherCount === 1 ? "" : "s"} · classes {s.classNames.join(", ")}
                   {s.teacherCount >= 2 ? " · comparable across teachers" : ""}
                 </div>
               </div>
               <div className="text-right">
                 <div className="font-serif text-3xl">{s.average ?? "—"}%</div>
-                <div className="text-xs text-ink-700/55">{s.passRate ?? "—"}% pass</div>
+                <div className="text-xs text-ink-700/80">{s.passRate ?? "—"}% pass</div>
               </div>
             </div>
             <div className="mt-3"><BarTrack value={s.average} /></div>
@@ -63,7 +63,7 @@ export default function AnalysisSubjects() {
               {s.records.map((r) => (
                 <Link key={r.id} to={paths.subjectPaper(r.id)} className="rounded-lg border border-ink-900/10 px-3 py-2 text-sm hover:border-clay-500">
                   <div className="font-medium">Class {r.className}</div>
-                  <div className="text-ink-700/60">{r.average ?? "—"}% avg · {r.passRate ?? "—"}% pass</div>
+                  <div className="text-ink-700/80">{r.average ?? "—"}% avg · {r.passRate ?? "—"}% pass</div>
                 </Link>
               ))}
             </div>

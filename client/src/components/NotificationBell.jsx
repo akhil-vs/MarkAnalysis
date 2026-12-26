@@ -240,12 +240,12 @@ export default function NotificationBell() {
             </div>
             <div className="overflow-y-auto" style={{ maxHeight: coords.maxHeight - 42 }}>
               {loading && !listLoaded ? (
-                <p className="px-3 py-4 text-sm text-cream/50 inline-flex items-center gap-2" role="status">
+                <p className="px-3 py-4 text-sm text-cream/60 inline-flex items-center gap-2" role="status">
                   <Spinner className="h-3.5 w-3.5 text-cream/60" label="" />
                   Loading…
                 </p>
               ) : items.length === 0 ? (
-                <p className="px-3 py-4 text-sm text-cream/50">No notifications yet.</p>
+                <p className="px-3 py-4 text-sm text-cream/60">No notifications yet.</p>
               ) : (
                 items.map((item) => (
                   <button
@@ -261,12 +261,12 @@ export default function NotificationBell() {
                       <div className={`min-w-0 ${item.readAt ? "pl-3.5" : ""}`}>
                         <div className="text-sm font-medium leading-snug break-words">{item.title}</div>
                         {typeLabel(item.type) && (
-                          <div className="mt-0.5 text-[10px] uppercase tracking-wide text-clay-500/90">
+                          <div className="mt-0.5 text-[10px] uppercase tracking-wide text-clay-300">
                             {typeLabel(item.type)}
                           </div>
                         )}
                         <div className="mt-0.5 text-xs text-cream/60 leading-snug break-words">{item.body}</div>
-                        <div className="mt-1 text-[10px] text-cream/40">{relativeTime(item.createdAt)}</div>
+                        <div className="mt-1 text-[10px] text-cream/60">{relativeTime(item.createdAt)}</div>
                       </div>
                     </div>
                   </button>

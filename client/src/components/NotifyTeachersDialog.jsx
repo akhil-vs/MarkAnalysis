@@ -158,7 +158,7 @@ export default function NotifyTeachersDialog({
         <h2 id="notify-title" className="font-serif text-2xl text-ink-900">
           {heading}
         </h2>
-        <p className="mt-1 text-sm text-ink-700/70">
+        <p className="mt-1 text-sm text-ink-700/80">
           Teachers see this in their notification bell and on their dashboard.
         </p>
 
@@ -185,7 +185,7 @@ export default function NotifyTeachersDialog({
                 />
                 <span>
                   <span className="block text-sm font-medium">{k.label}</span>
-                  <span className="block text-xs text-ink-700/55">{k.hint}</span>
+                  <span className="block text-xs text-ink-700/80">{k.hint}</span>
                 </span>
               </label>
             ))}
@@ -256,7 +256,7 @@ export default function NotifyTeachersDialog({
         )}
 
         {hasSelection && (
-          <p className="mt-4 text-sm text-ink-700/70">
+          <p className="mt-4 text-sm text-ink-700/80">
             Sending to {teacherIds.length === 1 ? teacherName || "this teacher" : `${teacherIds.length} selected teachers`}.
           </p>
         )}
@@ -287,7 +287,7 @@ export default function NotifyTeachersDialog({
               <div className="font-medium">
                 Will notify {count} teacher{count === 1 ? "" : "s"}
               </div>
-              <div className="mt-1 text-xs text-ink-700/60 leading-snug">
+              <div className="mt-1 text-xs text-ink-700/80 leading-snug">
                 {names.slice(0, 6).join(", ")}
                 {names.length > 6 ? ` and ${names.length - 6} more` : ""}
               </div>

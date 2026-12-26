@@ -54,7 +54,7 @@ export default function PendingAccessRequests({ className = "", limit = 8, empty
   const list = rows || [];
   const shown = list.slice(0, limit);
   const queueLink = (
-    <Link className="text-sm underline text-ink-700/70 shrink-0" to={paths.accessRequests({ status: "PENDING" })}>
+    <Link className="text-sm underline text-ink-700/80 shrink-0" to={paths.accessRequests({ status: "PENDING" })}>
       {list.length ? `View all (${list.length})` : "Open exam queue"}
     </Link>
   );
@@ -65,11 +65,11 @@ export default function PendingAccessRequests({ className = "", limit = 8, empty
         <p className="text-sm text-ink-800">
           <span className="font-medium">Access requests. </span>
           {rows == null ? (
-            <span className="text-ink-700/70">Checking every exam…</span>
+            <span className="text-ink-700/80">Checking every exam…</span>
           ) : error ? (
             <span className="text-clay-600">{error}</span>
           ) : (
-            <span className="text-ink-700/70">No late-entry or edit requests are pending.</span>
+            <span className="text-ink-700/80">No late-entry or edit requests are pending.</span>
           )}
         </p>
         {queueLink}
@@ -83,12 +83,12 @@ export default function PendingAccessRequests({ className = "", limit = 8, empty
       title="Access requests to approve"
       action={queueLink}
     >
-      <p className="mb-3 text-xs leading-relaxed text-ink-700/60">
+      <p className="mb-3 text-xs leading-relaxed text-ink-700/80">
         A late-entry request asks to add marks after the deadline. An edit request asks to change marks already
         saved. These rows can belong to any exam.
       </p>
       {rows == null ? (
-        <p className="text-sm text-ink-700/55 inline-flex items-center gap-2">
+        <p className="text-sm text-ink-700/80 inline-flex items-center gap-2">
           <Spinner className="h-3.5 w-3.5" label="" />
           Loading requests…
         </p>

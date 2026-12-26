@@ -37,7 +37,7 @@ export function BusyLabel({ busy, idle, busyText, className = "" }) {
 export function LoadingState({ label = "Loading…", className = "" }) {
   return (
     <div
-      className={`flex items-center justify-center gap-2 p-10 text-ink-700/70 ${className}`}
+      className={`flex items-center justify-center gap-2 p-10 text-ink-700/80 ${className}`}
       role="status"
       aria-live="polite"
       aria-label={label}
@@ -52,7 +52,7 @@ export function LoadingState({ label = "Loading…", className = "" }) {
 export function InlineLoading({ label = "Loading…", className = "" }) {
   return (
     <p
-      className={`inline-flex items-center gap-2 text-sm text-ink-700/60 ${className}`}
+      className={`inline-flex items-center gap-2 text-sm text-ink-700/80 ${className}`}
       role="status"
       aria-live="polite"
     >

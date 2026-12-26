@@ -157,30 +157,30 @@ export default function Profile() {
           <h3 className="font-serif text-lg">Account</h3>
           <dl className="space-y-2 text-sm">
             <div>
-              <dt className="text-ink-700/60">Name</dt>
+              <dt className="text-ink-700/80">Name</dt>
               <dd className="font-medium">{user.name}</dd>
             </div>
             <div>
-              <dt className="text-ink-700/60">Role</dt>
+              <dt className="text-ink-700/80">Role</dt>
               <dd>{user.roleTitle || ROLE_LABEL[user.role] || user.role}</dd>
             </div>
             <div>
-              <dt className="text-ink-700/60">Email</dt>
+              <dt className="text-ink-700/80">Email</dt>
               <dd>{user.email || "—"}</dd>
             </div>
             {platform ? (
               <div>
-                <dt className="text-ink-700/60">Admin ID</dt>
+                <dt className="text-ink-700/80">Admin ID</dt>
                 <dd>{user.schoolId || "—"}</dd>
               </div>
             ) : (
               <>
                 <div>
-                  <dt className="text-ink-700/60">Staff ID</dt>
+                  <dt className="text-ink-700/80">Staff ID</dt>
                   <dd>{user.schoolId || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-ink-700/60">School</dt>
+                  <dt className="text-ink-700/80">School</dt>
                   <dd>
                     {user.school?.name
                       ? `${user.school.name}${user.school.slug ? ` · ${user.school.slug}` : ""}`
@@ -191,7 +191,7 @@ export default function Profile() {
             )}
             {platform && (
               <div>
-                <dt className="text-ink-700/60">Scope</dt>
+                <dt className="text-ink-700/80">Scope</dt>
                 <dd>Platform console (all schools)</dd>
               </div>
             )}
@@ -239,7 +239,7 @@ export default function Profile() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="font-serif text-lg">Two-factor authentication</h3>
-              <p className="mt-1 text-sm text-ink-700/70">
+              <p className="mt-1 text-sm text-ink-700/80">
                 Status:{" "}
                 <span className="font-medium text-ink-900">
                   {user.mfaEnabled ? "Enabled" : "Disabled"}
@@ -270,7 +270,7 @@ export default function Profile() {
                 </code>
               </div>
               {setup.otpauthUrl && (
-                <p className="text-xs text-ink-700/55 break-all">otpauth: {setup.otpauthUrl}</p>
+                <p className="text-xs text-ink-700/80 break-all">otpauth: {setup.otpauthUrl}</p>
               )}
               <div>
                 <label className="label">Authenticator code</label>
@@ -304,7 +304,7 @@ export default function Profile() {
           {recoveryCodes?.length > 0 && (
             <div className="rounded-lg border border-clay-500/25 bg-clay-500/10 p-4">
               <h4 className="font-medium text-sm">Recovery codes</h4>
-              <p className="mt-1 text-xs text-ink-700/70">
+              <p className="mt-1 text-xs text-ink-700/80">
                 Save these now — each code can be used once if you lose your authenticator.
               </p>
               <ul className="mt-2 grid sm:grid-cols-2 gap-1 font-mono text-sm">

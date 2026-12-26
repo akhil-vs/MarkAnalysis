@@ -32,7 +32,7 @@ import { dashboardApiPath, peekDashboardPrefetch, revalidateDashboard } from "..
 import { paths } from "../lib/nav.js";
 import { useWorkspaceOptional } from "../workspace.jsx";
 
-const COLORS = ["#1b2437", "#c45c26", "#3d6b4f", "#7a5c3a"];
+const COLORS = ["#1b2437", "#a94b1c", "#3d6b4f", "#7a5c3a"];
 
 function todayYmd() {
   const d = new Date();
@@ -105,7 +105,7 @@ function TeacherLeaveRequest({ userId }) {
 
   return (
     <Panel className="mb-5" title="My leave">
-      <p className="text-sm text-ink-700/70 mb-3">
+      <p className="text-sm text-ink-700/80 mb-3">
         Request leave for approval. Once approved, it appears on school timetables and notifies the
         principal, vice principal, supervisors, and coordinators.
       </p>
@@ -145,7 +145,7 @@ function TeacherLeaveRequest({ userId }) {
           </button>
         </div>
       </form>
-      {mine === null && <p className="text-sm text-ink-700/55">Loading your leave…</p>}
+      {mine === null && <p className="text-sm text-ink-700/80">Loading your leave…</p>}
       {mine && !mine.length && <EmptyNote>No pending or upcoming leave.</EmptyNote>}
       {mine && mine.length > 0 && (
         <ul className="space-y-2 text-sm">
@@ -159,7 +159,7 @@ function TeacherLeaveRequest({ userId }) {
                   {leave.startDate}
                   {leave.endDate !== leave.startDate ? ` → ${leave.endDate}` : ""}
                 </span>
-                <span className="ml-2 text-ink-700/55">
+                <span className="ml-2 text-ink-700/80">
                   {leave.status === "PENDING" ? "Awaiting approval" : "Approved"}
                   {leave.reason ? ` · ${leave.reason}` : ""}
                 </span>
@@ -368,7 +368,7 @@ export default function TeacherDashboard() {
               >
                 <div>
                   <div className="font-medium text-ink-900">{item.label}</div>
-                  <div className="mt-0.5 text-xs text-ink-700/60">
+                  <div className="mt-0.5 text-xs text-ink-700/80">
                     {item.classLabel} · {item.subject}
                   </div>
                 </div>
@@ -417,11 +417,11 @@ export default function TeacherDashboard() {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="font-medium text-ink-900">{notice.title}</div>
-                      <div className="mt-1 text-sm text-ink-700/70">{notice.body}</div>
+                      <div className="mt-1 text-sm text-ink-700/80">{notice.body}</div>
                     </div>
                     <div className="text-right">
                       {chip && <span className={chip.className}>{chip.label}</span>}
-                      <div className="mt-1 text-[10px] text-ink-700/45">
+                      <div className="mt-1 text-[10px] text-ink-700/80">
                         {new Date(notice.createdAt).toLocaleString()}
                       </div>
                     </div>
@@ -454,12 +454,12 @@ export default function TeacherDashboard() {
           className="mb-5"
           title="Class teacher"
           action={
-            <Link className="text-xs underline text-ink-700/60" to={`/class-inbox${examId ? `?examId=${examId}` : ""}`}>
+            <Link className="text-xs underline text-ink-700/80" to={`/class-inbox${examId ? `?examId=${examId}` : ""}`}>
               Open inbox
             </Link>
           }
         >
-          <p className="text-sm text-ink-700/70 mb-3">
+          <p className="text-sm text-ink-700/80 mb-3">
             Track pending subject papers for your sections, then open the consolidated list once every register is approved.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -487,21 +487,21 @@ export default function TeacherDashboard() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="font-serif text-2xl">{r.classLabel}</div>
-                    <div className="text-xs text-ink-700/55">{r.subject}</div>
+                    <div className="text-xs text-ink-700/80">{r.subject}</div>
                   </div>
                   <div className="text-right">
                     <div className="font-serif text-2xl">{r.average ?? "—"}</div>
-                    <div className="text-[11px] text-ink-700/50">{r.passRate}% pass</div>
+                    <div className="text-[11px] text-ink-700/80">{r.passRate}% pass</div>
                   </div>
                 </div>
                 <div className="mt-3">
-                  <div className="flex justify-between text-[11px] text-ink-700/50 mb-1">
+                  <div className="flex justify-between text-[11px] text-ink-700/80 mb-1">
                     <span>{r.statusLabel || (r.provisional ? "Submitted — awaiting approval" : "Marks entered")}</span>
                     <span>{r.uploaded} / {r.expected}</span>
                   </div>
                   <BarTrack
                     value={r.expected ? (r.uploaded / r.expected) * 100 : 0}
-                    color={r.missing ? "#c45c26" : r.provisional || r.status === "AWAITING_APPROVAL" ? "#b45309" : "#3d6b4f"}
+                    color={r.missing ? "#a94b1c" : r.provisional || r.status === "AWAITING_APPROVAL" ? "#b45309" : "#3d6b4f"}
                   />
                 </div>
                 <div className="mt-3 flex gap-3 text-xs">
@@ -539,7 +539,7 @@ export default function TeacherDashboard() {
         <YearComparison series={data.yearComparison} title="Your registers versus previous years" />
       </div>
 
-      <Panel title="Students to watch" action={<Link className="text-xs underline text-ink-700/60" to="/analysis/students">All your students</Link>}>
+      <Panel title="Students to watch" action={<Link className="text-xs underline text-ink-700/80" to="/analysis/students">All your students</Link>}>
         {(data.watchlist || []).length ? (
           data.watchlist.map((s, i) => (
             <RankRow

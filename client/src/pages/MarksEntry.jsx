@@ -54,7 +54,7 @@ function StatusChip({ status, dirty }) {
 function StatPill({ label, value, tone }) {
   return (
     <div className={`rounded-xl border px-3 py-2 min-w-[5.5rem] ${tone || "border-ink-900/10 bg-white/70"}`}>
-      <div className="text-[10px] uppercase tracking-wide text-ink-700/55">{label}</div>
+      <div className="text-[10px] uppercase tracking-wide text-ink-700/80">{label}</div>
       <div className="mt-0.5 font-serif text-xl leading-tight">{value}</div>
     </div>
   );
@@ -82,12 +82,12 @@ function ModerateReasonModal({ count, onClose, onConfirm, busy }) {
         onSubmit={submit}
       >
         <h3 className="font-serif text-xl">Moderate marks</h3>
-        <p className="text-sm text-ink-700/65">
+        <p className="text-sm text-ink-700/80">
           Apply grace or correction to {count} cell{count === 1 ? "" : "s"} while keeping approved
           status. The reason is stored in the audit log.
         </p>
         <label className="block space-y-1.5">
-          <span className="text-xs font-medium text-ink-700/70">Reason</span>
+          <span className="text-xs font-medium text-ink-700/80">Reason</span>
           <textarea
             className="field min-h-[5.5rem] resize-y"
             value={reason}
@@ -1264,7 +1264,7 @@ export default function MarksEntry() {
             </select>
           </FilterField>
         </FilterBar>
-        <div className="mt-2.5 min-h-[2.5rem] text-xs text-ink-700/60">
+        <div className="mt-2.5 min-h-[2.5rem] text-xs text-ink-700/80">
           {(selectedClass || selectedExam) ? (
             [
               selectedClass ? `${selectedClass.className}-${selectedClass.section}` : null,
@@ -1329,7 +1329,7 @@ export default function MarksEntry() {
       )}
 
       {!effectiveSubjectId && grid?.subjects?.length > 1 && !leadership && (
-        <p className="mb-3 text-sm text-ink-700/65 rounded-lg border border-ink-900/10 bg-white/70 px-3 py-2">
+        <p className="mb-3 text-sm text-ink-700/80 rounded-lg border border-ink-900/10 bg-white/70 px-3 py-2">
           Select a subject to submit marks or request edit access.
         </p>
       )}
@@ -1344,7 +1344,7 @@ export default function MarksEntry() {
       )}
 
       {!classes.length && !loading && (
-        <div className="card p-5 text-ink-700/70">
+        <div className="card p-5 text-ink-700/80">
           {leadership
             ? "No classes yet. Add a class section first."
             : "No classes assigned. Ask the principal to assign your subjects."}
@@ -1366,7 +1366,7 @@ export default function MarksEntry() {
         </div>
       )}
       {grid && !grid.subjects?.length && !loading && (
-        <div className="card p-5 text-ink-700/70">No assigned subjects in this class for your account.</div>
+        <div className="card p-5 text-ink-700/80">No assigned subjects in this class for your account.</div>
       )}
 
       {grid && grid.subjects?.length > 0 && singleSubject && (
@@ -1374,7 +1374,7 @@ export default function MarksEntry() {
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-ink-900/10 bg-white/50">
             <div>
               <div className="font-serif text-lg">{singleSubject.name}</div>
-              <div className="text-xs text-ink-700/55">
+              <div className="text-xs text-ink-700/80">
                 {singleSubject.practicalMaxMarks
                   ? `Theory max ${singleSubject.maxMarks} · Practical max ${singleSubject.practicalMaxMarks} · AB / EX / WH on theory only`
                   : `Max ${singleSubject.maxMarks} · Enter moves to the next student · AB / EX / WH for absent, exempt, withheld`}
@@ -1420,7 +1420,7 @@ export default function MarksEntry() {
                         }`}
                       >
                         <div className="flex items-baseline justify-between gap-3 sm:contents">
-                          <div className="w-12 text-xs font-medium tabular-nums text-ink-700/55">
+                          <div className="w-12 text-xs font-medium tabular-nums text-ink-700/80">
                             {student.rollNo}
                           </div>
                           <div className="min-w-0 flex-1 font-medium">{student.name}</div>
@@ -1430,7 +1430,7 @@ export default function MarksEntry() {
                           {takesSubject ? (
                             <>
                               <div className="flex items-center gap-1">
-                                <span className="text-[10px] uppercase tracking-wide text-ink-700/45">
+                                <span className="text-[10px] uppercase tracking-wide text-ink-700/80">
                                   {singleSubject.practicalMaxMarks ? "Th" : ""}
                                 </span>
                                 <MarkCellInput
@@ -1447,11 +1447,11 @@ export default function MarksEntry() {
                                   onChange={setMarkDraft}
                                   onKeyDown={(e) => onMarkKeyDown(e, studentIndex, 0)}
                                 />
-                                <span className="text-[11px] text-ink-700/40">/ {singleSubject.maxMarks}</span>
+                                <span className="text-[11px] text-ink-700/80">/ {singleSubject.maxMarks}</span>
                               </div>
                               {singleSubject.practicalMaxMarks != null && Number(singleSubject.practicalMaxMarks) > 0 ? (
                                 <div className="flex items-center gap-1">
-                                  <span className="text-[10px] uppercase tracking-wide text-ink-700/45">Pr</span>
+                                  <span className="text-[10px] uppercase tracking-wide text-ink-700/80">Pr</span>
                                   <MarkCellInput
                                     cellKey={`${key}:p`}
                                     student={student}
@@ -1466,13 +1466,13 @@ export default function MarksEntry() {
                                     onChange={setMarkDraft}
                                     onKeyDown={(e) => onMarkKeyDown(e, studentIndex, 0)}
                                   />
-                                  <span className="text-[11px] text-ink-700/40">/ {singleSubject.practicalMaxMarks}</span>
+                                  <span className="text-[11px] text-ink-700/80">/ {singleSubject.practicalMaxMarks}</span>
                                 </div>
                               ) : null}
                               <StatusChip status={meta?.status} dirty={dirty || dirtyKeys.has(`${key}:p`)} />
                             </>
                           ) : (
-                            <span className="w-24 text-center text-ink-700/40 tabular-nums" title="Not enrolled">
+                            <span className="w-24 text-center text-ink-700/80 tabular-nums" title="Not enrolled">
                               —
                             </span>
                           )}
@@ -1495,7 +1495,7 @@ export default function MarksEntry() {
 
       {grid && grid.subjects?.length > 1 && (
         <div className="card overflow-hidden">
-          <div className="px-4 py-3 border-b border-ink-900/10 bg-white/50 text-xs text-ink-700/60">
+          <div className="px-4 py-3 border-b border-ink-900/10 bg-white/50 text-xs text-ink-700/80">
             <span className="hidden md:inline">
               Multi-subject grid · Ctrl/⌘ + ←/→ moves across subjects · Enter moves down · Type AB, EX, or WH instead of a score
             </span>
@@ -1529,7 +1529,7 @@ export default function MarksEntry() {
                       <div key={student.id} className="px-4 py-3 space-y-2">
                         <div className="flex items-baseline justify-between gap-2">
                           <div className="font-medium min-w-0 truncate">{student.name}</div>
-                          <div className="text-xs tabular-nums text-ink-700/55 shrink-0">Roll {student.rollNo}</div>
+                          <div className="text-xs tabular-nums text-ink-700/80 shrink-0">Roll {student.rollNo}</div>
                         </div>
                         <div className="grid grid-cols-1 gap-2">
                           {grid.subjects.map((subject, subjectIndex) => {
@@ -1547,7 +1547,7 @@ export default function MarksEntry() {
                               >
                                 <div className="min-w-0 flex-1">
                                   <div className="text-sm font-medium truncate">{subject.name}</div>
-                                  <div className="text-[10px] text-ink-700/45">max {subject.maxMarks}</div>
+                                  <div className="text-[10px] text-ink-700/80">max {subject.maxMarks}</div>
                                 </div>
                                 <div className="flex flex-col items-end gap-0.5">
                                   <div className="flex items-center gap-2">
@@ -1570,7 +1570,7 @@ export default function MarksEntry() {
                                       <StatusChip status={meta?.status} dirty={dirty} />
                                     </>
                                   ) : (
-                                    <span className="w-[4.75rem] text-center text-ink-700/40" title="Not enrolled">
+                                    <span className="w-[4.75rem] text-center text-ink-700/80" title="Not enrolled">
                                       —
                                     </span>
                                   )}
@@ -1608,7 +1608,7 @@ export default function MarksEntry() {
                     <tbody>
                       {page.map((student, rowIdx) => (
                         <tr key={student.id}>
-                          <td className="sticky left-0 z-[1] w-14 min-w-[3.5rem] bg-cream tabular-nums text-ink-700/60">
+                          <td className="sticky left-0 z-[1] w-14 min-w-[3.5rem] bg-cream tabular-nums text-ink-700/80">
                             {student.rollNo}
                           </td>
                           <td className="sticky left-14 z-[1] whitespace-nowrap bg-cream font-medium">
@@ -1642,7 +1642,7 @@ export default function MarksEntry() {
                                       <StatusChip status={meta?.status} dirty={dirty} />
                                     </>
                                   ) : (
-                                    <span className="w-20 text-center text-ink-700/40 py-2" title="Not enrolled">
+                                    <span className="w-20 text-center text-ink-700/80 py-2" title="Not enrolled">
                                       —
                                     </span>
                                   )}
@@ -1665,7 +1665,7 @@ export default function MarksEntry() {
         <div className="card mt-4 p-4 space-y-3">
           <div>
             <h2 className="font-serif text-xl">My papers</h2>
-            <p className="text-sm text-ink-700/60 mt-1">
+            <p className="text-sm text-ink-700/80 mt-1">
               Open a register to enter or submit marks for the working exam.
             </p>
           </div>
@@ -1677,9 +1677,9 @@ export default function MarksEntry() {
                 className="rounded-xl border border-ink-900/10 bg-white/50 px-4 py-3 hover:border-clay-500/40"
               >
                 <div className="font-serif text-xl">{r.classLabel}</div>
-                <div className="text-xs text-ink-700/55">{r.subject}</div>
+                <div className="text-xs text-ink-700/80">{r.subject}</div>
                 <div className="mt-2 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-ink-700/60">{r.statusLabel}</span>
+                  <span className="text-ink-700/80">{r.statusLabel}</span>
                   <span className="mark-chip mark-chip-dirty">{r.nextAction}</span>
                 </div>
               </Link>
@@ -1690,7 +1690,7 @@ export default function MarksEntry() {
 
       {leadership && (draftTeachers.length > 1 || approvedTeachers.length > 1) && (
         <div className="card mt-4 p-4 space-y-3">
-          <div className="text-sm text-ink-700/75">
+          <div className="text-sm text-ink-700/80">
             Approve or unapprove one teacher at a time so submitted registers stay separate.
           </div>
           {draftTeachers.length > 0 && (

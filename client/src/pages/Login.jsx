@@ -253,14 +253,14 @@ export default function Login() {
           <BusyLabel busy={busy === "form"} idle="Sign in" busyText="Signing in…" />
         </button>
         {SHOW_PUBLIC_REGISTRATION && (
-          <p className="text-sm text-ink-700/70">
+          <p className="text-sm text-ink-700/80">
             New staff? <Link className="underline" to="/signup">Request an account</Link>
             {" · "}
             New school? <Link className="underline" to="/register-school">Register your school</Link>
           </p>
         )}
       </form>
-        <p className="mt-4 text-center text-sm text-ink-700/70">
+        <p className="mt-4 text-center text-sm text-ink-700/80">
           <a className="underline" href="/portal">Parent / student portal</a>
         </p>
     </AuthShell>
@@ -291,10 +291,10 @@ export function AuthShell({ title, subtitle, children }) {
             <Link to="/" className="font-serif text-2xl text-ink-900">
               {PRODUCT_SHORT_NAME}
             </Link>
-            <p className="mt-1 text-sm text-ink-700/65">{PRODUCT_TAGLINE}</p>
+            <p className="mt-1 text-sm text-ink-700/80">{PRODUCT_TAGLINE}</p>
           </div>
           <h1 className="font-serif text-2xl sm:text-3xl">{title}</h1>
-          <p className="mt-1 mb-6 text-sm text-ink-700/70">{subtitle}</p>
+          <p className="mt-1 mb-6 text-sm text-ink-700/80">{subtitle}</p>
           {children}
           <div className="mt-8 lg:hidden">
             <PoweredBy />

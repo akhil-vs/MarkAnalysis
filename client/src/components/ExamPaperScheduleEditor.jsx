@@ -111,7 +111,7 @@ export default function ExamPaperScheduleEditor({
 
   if (!(drafts || []).length) {
     return (
-      <div className="rounded-md border border-ink-900/10 bg-cream/40 p-3 text-sm text-ink-700/70">
+      <div className="rounded-md border border-ink-900/10 bg-cream/40 p-3 text-sm text-ink-700/80">
         {emptyMessage ||
           "Add subjects under Records → Subjects first. Choose a class here, then set each subject’s exam date — same day or different days."}
       </div>
@@ -122,7 +122,7 @@ export default function ExamPaperScheduleEditor({
     <div className="space-y-3 rounded-md border border-ink-900/10 p-3">
       <div>
         <h4 className="font-medium text-ink-800">Paper dates by class &amp; subject</h4>
-        <p className="text-xs text-ink-700/55 mt-0.5">
+        <p className="text-xs text-ink-700/80 mt-0.5">
           Choose a class, set each subject’s date and start time, then copy that timetable to other
           classes if they share the same papers. Hall tickets need a start time on every paper.
           {datedCount
@@ -263,7 +263,7 @@ export default function ExamPaperScheduleEditor({
           </div>
 
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-ink-700/50 mb-1.5">
+            <div className="text-xs font-semibold uppercase tracking-wide text-ink-700/80 mb-1.5">
               Class {selectedClass} subjects
               {classDatedCount
                 ? ` · ${classDatedCount} of ${classRows.length} dated · ${classTimedCount} timed`
@@ -364,7 +364,7 @@ export default function ExamPaperScheduleEditor({
           </div>
         </>
       ) : (
-        <p className="text-sm text-ink-700/60">Select a class to set subject dates.</p>
+        <p className="text-sm text-ink-700/80">Select a class to set subject dates.</p>
       )}
     </div>
   );

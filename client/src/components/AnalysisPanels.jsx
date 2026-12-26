@@ -137,7 +137,7 @@ export function TeacherCompareTable({
               {page.map((row) => (
                 <tr key={row.teacherId || `${row.teacher}-${row.classLabel}`}>
                   <td className="font-medium">{row.teacher}</td>
-                  <td className="text-ink-700/70">
+                  <td className="text-ink-700/80">
                     {row.classLabels?.join(", ") || row.classLabel || "—"}
                   </td>
                   <td>{row.average ?? "—"}%</td>

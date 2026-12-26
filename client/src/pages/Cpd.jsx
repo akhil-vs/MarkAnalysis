@@ -393,7 +393,7 @@ export default function Cpd() {
                         <td>
                           <div className="font-medium">{r.title}</div>
                           {r.description && (
-                            <div className="text-xs text-ink-700/60">{r.description}</div>
+                            <div className="text-xs text-ink-700/80">{r.description}</div>
                           )}
                         </td>
                         <td>{r.academicYear}</td>
@@ -410,7 +410,7 @@ export default function Cpd() {
                                 }
                               }}
                             />
-                            <span className="text-xs text-ink-700/55">
+                            <span className="text-xs text-ink-700/80">
                               / {r.targetHours ?? "—"}
                             </span>
                           </div>
@@ -506,7 +506,7 @@ export default function Cpd() {
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <div className="font-medium text-sm">{fmtDate(r.observedAt)}</div>
-                        <div className="text-xs text-ink-700/65">
+                        <div className="text-xs text-ink-700/80">
                           {[r.classLabel, r.subjectLabel].filter(Boolean).join(" · ") || "—"}
                           {r.rating != null ? ` · rating ${r.rating}` : ""}
                           {r.observer?.name ? ` · by ${r.observer.name}` : ""}
@@ -523,13 +523,13 @@ export default function Cpd() {
                     </div>
                     {r.strengths && (
                       <p className="mt-2 text-xs">
-                        <span className="text-ink-700/55">Strengths: </span>
+                        <span className="text-ink-700/80">Strengths: </span>
                         {r.strengths}
                       </p>
                     )}
                     {r.developmentAreas && (
                       <p className="mt-1 text-xs">
-                        <span className="text-ink-700/55">Develop: </span>
+                        <span className="text-ink-700/80">Develop: </span>
                         {r.developmentAreas}
                       </p>
                     )}
@@ -629,7 +629,7 @@ export default function Cpd() {
                           {r.academicYear}
                           {r.periodLabel ? ` · ${r.periodLabel}` : ""}
                         </div>
-                        <div className="text-xs text-ink-700/65">
+                        <div className="text-xs text-ink-700/80">
                           {r.overallRating != null ? `Rating ${r.overallRating}` : "No rating"}
                           {r.appraiser?.name ? ` · by ${r.appraiser.name}` : ""}
                         </div>
@@ -647,13 +647,13 @@ export default function Cpd() {
                     </div>
                     {r.goalsMet && (
                       <p className="mt-2 text-xs">
-                        <span className="text-ink-700/55">Goals met: </span>
+                        <span className="text-ink-700/80">Goals met: </span>
                         {r.goalsMet}
                       </p>
                     )}
                     {r.nextGoals && (
                       <p className="mt-1 text-xs">
-                        <span className="text-ink-700/55">Next goals: </span>
+                        <span className="text-ink-700/80">Next goals: </span>
                         {r.nextGoals}
                       </p>
                     )}
@@ -765,7 +765,7 @@ export default function Cpd() {
                         <td>
                           <div className="font-medium">{r.title}</div>
                           {r.certificateNo && (
-                            <div className="text-xs text-ink-700/55">No. {r.certificateNo}</div>
+                            <div className="text-xs text-ink-700/80">No. {r.certificateNo}</div>
                           )}
                         </td>
                         <td>{r.provider || "—"}</td>

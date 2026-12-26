@@ -74,7 +74,7 @@ export default function PupilPrivacyCard() {
   return (
     <form className="card mb-6 max-w-3xl space-y-3 p-5" onSubmit={save}>
       <h3 className="font-serif text-xl">Pupil data</h3>
-      <p className="text-sm text-ink-700/70">
+      <p className="text-sm text-ink-700/80">
         Left and transferred pupils are erased after the retention period, counted from 31 March of their academic year.
         Saving acknowledges that the school has a written basis for holding marks, photos, and guardian contacts. Portal links always expire within 90 days.
       </p>
@@ -97,7 +97,7 @@ export default function PupilPrivacyCard() {
           onChange={(event) => setContactEmail(event.target.value)}
         />
       </label>
-      <p className="text-sm text-ink-700/70">
+      <p className="text-sm text-ink-700/80">
         {acknowledgedAt
           ? `Processing acknowledged ${new Date(acknowledgedAt).toLocaleString("en-GB", { timeZone: "Europe/London" })} (London).`
           : "Not yet acknowledged."}

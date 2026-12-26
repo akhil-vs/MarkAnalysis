@@ -39,7 +39,7 @@ function StudentPhotoThumb({ studentId, hasPhoto, nonce }) {
 
   if (!hasPhoto) {
     return (
-      <span className="inline-flex h-10 w-8 items-center justify-center rounded border border-dashed border-ink-900/20 bg-cream/50 text-[10px] text-ink-700/45">
+      <span className="inline-flex h-10 w-8 items-center justify-center rounded border border-dashed border-ink-900/20 bg-cream/50 text-[10px] text-ink-700/80">
         —
       </span>
     );
@@ -47,7 +47,7 @@ function StudentPhotoThumb({ studentId, hasPhoto, nonce }) {
 
   if (!preview) {
     return (
-      <span className="inline-flex h-10 w-8 items-center justify-center rounded border border-ink-900/10 bg-cream/60 text-[10px] text-ink-700/45">
+      <span className="inline-flex h-10 w-8 items-center justify-center rounded border border-ink-900/10 bg-cream/60 text-[10px] text-ink-700/80">
         …
       </span>
     );
@@ -236,7 +236,7 @@ export default function StudentPhotos() {
 
       <div className="card p-5 space-y-3" aria-busy={bulkBusy}>
         <h3 className="font-serif text-lg">Bulk upload by admission no</h3>
-        <p className="text-sm text-ink-700/60">
+        <p className="text-sm text-ink-700/80">
           Select PNG or JPEG files named with each student’s admission number
           (for example <span className="font-medium text-ink-800">ADM-10B-01.jpg</span>).
           Matching is case-insensitive. Up to 100 files, 1 MB each.
@@ -254,7 +254,7 @@ export default function StudentPhotos() {
             }}
           />
           {bulkFiles.length > 0 && (
-            <p className="text-xs text-ink-700/65">
+            <p className="text-xs text-ink-700/80">
               Selected: <span className="font-medium text-ink-800">{bulkFiles.length}</span> file
               {bulkFiles.length === 1 ? "" : "s"}
               {bulkFiles.length <= 5
@@ -385,7 +385,7 @@ export default function StudentPhotos() {
               ))}
             </select>
           </TableToolbar>
-          <p className="text-xs text-ink-700/55 px-0.5">
+          <p className="text-xs text-ink-700/80 px-0.5">
             Or add one photo per student below. PNG or JPEG, 1 MB or smaller. Teachers only see
             classes they are assigned to.
           </p>
@@ -420,7 +420,7 @@ export default function StudentPhotos() {
                   <div className="min-w-0 flex-1 space-y-2">
                     <div>
                       <div className="font-medium text-ink-900">{r.name}</div>
-                      <div className="text-xs text-ink-700/55">
+                      <div className="text-xs text-ink-700/80">
                         Roll {r.rollNo}
                         {r.admissionNo ? ` · ${r.admissionNo}` : ""}
                         {" · "}

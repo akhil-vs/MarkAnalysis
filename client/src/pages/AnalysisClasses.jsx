@@ -13,7 +13,7 @@ function DivisionCard({ division }) {
   return (
     <Link to={paths.classSection(division.id)} className="card p-4 hover:border-clay-500">
       <div className="font-serif text-2xl">{division.label}</div>
-      <div className="text-sm text-ink-700/60 mt-1">
+      <div className="text-sm text-ink-700/80 mt-1">
         {division.studentCount} students{division.teacher ? ` · ${division.teacher}` : ""}
       </div>
       <div className="mt-3 flex justify-between text-sm">
@@ -65,7 +65,7 @@ export default function AnalysisClasses() {
         {classWise.map((c) => (
           <Link key={c.className} to={paths.classGroup(c.className)} className="card p-4 hover:border-clay-500">
             <div className="font-serif text-2xl">{c.label}</div>
-            <div className="text-sm text-ink-700/60 mt-1">
+            <div className="text-sm text-ink-700/80 mt-1">
               {c.sectionCount} division{c.sectionCount === 1 ? "" : "s"} · {c.studentCount} students
             </div>
             <div className="mt-3 flex justify-between text-sm">

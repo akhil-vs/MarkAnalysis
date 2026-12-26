@@ -16,7 +16,7 @@ export default function MobileTaskBar() {
 
   const itemCls = ({ isActive }) =>
     `flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] uppercase tracking-wide ${
-      isActive ? "text-clay-600" : "text-ink-700/55"
+      isActive ? "text-clay-600" : "text-ink-700/80"
     }`;
 
   return (

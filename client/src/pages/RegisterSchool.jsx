@@ -37,7 +37,7 @@ export default function RegisterSchool() {
           <Link to="/request-pilot" className="btn-primary inline-flex w-full justify-center">
             Request a school pilot
           </Link>
-          <p className="text-sm text-ink-700/70">
+          <p className="text-sm text-ink-700/80">
             Already approved? <Link className="underline" to="/login">Sign in</Link>
           </p>
         </div>
@@ -110,10 +110,10 @@ export default function RegisterSchool() {
         <button className="btn-primary w-full" disabled={busy}>
           <BusyLabel busy={busy} idle="Create school" busyText="Creating school…" />
         </button>
-        <p className="text-sm text-ink-700/70">
+        <p className="text-sm text-ink-700/80">
           Staff joining an existing school? <Link className="underline" to="/signup">Request access</Link>
         </p>
-        <p className="text-sm text-ink-700/70">
+        <p className="text-sm text-ink-700/80">
           Already approved? <Link className="underline" to="/login">Sign in</Link>
         </p>
       </form>

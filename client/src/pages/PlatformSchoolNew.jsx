@@ -135,7 +135,7 @@ export default function PlatformSchoolNew() {
             }}
             placeholder="greenfield"
           />
-          <p className="mt-1 text-xs text-ink-700/55">Staff type this code when they request an account.</p>
+          <p className="mt-1 text-xs text-ink-700/80">Staff type this code when they request an account.</p>
         </div>
         <div className="grid sm:grid-cols-2 gap-3">
           <div>

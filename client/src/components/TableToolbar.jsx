@@ -25,7 +25,7 @@ export function TableToolbar({
       />
       {children}
       {showCount && (
-        <span className="text-xs text-ink-700/55 whitespace-nowrap sm:ml-auto shrink-0">
+        <span className="text-xs text-ink-700/80 whitespace-nowrap sm:ml-auto shrink-0">
           {matched === 0 ? "No matches" : `${matched} of ${total}`}
         </span>
       )}

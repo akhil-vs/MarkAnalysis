@@ -138,7 +138,7 @@ export default function CoordinatorDashboard() {
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <span className="text-[11px] uppercase tracking-wider text-ink-700/50">Class level</span>
+        <span className="text-[11px] uppercase tracking-wider text-ink-700/80">Class level</span>
         <SchoolSectionSelect
           value={schoolSection}
           options={data.schoolSections}
@@ -193,7 +193,7 @@ export default function CoordinatorDashboard() {
               {(pending.length > 0 || awaitingApproval.length > 0) && (
                 <button
                   type="button"
-                  className="text-xs underline text-ink-700/60"
+                  className="text-xs underline text-ink-700/80"
                   onClick={() =>
                     setNotify({
                       kind: pending.length ? "INCOMPLETE" : "DEADLINE",
@@ -206,10 +206,10 @@ export default function CoordinatorDashboard() {
                   Notify teachers
                 </button>
               )}
-              <Link className="text-xs underline text-ink-700/60" to={paths.pendingUploads()}>
+              <Link className="text-xs underline text-ink-700/80" to={paths.pendingUploads()}>
                 Mark progress
               </Link>
-              <Link className="text-xs underline text-ink-700/60" to={paths.approvals()}>
+              <Link className="text-xs underline text-ink-700/80" to={paths.approvals()}>
                 Approvals
               </Link>
             </div>
@@ -229,7 +229,7 @@ export default function CoordinatorDashboard() {
                       <span className="font-medium">{t.name}</span>
                       <span className="text-clay-600 text-xs">Awaiting approval</span>
                     </div>
-                    <div className="text-[11px] text-ink-700/55">
+                    <div className="text-[11px] text-ink-700/80">
                       {waiting.map((a) => `${a.classLabel} ${a.subject}`).join(" · ")}
                     </div>
                   </div>
@@ -245,7 +245,7 @@ export default function CoordinatorDashboard() {
                         <span className="text-clay-600 text-xs">{holes.length} register{holes.length === 1 ? "" : "s"}</span>
                         <button
                           type="button"
-                          className="text-[11px] underline text-ink-700/55"
+                          className="text-[11px] underline text-ink-700/80"
                           onClick={() =>
                             setNotify({
                               kind: "INCOMPLETE",
@@ -261,7 +261,7 @@ export default function CoordinatorDashboard() {
                         </button>
                       </span>
                     </div>
-                    <div className="text-[11px] text-ink-700/55">
+                    <div className="text-[11px] text-ink-700/80">
                       {holes.map((a) => `${a.classLabel} ${a.subject} (${a.uploaded}/${a.expected})`).join(" · ")}
                     </div>
                   </div>
@@ -271,7 +271,7 @@ export default function CoordinatorDashboard() {
                 <Link className="btn-accent" to={paths.approvals()}>
                   Open Approvals
                 </Link>
-                <Link className="text-xs underline text-ink-700/60 self-center" to={paths.pendingUploads()}>
+                <Link className="text-xs underline text-ink-700/80 self-center" to={paths.pendingUploads()}>
                   Chase missing on Mark progress
                 </Link>
               </div>
@@ -284,7 +284,7 @@ export default function CoordinatorDashboard() {
         <Panel
           className="lg:col-span-7"
           title="Subject difficulty"
-          action={<Link className="text-xs underline text-ink-700/60" to="/analysis/subjects">Subject analysis</Link>}
+          action={<Link className="text-xs underline text-ink-700/80" to="/analysis/subjects">Subject analysis</Link>}
         >
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={difficulty} layout="vertical" margin={{ left: 16 }}>
@@ -294,13 +294,13 @@ export default function CoordinatorDashboard() {
               <Tooltip content={<ChartTooltip />} />
               <Bar dataKey="average" name="Average" radius={[0, 4, 4, 0]}>
                 {difficulty.map((d, i) => (
-                  <Cell key={d.name} fill={i === 0 ? "#c45c26" : i === difficulty.length - 1 ? "#3d6b4f" : "#1b2437"} />
+                  <Cell key={d.name} fill={i === 0 ? "#a94b1c" : i === difficulty.length - 1 ? "#3d6b4f" : "#1b2437"} />
                 ))}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
           {easiest && hardest && easiest.name !== hardest.name && (
-            <p className="mt-2 text-xs text-ink-700/60">
+            <p className="mt-2 text-xs text-ink-700/80">
               {hardest.name} is the steepest paper. {easiest.name} is holding the highest average.
             </p>
           )}
@@ -315,17 +315,17 @@ export default function CoordinatorDashboard() {
                 <div className="flex items-baseline justify-between text-sm mb-1">
                   <span>
                     <span className="font-medium">{row.teacher}</span>
-                    <span className="text-ink-700/50 text-xs ml-2">{row.subject} · {row.classLabel}</span>
+                    <span className="text-ink-700/80 text-xs ml-2">{row.subject} · {row.classLabel}</span>
                   </span>
-                  <span className="tabular-nums text-ink-700/70">{row.average ?? "—"}% · {row.passRate ?? "—"} pass</span>
+                  <span className="tabular-nums text-ink-700/80">{row.average ?? "—"}% · {row.passRate ?? "—"} pass</span>
                 </div>
-                <BarTrack value={row.average ?? 0} color={i < 2 && row.average != null ? "#c45c26" : "#1b2437"} />
+                <BarTrack value={row.average ?? 0} color={i < 2 && row.average != null ? "#a94b1c" : "#1b2437"} />
               </div>
             ))}
           </div>
         </Panel>
         <Panel className="lg:col-span-5" title="Subject correlations">
-          <p className="text-xs text-ink-700/55 mb-3">
+          <p className="text-xs text-ink-700/80 mb-3">
             A high positive r means students who struggle in one subject tend to struggle in the other.
           </p>
           <div className="space-y-3">
@@ -335,7 +335,7 @@ export default function CoordinatorDashboard() {
                   <span>{c.a} × {c.b}</span>
                   <span className="tabular-nums">{c.r}</span>
                 </div>
-                <BarTrack value={Math.abs(c.r) * 100} color={c.r < 0 ? "#c45c26" : "#3d6b4f"} />
+                <BarTrack value={Math.abs(c.r) * 100} color={c.r < 0 ? "#a94b1c" : "#3d6b4f"} />
               </div>
             ))}
           </div>

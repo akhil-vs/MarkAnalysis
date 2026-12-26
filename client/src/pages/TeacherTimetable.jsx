@@ -60,7 +60,7 @@ function EntryCell({ entries, onEdit, onAdd, editingId, adding }) {
         className={`min-h-[3.25rem] w-full rounded-lg border border-dashed px-2 py-1.5 text-left text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-500/50 ${
           adding
             ? "border-clay-500/50 bg-clay-500/10 text-clay-600"
-            : "border-ink-900/15 bg-ink-900/[0.03] text-ink-700/50 hover:border-ink-900/30 hover:text-ink-700/80"
+            : "border-ink-900/15 bg-ink-900/[0.03] text-ink-700/80 hover:border-ink-900/30 hover:text-ink-700/80"
         }`}
         title="Click to add a period"
       >
@@ -94,7 +94,7 @@ function EntryCell({ entries, onEdit, onAdd, editingId, adding }) {
           const body = (
             <>
               {(entry.isCover || entry.isUncovered || entry.coveredBy) && (
-                <div className="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-700/55">
+                <div className="mb-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-700/80">
                   {entry.isUncovered
                     ? "Needs cover"
                     : entry.isCover
@@ -105,15 +105,15 @@ function EntryCell({ entries, onEdit, onAdd, editingId, adding }) {
               {!sharedSubject && (
                 <div className="text-sm font-medium leading-snug truncate">{entry.subject?.name}</div>
               )}
-              <div className="text-xs text-ink-700/65 truncate">
+              <div className="text-xs text-ink-700/80 truncate">
                 {entry.classSection?.label}
                 {entry.room ? ` · ${entry.room}` : ""}
               </div>
               {entry.isCover && entry.originalTeacher && (
-                <div className="text-[11px] text-ink-700/50 truncate">for {entry.originalTeacher.name}</div>
+                <div className="text-[11px] text-ink-700/80 truncate">for {entry.originalTeacher.name}</div>
               )}
               {entry.coveredBy && (
-                <div className="text-[11px] text-ink-700/50 truncate">→ {entry.coveredBy.name}</div>
+                <div className="text-[11px] text-ink-700/80 truncate">→ {entry.coveredBy.name}</div>
               )}
             </>
           );
@@ -144,7 +144,7 @@ function EntryCell({ entries, onEdit, onAdd, editingId, adding }) {
         <button
           type="button"
           onClick={onAdd}
-          className="mt-1 text-[11px] text-ink-700/45 hover:text-clay-600"
+          className="mt-1 text-[11px] text-ink-700/80 hover:text-clay-600"
         >
           + Add class
         </button>
@@ -420,9 +420,9 @@ export default function TeacherTimetable() {
               onChange={(e) => setDate(e.target.value || todayYmd())}
             />
             <button type="button" className="btn-ghost" onClick={() => setDate(shiftDate(date, 1))}>Next day</button>
-            <span className="text-sm text-ink-700/65">{data.dayName}</span>
+            <span className="text-sm text-ink-700/80">{data.dayName}</span>
             {(data.taughtCount != null || data.extraCount > 0) && (
-              <span className="text-sm text-ink-700/65">
+              <span className="text-sm text-ink-700/80">
                 · {data.taughtCount || 0} period{(data.taughtCount || 0) === 1 ? "" : "s"}
                 {data.taughtMinutes != null ? ` · ${formatMinutes(data.taughtMinutes)}` : ""}
                 {data.extraCount > 0 && (
@@ -435,7 +435,7 @@ export default function TeacherTimetable() {
           </>
         )}
         {view === "weekly" && (
-          <span className="text-sm text-ink-700/65">
+          <span className="text-sm text-ink-700/80">
             Weekly template · {(data.entries || []).length} teaching periods
             {leadership ? " · click an empty slot to add" : ""}
           </span>
@@ -471,7 +471,7 @@ export default function TeacherTimetable() {
               }}
             >
               <label className="block">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45">From</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80">From</span>
                 <input
                   type="date"
                   className="field-filter mt-1"
@@ -480,7 +480,7 @@ export default function TeacherTimetable() {
                 />
               </label>
               <label className="block">
-                <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45">To</span>
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80">To</span>
                 <input
                   type="date"
                   className="field-filter mt-1"
@@ -493,13 +493,13 @@ export default function TeacherTimetable() {
                 Show range
               </button>
             </form>
-            <span className="text-sm text-ink-700/65">
+            <span className="text-sm text-ink-700/80">
               {(data.from || schoolWeekRangeContaining(date, data.workingDays).from)} →{" "}
               {(data.to || schoolWeekRangeContaining(date, data.workingDays).to)}
               {rangeFrom && rangeTo ? " · custom range" : ""}
             </span>
             {data.summary && (
-              <span className="text-sm text-ink-700/65">
+              <span className="text-sm text-ink-700/80">
                 · {formatMinutes(data.summary.totalTaughtMinutes)} taught
                 {data.summary.totalExtraMinutes > 0 && (
                   <span className="ml-1 font-medium text-sky-700">
@@ -546,7 +546,7 @@ export default function TeacherTimetable() {
       {leadership && formOpen && (
         <form ref={formRef} className="card mt-5 p-4 space-y-3" onSubmit={saveEntry}>
           <h3 className="font-serif text-lg">{editingId ? "Edit period" : "Add period"}</h3>
-          <p className="text-sm text-ink-700/65">
+          <p className="text-sm text-ink-700/80">
             {editingId
               ? "Update class, subject, or room, then save."
               : "Choose class and subject for this slot, then save."}
@@ -646,7 +646,7 @@ export default function TeacherTimetable() {
             </button>
           </div>
           {!assignmentOptions.length && (
-            <p className="text-sm text-ink-700/60">Assign subjects on Staff before adding timetable periods.</p>
+            <p className="text-sm text-ink-700/80">Assign subjects on Staff before adding timetable periods.</p>
           )}
         </form>
       )}
@@ -669,7 +669,7 @@ function DailyView({ data, leadership, busy, editingId, onEdit, onRemove }) {
   return (
     <div className="card overflow-x-auto">
       {leadership && (
-        <p className="px-4 pt-3 text-sm text-ink-700/65">
+        <p className="px-4 pt-3 text-sm text-ink-700/80">
           Click a row to edit it below. Add new periods from the Weekly grid.
         </p>
       )}
@@ -694,7 +694,7 @@ function DailyView({ data, leadership, busy, editingId, onEdit, onRemove }) {
               onClick={onEdit ? () => onEdit(e) : undefined}
             >
               <td>{e.period?.name}</td>
-              <td className="whitespace-nowrap text-ink-700/70">
+              <td className="whitespace-nowrap text-ink-700/80">
                 {e.period?.startTime}–{e.period?.endTime}
               </td>
               <td>{e.subject?.name}</td>
@@ -740,7 +740,7 @@ function WeeklyView({ data, grid, teachingPeriods, onEdit, onAdd, editingId, dra
   return (
     <div className="card overflow-hidden p-2 sm:p-3">
       {onAdd && (
-        <p className="mb-2 px-2 text-sm text-ink-700/65">
+        <p className="mb-2 px-2 text-sm text-ink-700/80">
           Click an empty slot to add a period, or click a class to edit it.
         </p>
       )}
@@ -768,11 +768,11 @@ function WeeklyView({ data, grid, teachingPeriods, onEdit, onAdd, editingId, dra
         >
           <thead>
             <tr>
-              <th className="text-left font-medium text-ink-700/70 px-2 py-1 w-28 sticky left-0 bg-cream z-[1]">
+              <th className="text-left font-medium text-ink-700/80 px-2 py-1 w-28 sticky left-0 bg-cream z-[1]">
                 Period
               </th>
               {visibleDays.map((d) => (
-                <th key={d} className="text-left font-medium text-ink-700/70 px-2 py-1 min-w-[8rem]">
+                <th key={d} className="text-left font-medium text-ink-700/80 px-2 py-1 min-w-[8rem]">
                   {data.dayNames?.[d]}
                 </th>
               ))}
@@ -783,7 +783,7 @@ function WeeklyView({ data, grid, teachingPeriods, onEdit, onAdd, editingId, dra
               <tr key={period.id}>
                 <td className="align-top px-2 py-1 sticky left-0 bg-cream z-[1]">
                   <div className="font-medium">{period.name}</div>
-                  <div className="text-[11px] text-ink-700/50">
+                  <div className="text-[11px] text-ink-700/80">
                     {period.startTime}–{period.endTime}
                   </div>
                 </td>
@@ -853,7 +853,7 @@ function HoursHistoryView({ data, onOpenDay }) {
 
   return (
     <div className="card overflow-x-auto">
-      <p className="px-4 pt-3 text-sm text-ink-700/65">
+      <p className="px-4 pt-3 text-sm text-ink-700/80">
         Day-by-day hours for this teacher: scheduled classes, taught hours, and extra hours from cover.
         Click a date to open the daily view.
       </p>
@@ -879,7 +879,7 @@ function HoursHistoryView({ data, onOpenDay }) {
                 >
                   {d.date}
                 </button>
-                <div className="text-[11px] text-ink-700/50">
+                <div className="text-[11px] text-ink-700/80">
                   {d.dayName}
                   {d.onLeave ? " · leave" : ""}
                 </div>

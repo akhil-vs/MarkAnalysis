@@ -83,14 +83,14 @@ export default function SubjectAnalytics() {
           {comparableNote(data.teacherMeta?.comparable, data.subject.name)}
           <TeacherCompareTable rows={data.teacherCompare} />
           {data.teacherMeta?.spread != null && data.teacherMeta?.comparable && (
-            <p className="text-xs text-ink-700/60 mt-3">
+            <p className="text-xs text-ink-700/80 mt-3">
               Spread between teachers is {data.teacherMeta.spread} points.
             </p>
           )}
         </div>
       </div>
       {data.schoolSubject && (
-        <p className="text-sm text-ink-700/60 mt-4">
+        <p className="text-sm text-ink-700/80 mt-4">
           School-wide {data.schoolSubject.name} average is {data.schoolSubject.average ?? "—"}%.{" "}
           <Link className="underline" to={paths.subjectByName(data.subject.name)}>Open full school view</Link>
         </p>

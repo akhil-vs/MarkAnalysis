@@ -163,7 +163,7 @@ function registerStatus(teacher) {
 function PaperList({ papers }) {
   const [expanded, setExpanded] = useState(false);
   if (!papers.length) {
-    return <span className="text-sm text-ink-700/55">Papers are not listed on this summary.</span>;
+    return <span className="text-sm text-ink-700/80">Papers are not listed on this summary.</span>;
   }
   const shown = expanded ? papers : papers.slice(0, 3);
   return (
@@ -173,7 +173,7 @@ function PaperList({ papers }) {
           <li key={paperKey(paper, index)} className="text-sm leading-snug break-words">
             <span className="font-medium text-ink-900">{paper.classLabel}</span>
             <span className="text-ink-800"> {paper.subject}</span>
-            <span className="text-ink-700/60"> · {paperNote(paper)}</span>
+            <span className="text-ink-700/80"> · {paperNote(paper)}</span>
           </li>
         ))}
       </ul>
@@ -558,7 +558,7 @@ export default function PrincipalDashboard() {
       )}
 
       <header className="mb-5 sm:mb-6">
-        <p className="text-[11px] uppercase tracking-[0.16em] text-ink-700/50 mb-1">
+        <p className="text-[11px] uppercase tracking-[0.16em] text-ink-700/80 mb-1">
           {onSchoolOverview ? NAV_LABELS.analysisSchool : "Principal desk"}
         </p>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -567,7 +567,7 @@ export default function PrincipalDashboard() {
               <span className="break-words">{greeting(user.name)}</span>
               <PageHelpHint help={pageHelp} />
             </h1>
-            <p className="mt-2 text-sm text-ink-700/70 max-w-2xl">{summarySentence}</p>
+            <p className="mt-2 text-sm text-ink-700/80 max-w-2xl">{summarySentence}</p>
           </div>
           <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 w-full lg:w-auto lg:justify-end">
             <Link className={`btn-ghost ${actionBtn}`} to="/analysis/deep">
@@ -608,7 +608,7 @@ export default function PrincipalDashboard() {
                 load(id, schoolSection);
               }}
             />
-            <p className="mt-2 text-xs leading-relaxed text-ink-700/60">
+            <p className="mt-2 text-xs leading-relaxed text-ink-700/80">
               The numbers and the register table follow this exam. Other pages keep the same choice.
             </p>
           </div>
@@ -621,7 +621,7 @@ export default function PrincipalDashboard() {
               aria-label="School level"
               className="max-w-full"
             />
-            <p className="mt-2 text-xs leading-relaxed text-ink-700/60">
+            <p className="mt-2 text-xs leading-relaxed text-ink-700/80">
               Primary is classes 1–5, Secondary is 6–10, and Senior secondary is 11–12. This is not one
               division, such as 6-A.
             </p>
@@ -677,7 +677,7 @@ export default function PrincipalDashboard() {
         <h2 id="decisions-heading" className="font-serif text-xl sm:text-2xl">
           Decisions waiting on you
         </h2>
-        <p className="mt-1 mb-3 max-w-3xl text-sm text-ink-700/65">
+        <p className="mt-1 mb-3 max-w-3xl text-sm text-ink-700/80">
           Submitted marks and access requests cover every exam, not only {data.exam.name}.
         </p>
         <div className="space-y-3">
@@ -708,7 +708,7 @@ export default function PrincipalDashboard() {
             Open in exam queue
           </Link>
         </div>
-        <p className="mb-3 max-w-3xl text-sm text-ink-700/65">
+        <p className="mb-3 max-w-3xl text-sm text-ink-700/80">
           Each row is one teacher for {data.exam.name}. A register is one class and one subject, such as 6-A
           Mathematics. “Not submitted” means marks are still empty. “Waiting for approval” means the teacher has
           submitted and you have not approved yet.
@@ -725,7 +725,7 @@ export default function PrincipalDashboard() {
               total={openTeachers.length}
               className="mb-3"
             >
-              <label className="inline-flex items-center gap-2 text-xs text-ink-700/70 min-w-0">
+              <label className="inline-flex items-center gap-2 text-xs text-ink-700/80 min-w-0">
                 <span className="shrink-0">Show</span>
                 <select
                   className="field-filter max-w-full"
@@ -771,7 +771,7 @@ export default function PrincipalDashboard() {
                             <div className="min-w-0 text-right sm:text-left">
                               <div className="font-medium break-words">{teacher.name}</div>
                               {teacher.email && (
-                                <div className="text-xs text-ink-700/55 break-words">{teacher.email}</div>
+                                <div className="text-xs text-ink-700/80 break-words">{teacher.email}</div>
                               )}
                             </div>
                           </td>
@@ -784,7 +784,7 @@ export default function PrincipalDashboard() {
                               >
                                 {status.label}
                               </div>
-                              <div className="mt-0.5 text-xs leading-relaxed text-ink-700/60">{status.detail}</div>
+                              <div className="mt-0.5 text-xs leading-relaxed text-ink-700/80">{status.detail}</div>
                             </div>
                           </td>
                           <td data-label="Papers" className="align-top">
@@ -833,7 +833,7 @@ export default function PrincipalDashboard() {
         <h2 id="results-heading" className="font-serif text-xl sm:text-2xl">
           Results
         </h2>
-        <p className="mt-1 mb-4 max-w-3xl text-sm text-ink-700/65">
+        <p className="mt-1 mb-4 max-w-3xl text-sm text-ink-700/80">
           Averages use approved marks for {scopePhrase.toLowerCase()}. Absent, exempt, and withheld entries are
           counted in the outcome table and are not part of the average.
         </p>
@@ -841,7 +841,7 @@ export default function PrincipalDashboard() {
 
         <div className="mb-4">
           <Panel title="How the average is moving">
-            <p className="mb-3 text-xs leading-relaxed text-ink-700/60">
+            <p className="mb-3 text-xs leading-relaxed text-ink-700/80">
               {longitudinal.baselineYear
                 ? `The solid line is ${longitudinal.currentYear || "this year"}. The dashed line is ${longitudinal.baselineYear}. Exams are matched by name, so Term 1 lines up with Term 1.`
                 : "Each point is the school average for an exam. A previous year is added once that exam has approved marks."}
@@ -885,7 +885,7 @@ export default function PrincipalDashboard() {
             )}
             {examPass.length > 0 && (
               <div className="mt-4 scroll-x">
-                <p className="mb-2 text-xs text-ink-700/60">
+                <p className="mb-2 text-xs text-ink-700/80">
                   Pass rate on recent exams. This is the share of scored students at or above {passPercent}%.
                 </p>
                 <table className="table table-cards w-full">
@@ -926,7 +926,7 @@ export default function PrincipalDashboard() {
 
         <div className="grid lg:grid-cols-12 gap-4 mb-4">
           <Panel className="lg:col-span-7" title="Grade mix">
-            <p className="mb-3 text-xs text-ink-700/60">Number of students in each grade for this exam.</p>
+            <p className="mb-3 text-xs text-ink-700/80">Number of students in each grade for this exam.</p>
             {grades.length ? (
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={grades}>
@@ -949,7 +949,7 @@ export default function PrincipalDashboard() {
             className="lg:col-span-5"
             title="Mark outcomes"
             action={
-              <Link className="text-xs underline text-ink-700/60" to="/analysis/deep?tab=outcomes">
+              <Link className="text-xs underline text-ink-700/80" to="/analysis/deep?tab=outcomes">
                 Distinction and fail lists
               </Link>
             }
@@ -970,7 +970,7 @@ export default function PrincipalDashboard() {
                         <td data-label="Outcome">
                           <div className="min-w-0 text-right sm:text-left">
                             <div className="font-medium">{label}</div>
-                            <div className="text-xs text-ink-700/55">{meaning}</div>
+                            <div className="text-xs text-ink-700/80">{meaning}</div>
                           </div>
                         </td>
                         <td data-label="Count" className="tabular-nums">
@@ -992,7 +992,7 @@ export default function PrincipalDashboard() {
 
         <div className="mb-4">
           <Panel title="Mark bands">
-            <p className="mb-3 text-xs text-ink-700/60">
+            <p className="mb-3 text-xs text-ink-700/80">
               Count of scored marks in each percent band. 90–100 is the top band.
             </p>
             {data.markBands?.length ? (
@@ -1019,12 +1019,12 @@ export default function PrincipalDashboard() {
           <Panel
             title="Students below the pass mark"
             action={
-              <Link className="text-xs underline text-ink-700/60" to="/analysis/students">
+              <Link className="text-xs underline text-ink-700/80" to="/analysis/students">
                 All students
               </Link>
             }
           >
-            <p className="mb-3 text-xs leading-relaxed text-ink-700/60">
+            <p className="mb-3 text-xs leading-relaxed text-ink-700/80">
               Lowest averages under {passPercent}%. This list shows up to 15 students.
             </p>
             {!Array.isArray(data.atRisk) ? (
@@ -1040,12 +1040,12 @@ export default function PrincipalDashboard() {
           <Panel
             title="Highest student averages"
             action={
-              <Link className="text-xs underline text-ink-700/60" to="/analysis/students">
+              <Link className="text-xs underline text-ink-700/80" to="/analysis/students">
                 All students
               </Link>
             }
           >
-            <p className="mb-3 text-xs leading-relaxed text-ink-700/60">
+            <p className="mb-3 text-xs leading-relaxed text-ink-700/80">
               Rank 1 has the highest average of scored marks for this exam.
             </p>
             {!Array.isArray(data.toppers) ? (
@@ -1061,12 +1061,12 @@ export default function PrincipalDashboard() {
         <Panel
           title="Teacher paper averages"
           action={
-            <Link className="text-xs underline text-ink-700/60" to="/analysis/teachers">
+            <Link className="text-xs underline text-ink-700/80" to="/analysis/teachers">
               All teachers
             </Link>
           }
         >
-          <p className="mb-3 text-xs leading-relaxed text-ink-700/60">
+          <p className="mb-3 text-xs leading-relaxed text-ink-700/80">
             Each row is one class and subject. The average is scored marks on that paper. It is not a ranking of
             teaching quality.
           </p>

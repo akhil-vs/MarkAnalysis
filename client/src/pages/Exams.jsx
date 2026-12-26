@@ -95,7 +95,7 @@ function TypePill({ type }) {
 
 function ClassChips({ names }) {
   const preview = examClassPreview(names, 3);
-  if (!preview.total) return <span className="text-ink-700/40">None yet</span>;
+  if (!preview.total) return <span className="text-ink-700/80">None yet</span>;
   return (
     <div className="flex flex-wrap gap-1" title={preview.all.map((name) => `Class ${name}`).join(", ")}>
       {preview.shown.map((name) => (
@@ -107,7 +107,7 @@ function ClassChips({ names }) {
         </span>
       ))}
       {preview.extra > 0 ? (
-        <span className="inline-flex rounded-md bg-ink-900/5 px-1.5 py-0.5 text-[11px] font-medium text-ink-700/70">
+        <span className="inline-flex rounded-md bg-ink-900/5 px-1.5 py-0.5 text-[11px] font-medium text-ink-700/80">
           +{preview.extra}
         </span>
       ) : null}
@@ -121,7 +121,7 @@ function FormSection({ title, hint, action, children }) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h4 className="text-sm font-semibold text-ink-900">{title}</h4>
-          {hint ? <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-ink-700/60">{hint}</p> : null}
+          {hint ? <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-ink-700/80">{hint}</p> : null}
         </div>
         {action ? <div className="flex flex-wrap gap-2">{action}</div> : null}
       </div>
@@ -520,7 +520,7 @@ function ExamsTab() {
                 index >= 2 ? "border-t border-ink-900/10 lg:border-t-0" : ""
               } ${index >= 1 ? "lg:border-l lg:border-ink-900/10" : ""}`}
             >
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-700/55">{item.label}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-700/80">{item.label}</div>
               <div
                 className={`mt-1 font-serif text-2xl leading-none ${
                   item.key === "needsDates" && item.value > 0 ? "text-clay-600" : ""
@@ -528,7 +528,7 @@ function ExamsTab() {
               >
                 {loading ? "—" : item.value}
               </div>
-              <p className="mt-1 text-xs text-ink-700/55">{item.hint}</p>
+              <p className="mt-1 text-xs text-ink-700/80">{item.hint}</p>
             </div>
           ))}
         </div>
@@ -540,7 +540,7 @@ function ExamsTab() {
             <h2 id="scheduled-exams-heading" className="font-serif text-xl leading-tight">
               Scheduled exams
             </h2>
-            <p className="mt-1 max-w-xl text-sm text-ink-700/65">
+            <p className="mt-1 max-w-xl text-sm text-ink-700/80">
               Newest created exams are first, so the paper you just added is the first row.
             </p>
           </div>
@@ -576,7 +576,7 @@ function ExamsTab() {
             <p className="font-serif text-lg text-ink-900">
               {filtersActive ? "No exams match these filters" : "No exams on the calendar"}
             </p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-ink-700/60">
+            <p className="mx-auto mt-1 max-w-md text-sm text-ink-700/80">
               {filtersActive
                 ? "Clear the search or filters to see the full register."
                 : "Schedule an exam to set classes, paper dates, and the mark-entry deadline."}
@@ -627,7 +627,7 @@ function ExamsTab() {
                           {fresh ? <span className="mark-chip mark-chip-approved">Just added</span> : null}
                           {editing ? <span className="mark-chip mark-chip-draft">Editing</span> : null}
                         </div>
-                        <p className="mt-0.5 text-xs text-ink-700/55">{meta || "—"}</p>
+                        <p className="mt-0.5 text-xs text-ink-700/80">{meta || "—"}</p>
                       </td>
                       <td data-label="Type" className="align-top">
                         <TypePill type={r.type} />
@@ -641,13 +641,13 @@ function ExamsTab() {
                       <td data-label="Mark entry" className="align-top">
                         <div className="flex flex-col items-start gap-1">
                           <StatusChip label={entry.label} tone={entry.tone} />
-                          <span className="text-xs text-ink-700/55">{entry.detail}</span>
+                          <span className="text-xs text-ink-700/80">{entry.detail}</span>
                         </div>
                       </td>
                       <td data-label="Readiness" className="align-top">
                         <div className="flex flex-col items-start gap-1">
                           <StatusChip label={readiness.label} tone={readiness.tone} />
-                          <span className="text-xs text-ink-700/55">{readiness.detail}</span>
+                          <span className="text-xs text-ink-700/80">{readiness.detail}</span>
                         </div>
                       </td>
                       <td data-label="" className="align-top">
@@ -699,7 +699,7 @@ function ExamsTab() {
       <form ref={composerRef} className="card scroll-mt-4 p-4 sm:p-5 space-y-4" onSubmit={save} aria-labelledby="exam-composer-title">
         <div>
           <h3 id="exam-composer-title" className="font-serif text-xl">{editingId ? "Edit exam" : "Schedule exam"}</h3>
-          <p className="mt-1 text-sm text-ink-700/65">
+          <p className="mt-1 text-sm text-ink-700/80">
             {editingId
               ? "Update this exam in place. The register above stays in view when you are done."
               : "The new exam is added to the top of the register as soon as you schedule it."}
@@ -750,7 +750,7 @@ function ExamsTab() {
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
                 disabled={busy}
               />
-              <p className="mt-1 text-xs text-ink-700/55">
+              <p className="mt-1 text-xs text-ink-700/80">
                 Leave this blank to use the earliest paper date.
               </p>
             </div>
@@ -836,7 +836,7 @@ function ExamsTab() {
           }
         >
           {availableClassNames.length === 0 ? (
-            <p className="text-sm text-ink-700/60">
+            <p className="text-sm text-ink-700/80">
               Add classes under Records → Classes, and subjects for those classes, before scheduling an exam.
             </p>
           ) : (

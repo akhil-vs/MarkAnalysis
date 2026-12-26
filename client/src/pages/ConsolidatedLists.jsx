@@ -296,7 +296,7 @@ export default function ConsolidatedLists({ embedded = false } = {}) {
         <div className="card p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="font-medium text-ink-900">Max marks for consolidation</div>
-            <p className="text-sm text-ink-700/70 mt-0.5">
+            <p className="text-sm text-ink-700/80 mt-0.5">
               {examCeil != null
                 ? locked
                   ? `This exam’s consolidated mark list (CML) ceiling is ${examCeil} and is locked. Unlock it under Exams to change it.`
@@ -312,18 +312,18 @@ export default function ConsolidatedLists({ embedded = false } = {}) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
         <div className="card p-4">
-          <div className="text-xs uppercase tracking-wide text-ink-700/60">Divisions ready</div>
+          <div className="text-xs uppercase tracking-wide text-ink-700/80">Divisions ready</div>
           <div className="font-serif text-3xl mt-1">
             {data?.readyCount ?? 0} / {classes.length}
           </div>
         </div>
         <div className="card p-4">
-          <div className="text-xs uppercase tracking-wide text-ink-700/60">Working exam</div>
+          <div className="text-xs uppercase tracking-wide text-ink-700/80">Working exam</div>
           <div className="font-serif text-2xl mt-1">{data?.examLabel || data?.exam?.name}</div>
         </div>
         <div className="card p-4">
-          <div className="text-xs uppercase tracking-wide text-ink-700/60">How it works</div>
-          <p className="text-sm text-ink-700/70 mt-1">
+          <div className="text-xs uppercase tracking-wide text-ink-700/80">How it works</div>
+          <p className="text-sm text-ink-700/80 mt-1">
             {leadership
               ? "Pick a class, then a division. Teachers enter registers, leadership approves, then generate Excel or PDF."
               : "Pick your class, then a ready division to open and download the official list."}
@@ -345,7 +345,7 @@ export default function ConsolidatedLists({ embedded = false } = {}) {
           <div className="space-y-2">
             {!selectedClass ? (
               <>
-                <p className="text-xs text-ink-700/55 mb-1">Select a class to see its divisions.</p>
+                <p className="text-xs text-ink-700/80 mb-1">Select a class to see its divisions.</p>
                 {classGroups.map((group) => (
                   <button
                     key={group.className}
@@ -357,7 +357,7 @@ export default function ConsolidatedLists({ embedded = false } = {}) {
                       <span className="font-serif text-xl">{group.label}</span>
                       <StatusPill ready={group.ready} complete={group.complete} drafts={group.draftCount} />
                     </div>
-                    <div className="text-[11px] text-ink-700/55 mt-1">
+                    <div className="text-[11px] text-ink-700/80 mt-1">
                       {group.divisionCount} division{group.divisionCount === 1 ? "" : "s"}
                       {group.readyCount < group.divisionCount
                         ? ` · ${group.readyCount}/${group.divisionCount} ready`
@@ -378,7 +378,7 @@ export default function ConsolidatedLists({ embedded = false } = {}) {
             ) : (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                  <p className="text-xs text-ink-700/55">Select a division to open its consolidated mark list.</p>
+                  <p className="text-xs text-ink-700/80">Select a division to open its consolidated mark list.</p>
                   <button type="button" className="btn-ghost" onClick={clearClassGroup}>
                     Change class
                   </button>
@@ -403,7 +403,7 @@ export default function ConsolidatedLists({ embedded = false } = {}) {
                         <span className="font-serif text-xl">{cls.section}</span>
                         <StatusPill ready={cls.ready} complete={cls.complete} drafts={cls.draftCount} />
                       </div>
-                      <div className="text-[11px] text-ink-700/55 mt-1">
+                      <div className="text-[11px] text-ink-700/80 mt-1">
                         {cls.approvedSubjects}/{cls.totalSubjects} subjects approved
                         {cls.teacher ? ` · ${cls.teacher}` : ""} · {cls.studentCount} students
                       </div>
@@ -566,22 +566,22 @@ function CmlStudentTable({ students, subjects, resetKey, busy = false, busyLabel
                   <Link className="font-medium underline break-words" to={paths.student(row.studentId)}>
                     {row.name}
                   </Link>
-                  <div className="text-xs text-ink-700/55 mt-0.5">
+                  <div className="text-xs text-ink-700/80 mt-0.5">
                     Roll {row.rollNo}
                     {row.rank != null ? ` · Rank ${row.rank}` : ""}
                   </div>
                 </div>
                 <div className="text-right shrink-0">
                   <div className="font-serif text-lg leading-none">{row.percent ?? "—"}{row.percent != null ? "%" : ""}</div>
-                  <div className="text-xs text-ink-700/55 mt-0.5">{row.grade || "—"}</div>
+                  <div className="text-xs text-ink-700/80 mt-0.5">{row.grade || "—"}</div>
                 </div>
               </div>
-              <div className="text-xs text-ink-700/55">Total {row.total ?? "—"}</div>
+              <div className="text-xs text-ink-700/80">Total {row.total ?? "—"}</div>
               <div className="flex flex-wrap gap-1.5">
                 {subjects.map((s) => {
                   const cell = row.bySubject[s.id];
                   let display = "—";
-                  let tone = "bg-ink-900/5 text-ink-700/45";
+                  let tone = "bg-ink-900/5 text-ink-700/80";
                   if (cell && cell.status !== "MISSING") {
                     display = cell.display || cell.marks;
                     if (cell.status === "DRAFT" || cell.status === "SUBMITTED") {
@@ -616,7 +616,7 @@ function CmlStudentTable({ students, subjects, resetKey, busy = false, busyLabel
                 {subjects.map((s) => (
                   <th key={s.id} title={s.teacher || ""}>
                     {s.name}
-                    <div className="font-normal text-[10px] text-ink-700/50">{s.maxMarks}</div>
+                    <div className="font-normal text-[10px] text-ink-700/80">{s.maxMarks}</div>
                   </th>
                 ))}
                 <th>Total</th>
@@ -638,7 +638,7 @@ function CmlStudentTable({ students, subjects, resetKey, busy = false, busyLabel
                     const cell = row.bySubject[s.id];
                     if (!cell || cell.status === "MISSING")
                       return (
-                        <td key={s.id} className="text-ink-700/35">
+                        <td key={s.id} className="text-ink-700/80">
                           —
                         </td>
                       );
@@ -676,5 +676,5 @@ function StatusPill({ ready, complete, drafts }) {
   if (ready) return <span className="text-[10px] uppercase tracking-wide text-moss-600">Ready</span>;
   if (complete && drafts)
     return <span className="text-[10px] uppercase tracking-wide text-clay-600">Drafts left</span>;
-  return <span className="text-[10px] uppercase tracking-wide text-ink-700/50">In progress</span>;
+  return <span className="text-[10px] uppercase tracking-wide text-ink-700/80">In progress</span>;
 }

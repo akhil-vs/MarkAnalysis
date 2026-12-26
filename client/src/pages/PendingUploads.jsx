@@ -26,7 +26,7 @@ function AccordionChevron({ open }) {
       fill="none"
       stroke="currentColor"
       strokeWidth="1.9"
-      className={`shrink-0 text-ink-700/45 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+      className={`shrink-0 text-ink-700/80 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
       aria-hidden="true"
     >
       <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -73,7 +73,7 @@ export default function PendingUploads({ embedded = false, section = "all" } = {
   if (!data) return <LoadingState label="Loading upload status…" />;
   if (data.empty) {
     return (
-      <div className="card p-5 text-ink-700/70">
+      <div className="card p-5 text-ink-700/80">
         No exams yet.{" "}
         <Link className="underline" to="/exams">
           Schedule an exam
@@ -161,7 +161,7 @@ export default function PendingUploads({ embedded = false, section = "all" } = {
       </div>
 
       {visiblePending.length === 0 && visibleAwaiting.length === 0 ? (
-        <div className="card p-5 text-ink-700/70">
+        <div className="card p-5 text-ink-700/80">
           {section === "missing" ? (
             <>
               No missing registers for this exam.{" "}
@@ -190,7 +190,7 @@ export default function PendingUploads({ embedded = false, section = "all" } = {
             <section className="space-y-3">
               <div>
                 <h2 className="font-serif text-xl">Entered — awaiting your approval</h2>
-                <p className="text-sm text-ink-700/60 mt-1">
+                <p className="text-sm text-ink-700/80 mt-1">
                   Expand a teacher to approve each register separately. Drafts and other teachers’ registers stay
                   unpublished.{" "}
                   <Link className="underline" to="/exam-queue?tab=submitted">
@@ -215,7 +215,7 @@ export default function PendingUploads({ embedded = false, section = "all" } = {
             <section className="space-y-3">
               <div>
                 <h2 className="font-serif text-xl">Still missing marks</h2>
-                <p className="text-sm text-ink-700/60 mt-1">
+                <p className="text-sm text-ink-700/80 mt-1">
                   Expand a teacher to see outstanding papers, open the register, or send a reminder.
                 </p>
               </div>
@@ -346,7 +346,7 @@ function TeacherAccordion({ teacher: t, mode, examId, open, onToggle, onApproved
           </span>
           <span className="min-w-0 flex-1 text-left">
             <span className="font-medium text-ink-900">{t.name}</span>
-            <span className="mt-0.5 block truncate text-xs text-ink-700/55">{t.email || "—"}</span>
+            <span className="mt-0.5 block truncate text-xs text-ink-700/80">{t.email || "—"}</span>
           </span>
           <span className="hidden sm:flex shrink-0 rounded-lg bg-ink-900/5 px-2 py-1 text-xs font-medium text-clay-600">
             {countLabel}
@@ -391,8 +391,8 @@ function TeacherAccordion({ teacher: t, mode, examId, open, onToggle, onApproved
                 return (
                   <div key={key} className="rounded-xl border border-ink-900/10 bg-white/80 px-3 py-3 space-y-2">
                     <div className="font-medium text-ink-900">{a.classLabel}</div>
-                    <div className="text-sm text-ink-700/70">{a.subject}</div>
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-700/55">
+                    <div className="text-sm text-ink-700/80">{a.subject}</div>
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-700/80">
                       <span>
                         Entered {a.uploaded}/{a.expected}
                       </span>

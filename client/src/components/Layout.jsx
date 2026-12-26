@@ -417,7 +417,7 @@ export default function Layout() {
         {groups.map((group) => (
           <div key={group.id}>
             {group.label && (
-              <div className="px-3 mb-1.5 text-[10px] font-medium uppercase tracking-wider text-cream/40">
+              <div className="px-3 mb-1.5 text-[10px] font-medium uppercase tracking-wider text-cream/60">
                 {group.label}
               </div>
             )}
@@ -454,7 +454,7 @@ export default function Layout() {
             <Link to="/profile" onClick={closeNav} className="text-sm font-medium truncate block hover:text-white">
               {user.name}
             </Link>
-            <div className="text-xs text-cream/50">{user.roleTitle || ROLE_LABEL[user.role]}</div>
+            <div className="text-xs text-cream/60">{user.roleTitle || ROLE_LABEL[user.role]}</div>
           </div>
           <div className="hidden lg:block">{!platform && <NotificationBell />}</div>
         </div>
@@ -556,7 +556,7 @@ function AnalysisNav({ item, analysisOpen, pathname, onNavigate }) {
       >
         <NavIcon name={item.icon} />
         <span className="min-w-0 flex-1 truncate">{item.label}</span>
-        <span className="text-[10px] text-cream/40" aria-hidden="true">
+        <span className="text-[10px] text-cream/60" aria-hidden="true">
           {open ? "▾" : "▸"}
         </span>
       </button>
@@ -611,7 +611,7 @@ export function PageHeader({ title, subtitle, actions, breadcrumb, help }) {
             <span>{title}</span>
             <PageHelpHint help={help} />
           </h1>
-          {subtitle && <p className="mt-1 text-sm text-ink-700/70">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-sm text-ink-700/80">{subtitle}</p>}
         </div>
         {actions && (
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:max-w-none sm:justify-end">{actions}</div>
@@ -624,7 +624,7 @@ export function PageHeader({ title, subtitle, actions, breadcrumb, help }) {
 export function Kpi({ label, value, to, warn }) {
   const inner = (
     <div className={`card p-3.5 sm:p-4 ${to ? "hover:border-clay-500" : ""} ${warn ? "border-clay-500/40" : ""}`}>
-      <div className="text-[10px] sm:text-xs uppercase tracking-wide text-ink-700/60">{label}</div>
+      <div className="text-[10px] sm:text-xs uppercase tracking-wide text-ink-700/80">{label}</div>
       <div className={`mt-1 font-serif text-2xl sm:text-3xl ${warn ? "text-clay-600" : ""}`}>{value ?? "—"}</div>
     </div>
   );

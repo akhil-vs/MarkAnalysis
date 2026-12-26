@@ -107,13 +107,13 @@ function emptyStaffForm(role = "TEACHER") {
 function roleChipClass(role) {
   if (role === "PRINCIPAL") return "bg-[#ebe4f5] text-[#5b3d8a]";
   if (role === "EXAM_COORDINATOR") return "bg-clay-500/15 text-clay-600";
-  return "bg-ink-900/5 text-ink-700/70 border border-ink-900/10";
+  return "bg-ink-900/5 text-ink-700/80 border border-ink-900/10";
 }
 
 function statusBadgeClass(status) {
   if (status === "ACTIVE") return "bg-moss-500/15 text-moss-600";
   if (status === "PENDING") return "bg-clay-500/20 text-clay-600";
-  return "bg-ink-900/10 text-ink-700/55";
+  return "bg-ink-900/10 text-ink-700/80";
 }
 
 function statusDotClass(status) {
@@ -298,7 +298,7 @@ function assignmentTags(assignments) {
 function AssignmentList({ assignments }) {
   const tags = useMemo(() => assignmentTags(assignments), [assignments]);
   if (!tags.length) {
-    return <p className="text-sm text-ink-700/45">No classroom assignments yet.</p>;
+    return <p className="text-sm text-ink-700/80">No classroom assignments yet.</p>;
   }
   return (
     <ul className="flex flex-wrap gap-1.5">
@@ -323,7 +323,7 @@ function AccordionChevron({ open }) {
       fill="none"
       stroke="currentColor"
       strokeWidth="1.9"
-      className={`shrink-0 text-ink-700/45 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+      className={`shrink-0 text-ink-700/80 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
       aria-hidden="true"
     >
       <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -337,16 +337,16 @@ function StaffStats({ summary }) {
   const pending = summary?.pending ?? 0;
   return (
     <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-ink-900/10 bg-white/80 px-3.5 py-2 text-sm shadow-sm">
-      <span className="text-ink-700/70">
+      <span className="text-ink-700/80">
         Total Staff: <span className="font-semibold text-ink-900">{total}</span>
       </span>
       <span className="hidden sm:inline text-ink-900/15">|</span>
-      <span className="inline-flex items-center gap-1.5 text-ink-700/70">
+      <span className="inline-flex items-center gap-1.5 text-ink-700/80">
         <span className="h-1.5 w-1.5 rounded-full bg-moss-500" aria-hidden="true" />
         Active: <span className="font-semibold text-ink-900">{active}</span>
       </span>
       <span className="hidden sm:inline text-ink-900/15">|</span>
-      <span className="inline-flex items-center gap-1.5 text-ink-700/70">
+      <span className="inline-flex items-center gap-1.5 text-ink-700/80">
         <span className="h-1.5 w-1.5 rounded-full bg-clay-500" aria-hidden="true" />
         Pending: <span className="font-semibold text-ink-900">{pending}</span>
       </span>
@@ -887,7 +887,7 @@ export default function Users() {
                     : "Add teacher"}
               </span>
             </h3>
-            <p className="text-sm text-ink-700/60 mt-1">
+            <p className="text-sm text-ink-700/80 mt-1">
               {editingId
                 ? "Update name, contact details, or role. Use Reset password for credentials."
                 : "Creates an active account — they do not wait for approval."}
@@ -996,7 +996,7 @@ export default function Users() {
                 />
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 px-3 text-ink-700/55 hover:text-ink-900"
+                  className="absolute inset-y-0 right-0 px-3 text-ink-700/80 hover:text-ink-900"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword((v) => !v)}
                 >
@@ -1146,7 +1146,7 @@ export default function Users() {
         <div className="p-3 border-b border-ink-900/10">
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative grow basis-full sm:basis-auto sm:grow sm:max-w-md min-w-0">
-              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-ink-700/45" aria-hidden="true">
+              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-ink-700/80" aria-hidden="true">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <circle cx="11" cy="11" r="6.5" />
                   <path d="M16 16l4 4" strokeLinecap="round" />
@@ -1267,12 +1267,12 @@ export default function Users() {
                           <span className="flex flex-wrap items-center gap-1.5">
                             <span className="font-medium text-ink-900">{u.name}</span>
                             {u.schoolId && (
-                              <span className="inline-flex items-center rounded-md bg-ink-900/5 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-ink-700/60">
+                              <span className="inline-flex items-center rounded-md bg-ink-900/5 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-ink-700/80">
                                 {u.schoolId}
                               </span>
                             )}
                           </span>
-                          <span className="mt-0.5 block truncate text-xs text-ink-700/55">{u.email || "—"}</span>
+                          <span className="mt-0.5 block truncate text-xs text-ink-700/80">{u.email || "—"}</span>
                         </span>
                         <span className="hidden sm:flex flex-wrap items-center justify-end gap-2 shrink-0">
                           <span
@@ -1287,7 +1287,7 @@ export default function Users() {
                             {statusLabel(u.status)}
                           </span>
                           {showAssignmentCount && (
-                            <span className="text-xs text-ink-700/50">
+                            <span className="text-xs text-ink-700/80">
                               {assignmentCount} paper{assignmentCount === 1 ? "" : "s"}
                             </span>
                           )}
@@ -1318,11 +1318,11 @@ export default function Users() {
 
                       <div className="space-y-3 rounded-lg border border-ink-900/10 bg-white/70 p-3">
                         <div>
-                          <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45 mb-1.5">
+                          <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80 mb-1.5">
                             Assignments
                           </div>
                           {isLeadershipRole && (
-                            <p className="text-sm italic text-ink-700/55 mb-1.5">
+                            <p className="text-sm italic text-ink-700/80 mb-1.5">
                               {u.role === "PRINCIPAL"
                                 ? "All classrooms & administrative oversight"
                                 : "Exam operations & register oversight"}
@@ -1331,7 +1331,7 @@ export default function Users() {
                           <AssignmentList assignments={u.assignments} />
                         </div>
                         <div>
-                          <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45 mb-1.5">Actions</div>
+                          <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80 mb-1.5">Actions</div>
                           <div className="flex flex-wrap items-center gap-1">
                             {canApprove && (
                               <IconAction
@@ -1525,7 +1525,7 @@ function PermissionsModal({ user, onClose }) {
     <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 sm:p-4 z-20">
       <div className="card w-full max-w-md rounded-b-none sm:rounded-xl p-5 safe-pb">
         <h3 className="font-serif text-xl mb-1">Permissions — {user.name}</h3>
-        <p className="text-sm text-ink-700/65 mb-3">
+        <p className="text-sm text-ink-700/80 mb-3">
           Access follows the <span className="font-medium text-ink-900">{staffRoleLabel(user) || ROLE_LABEL[user.role] || user.role}</span> role
           {user.roleTitle ? ` (${ROLE_LABEL[user.role] || user.role} access)` : ""}.
           Classroom papers can be assigned to any staff role, including principal, vice principal, and coordinators.
@@ -1627,12 +1627,12 @@ function RoleAccessModal({ roles, featureCatalog, optionalModules, initialRoleId
           <h3 id="role-access-title" className="font-serif text-xl mb-1">
             Role access control
           </h3>
-          <p className="text-sm text-ink-700/65">
+          <p className="text-sm text-ink-700/80">
             Enable or disable features for each staff role. Principal access is always full and cannot be
             changed. Staff must sign in again (or refresh) to pick up updates.
           </p>
           {hiddenOptionalLabels.length > 0 ? (
-            <p className="mt-2 text-xs text-ink-700/60 rounded-lg border border-ink-900/10 bg-paper/60 px-3 py-2">
+            <p className="mt-2 text-xs text-ink-700/80 rounded-lg border border-ink-900/10 bg-paper/60 px-3 py-2">
               {hiddenOptionalLabels.join(" and ")}{" "}
               {hiddenOptionalLabels.length === 1 ? "is" : "are"} hidden school-wide. Enable under School
               profile → Optional modules before assigning them here.
@@ -1664,7 +1664,7 @@ function RoleAccessModal({ roles, featureCatalog, optionalModules, initialRoleId
                 <div className="flex gap-2 text-xs">
                   <button
                     type="button"
-                    className="text-ink-700/70 hover:text-ink-950"
+                    className="text-ink-700/80 hover:text-ink-950"
                     disabled={saving}
                     onClick={() => setAllInGroup(group.items, true)}
                   >
@@ -1672,7 +1672,7 @@ function RoleAccessModal({ roles, featureCatalog, optionalModules, initialRoleId
                   </button>
                   <button
                     type="button"
-                    className="text-ink-700/70 hover:text-ink-950"
+                    className="text-ink-700/80 hover:text-ink-950"
                     disabled={saving}
                     onClick={() => setAllInGroup(group.items, false)}
                   >
@@ -1702,10 +1702,10 @@ function RoleAccessModal({ roles, featureCatalog, optionalModules, initialRoleId
                       <label htmlFor={`feat-${selected?.id}-${item.id}`} className="min-w-0 cursor-pointer">
                         <div className="text-sm font-medium text-ink-900">{item.label}</div>
                         {item.description && (
-                          <div className="text-xs text-ink-700/60 mt-0.5">{item.description}</div>
+                          <div className="text-xs text-ink-700/80 mt-0.5">{item.description}</div>
                         )}
                         {nestedDisabled && (
-                          <div className="text-xs text-ink-700/50 mt-0.5">Requires Marks analysis</div>
+                          <div className="text-xs text-ink-700/80 mt-0.5">Requires Marks analysis</div>
                         )}
                       </label>
                     </li>
@@ -1734,7 +1734,7 @@ function DeleteBlockedModal({ user, busy, onClose, onTransfer, onClear }) {
     <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 sm:p-4 z-20">
       <div className="card w-full max-w-md rounded-b-none sm:rounded-xl p-5 safe-pb" role="dialog" aria-modal="true">
         <h3 className="font-serif text-xl mb-1">Cannot deactivate yet</h3>
-        <p className="text-sm text-ink-700/65 mb-4">
+        <p className="text-sm text-ink-700/80 mb-4">
           <span className="font-medium text-ink-900">{user.name}</span> still has{" "}
           {paperCount} classroom paper{paperCount === 1 ? "" : "s"} assigned. Transfer those classes to a
           replacement, or remove the assignments, before deactivating this staff account.
@@ -1819,7 +1819,7 @@ function TransferModal({ user, actorRole, onClose, onTransfer }) {
         onSubmit={save}
       >
         <h3 className="font-serif text-xl mb-1">Transfer classes</h3>
-        <p className="text-sm text-ink-700/65 mb-4">
+        <p className="text-sm text-ink-700/80 mb-4">
           Move classroom papers from <span className="font-medium text-ink-900">{user.name}</span>
           {paperCount ? ` (${paperCount} assigned)` : ""} to a replacement staff member. Useful when
           someone resigns and a successor is ready.
@@ -1830,7 +1830,7 @@ function TransferModal({ user, actorRole, onClose, onTransfer }) {
         ) : loadError ? (
           <p className="text-sm text-clay-600 mb-4">{loadError}</p>
         ) : teachers.length === 0 ? (
-          <p className="text-sm text-ink-700/60 mb-4">
+          <p className="text-sm text-ink-700/80 mb-4">
             No other active staff available. Create the replacement account first, then transfer.
           </p>
         ) : (
@@ -1874,7 +1874,7 @@ function TransferModal({ user, actorRole, onClose, onTransfer }) {
                 </label>
               </>
             )}
-            <p className="text-xs text-ink-700/55">
+            <p className="text-xs text-ink-700/80">
               Papers already held by {target?.name || "the replacement"} are kept once. Conflicting
               timetable slots for the same class and period are skipped.
             </p>
@@ -1954,7 +1954,7 @@ function AssignModal({ user, classes, subjects, onClose, onSave }) {
         <h3 className="font-serif text-xl mb-3">Assign {user.name}</h3>
         <div className="space-y-2 max-h-80 overflow-auto">
           {rows.length === 0 && (
-            <p className="text-sm text-ink-700/60">No assignments. Add a class and subject, or save to clear all.</p>
+            <p className="text-sm text-ink-700/80">No assignments. Add a class and subject, or save to clear all.</p>
           )}
           {rows.map((row, i) => {
             const options = subjectsForClass(row.classSectionId);
@@ -2028,7 +2028,7 @@ function ResetPasswordModal({ user, onClose, onDone }) {
     <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 sm:p-4 z-20">
       <form className="card w-full max-w-md rounded-b-none sm:rounded-xl p-5 space-y-3 safe-pb" onSubmit={save}>
         <h3 className="font-serif text-xl">Reset password for {user.name}</h3>
-        <p className="text-sm text-ink-700/65">They can change it again from their profile after signing in.</p>
+        <p className="text-sm text-ink-700/80">They can change it again from their profile after signing in.</p>
         <input
           className="field"
           type="text"

@@ -33,7 +33,7 @@ const TABS = [
 
 const STATUS_COLORS = {
   APPROVED: "#3d6b4f",
-  AWAITING_APPROVAL: "#c45c26",
+  AWAITING_APPROVAL: "#a94b1c",
   PARTIAL: "#7a5c3a",
   MISSING: "#8a6a5a",
 };
@@ -139,7 +139,7 @@ function StudentMiniTable({ rows, empty }) {
                   <Link className="underline" to={paths.student(s.studentId)}>
                     {s.name}
                   </Link>
-                  <div className="text-[11px] text-ink-700/50">{s.rollNo}</div>
+                  <div className="text-[11px] text-ink-700/80">{s.rollNo}</div>
                 </td>
                 <td>{s.classLabel || "—"}</td>
                 <td>
@@ -608,7 +608,7 @@ function ImprovementTab({ data }) {
   const s = data.summary || {};
   return (
     <>
-      <p className="text-sm text-ink-700/70 mb-3">
+      <p className="text-sm text-ink-700/80 mb-3">
         Compared with {data.previous?.label} ({data.previous?.academicYear || "—"})
       </p>
       <div className="kpi-grid mb-4">
@@ -773,7 +773,7 @@ function WeightedTab({ data }) {
         <Metric label="Distinction" value={data.summary?.distinction ?? 0} />
         <Metric label="Below pass" value={data.summary?.fail ?? 0} />
       </div>
-      <p className="text-sm text-ink-700/70 mb-3">
+      <p className="text-sm text-ink-700/80 mb-3">
         Weights: Unit {w.UNIT_TEST ?? 0} · Mid {w.MID_TERM ?? 0} · Final {w.FINAL ?? 0}
         {" · "}
         <Link className="underline" to="/school">

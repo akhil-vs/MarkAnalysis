@@ -32,7 +32,7 @@ export default function ClassTeacherInbox() {
 
   if (!classTeacherOf?.length) {
     return (
-      <p className="text-sm text-ink-700/70">
+      <p className="text-sm text-ink-700/80">
         You are not assigned as a class teacher for any section. Ask the principal to set you as class teacher under Records → Classes.
       </p>
     );
@@ -87,7 +87,7 @@ export default function ClassTeacherInbox() {
       </div>
 
       {!papersList(data).length ? (
-        <p className="text-sm text-ink-700/70 rounded-xl border border-ink-900/10 bg-white/50 p-4">
+        <p className="text-sm text-ink-700/80 rounded-xl border border-ink-900/10 bg-white/50 p-4">
           All subject registers for your sections are complete and approved for this exam.
         </p>
       ) : (
@@ -101,7 +101,7 @@ export default function ClassTeacherInbox() {
                 <div className="font-medium text-ink-900">
                   {p.classLabel} · {p.subject}
                 </div>
-                <div className="text-xs text-ink-700/55">
+                <div className="text-xs text-ink-700/80">
                   {p.teacherName}
                   {p.pending
                     ? ` — ${p.missing || 0} mark${(p.missing || 0) === 1 ? "" : "s"} still missing`

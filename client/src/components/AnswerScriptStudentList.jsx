@@ -55,12 +55,12 @@ export function AnswerScriptStudentList({ students, onOpenScript }) {
           <div key={group.key}>
             <h3 className="text-sm font-medium text-ink-900">
               Division {group.label}
-              <span className="ml-2 font-normal text-ink-700/60">{countLabel}</span>
+              <span className="ml-2 font-normal text-ink-700/80">{countLabel}</span>
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="text-ink-700/60">
+                  <tr className="text-ink-700/80">
                     <th className="py-2 pr-3">Roll</th>
                     <th className="py-2 pr-3">Student</th>
                     <th className="py-2 pr-3">Teacher</th>
@@ -93,9 +93,9 @@ export function AnswerScriptStudentList({ students, onOpenScript }) {
         );
       })}
       {!!rows.length && !matched.length && (
-        <p className="text-sm text-ink-700/70">No students match that search.</p>
+        <p className="text-sm text-ink-700/80">No students match that search.</p>
       )}
-      {!rows.length && <p className="text-sm text-ink-700/70">No students are on this subject.</p>}
+      {!rows.length && <p className="text-sm text-ink-700/80">No students are on this subject.</p>}
     </div>
   );
 }

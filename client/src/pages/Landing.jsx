@@ -258,7 +258,7 @@ export default function Landing() {
         <div className="mx-auto max-w-6xl px-4 py-14 min-[400px]:px-5 sm:px-8 sm:py-20 lg:px-12">
           <div className="max-w-2xl">
             <h2 className="font-serif text-2xl min-[400px]:text-3xl sm:text-4xl">How an exam week runs</h2>
-            <p className="mt-3 text-sm text-ink-700/75 sm:text-base">
+            <p className="mt-3 text-sm text-ink-700/80 sm:text-base">
               The same path the desks inside the app already follow — from the exam calendar to
               approved marks, answer-script valuation, and the files you publish.
             </p>
@@ -268,7 +268,7 @@ export default function Landing() {
               <li key={item.step} className="landing-feature min-w-0">
                 <p className="font-serif text-sm tracking-wide text-clay-600">{item.step}</p>
                 <h3 className="mt-2 font-serif text-lg text-ink-900 sm:text-xl">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-700/75">{item.body}</p>
+                <p className="mt-2 text-sm leading-relaxed text-ink-700/80">{item.body}</p>
               </li>
             ))}
           </ol>
@@ -281,7 +281,7 @@ export default function Landing() {
       >
         <div className="max-w-2xl">
           <h2 className="font-serif text-2xl min-[400px]:text-3xl sm:text-4xl">Built for the exam desk</h2>
-          <p className="mt-3 text-sm text-ink-700/75 sm:text-base">
+          <p className="mt-3 text-sm text-ink-700/80 sm:text-base">
             Registers, answer-script valuation, hall tickets, official lists, and leadership insight — one
             workspace per school, with a clear role at every step.
           </p>
@@ -290,7 +290,7 @@ export default function Landing() {
           {FEATURES.map((feature) => (
             <li key={feature.title} className="landing-feature min-w-0">
               <h3 className="font-serif text-lg text-ink-900 sm:text-xl">{feature.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-700/75">{feature.body}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-700/80">{feature.body}</p>
             </li>
           ))}
         </ul>
@@ -304,13 +304,13 @@ export default function Landing() {
               <h2 className="font-serif text-2xl min-[400px]:text-3xl sm:text-4xl">
                 Plans that scale with you
               </h2>
-              <p className="mt-3 text-sm text-ink-700/75 sm:text-base">
+              <p className="mt-3 text-sm text-ink-700/80 sm:text-base">
                 Start with a trial campus, run a full school term, or provision every school in your
                 trust from one platform console. Prices shown for your region.
               </p>
             </div>
             <label className="landing-region flex w-full max-w-xs flex-col gap-1.5 self-start lg:self-end">
-              <span className="text-[11px] font-medium uppercase tracking-wide text-ink-700/60">
+              <span className="text-[11px] font-medium uppercase tracking-wide text-ink-700/80">
                 Pricing region
               </span>
               <select
@@ -341,18 +341,18 @@ export default function Landing() {
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="font-serif text-xl sm:text-2xl">{plan.name}</h3>
                   {plan.highlight && (
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-clay-500">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-clay-300">
                       Most schools
                     </span>
                   )}
                 </div>
-                <p className={`mt-2 text-sm ${plan.highlight ? "text-cream/65" : "text-ink-700/70"}`}>
+                <p className={`mt-2 text-sm ${plan.highlight ? "text-cream/65" : "text-ink-700/80"}`}>
                   {plan.blurb}
                 </p>
                 <div className="mt-5 sm:mt-6">
                   <div className="font-serif text-3xl tracking-tight sm:text-4xl">{plan.price}</div>
                   <div
-                    className={`mt-1 text-sm ${plan.highlight ? "text-cream/50" : "text-ink-700/55"}`}
+                    className={`mt-1 text-sm ${plan.highlight ? "text-cream/60" : "text-ink-700/80"}`}
                   >
                     {plan.period}
                     {plan.id === "campus" ? ` · ${region.label}` : ""}
@@ -438,9 +438,9 @@ export default function Landing() {
         <div className="mx-auto flex max-w-6xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <div className="font-serif text-lg text-ink-900">{PRODUCT_NAME}</div>
-            <p className="mt-1 text-sm text-ink-700/60">Exam desk for a live campus</p>
+            <p className="mt-1 text-sm text-ink-700/80">Exam desk for a live campus</p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-700/70">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-700/80">
             <Link className="hover:text-ink-900" to="/login">
               Sign in
             </Link>
@@ -475,26 +475,26 @@ function ProductStage() {
           <span className="h-2 w-2 rounded-full bg-clay-500/80" />
           <span className="h-2 w-2 rounded-full bg-cream/25" />
           <span className="h-2 w-2 rounded-full bg-cream/25" />
-          <span className="ml-1 truncate text-[10px] uppercase tracking-wider text-cream/45 sm:ml-2 sm:text-[11px]">
+          <span className="ml-1 truncate text-[10px] uppercase tracking-wider text-cream/60 sm:ml-2 sm:text-[11px]">
             Final Exam · 2025-26
           </span>
         </div>
         <div className="grid h-[calc(100%-2.5rem)] grid-cols-1 gap-2.5 p-2.5 min-[380px]:grid-cols-[0.9fr_1.1fr] sm:h-[calc(100%-2.75rem)] sm:gap-3 sm:p-4">
           <div className="flex min-w-0 flex-col gap-2.5 sm:gap-3">
             <div className="landing-pulse rounded-xl border border-cream/10 bg-cream/[0.04] p-2.5 sm:p-3">
-              <div className="text-[10px] uppercase tracking-wide text-cream/40">School mean</div>
+              <div className="text-[10px] uppercase tracking-wide text-cream/60">School mean</div>
               <div className="mt-1 font-serif text-2xl text-cream sm:text-3xl">72.4%</div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cream/10">
                 <div className="landing-bar h-full w-[72%] rounded-full bg-moss-500" />
               </div>
             </div>
             <div className="min-h-0 rounded-xl border border-cream/10 bg-cream/[0.03] p-2.5 min-[380px]:flex-1 sm:p-3">
-              <div className="text-[10px] uppercase tracking-wide text-cream/40">Exam queue</div>
+              <div className="text-[10px] uppercase tracking-wide text-cream/60">Exam queue</div>
               <div className="mt-2 space-y-1.5 sm:mt-3 sm:space-y-2">
                 {[
-                  ["Missing registers", "12", "text-clay-500"],
+                  ["Missing registers", "12", "text-clay-300"],
                   ["Submitted", "4", "text-cream/80"],
-                  ["Ready for lists", "6", "text-moss-500"],
+                  ["Ready for lists", "6", "text-moss-300"],
                 ].map(([row, count, tone]) => (
                   <div
                     key={row}
@@ -506,16 +506,16 @@ function ProductStage() {
                 ))}
               </div>
               <div className="mt-2 border-t border-cream/10 pt-2 sm:mt-3">
-                <div className="text-[10px] uppercase tracking-wide text-cream/40">Answer script valuation</div>
+                <div className="text-[10px] uppercase tracking-wide text-cream/60">Answer script valuation</div>
                 <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-cream/75 sm:text-xs">
                   <span className="truncate">Online exam</span>
-                  <span className="shrink-0 text-cream/45">28/40</span>
+                  <span className="shrink-0 text-cream/60">28/40</span>
                 </div>
               </div>
             </div>
           </div>
           <div className="hidden min-w-0 rounded-xl border border-cream/10 bg-cream/[0.03] p-2.5 min-[380px]:block sm:p-3">
-            <div className="text-[10px] uppercase tracking-wide text-cream/40">Subject spread</div>
+            <div className="text-[10px] uppercase tracking-wide text-cream/60">Subject spread</div>
             <div className="mt-3 flex h-24 items-end gap-1.5 px-0.5 sm:mt-4 sm:h-32 sm:gap-2 sm:px-1 lg:h-[70%]">
               {[42, 68, 55, 81, 63, 74, 58].map((h, i) => (
                 <div
@@ -525,7 +525,7 @@ function ProductStage() {
                 />
               ))}
             </div>
-            <div className="mt-2 flex justify-between text-[10px] text-cream/35 sm:mt-3">
+            <div className="mt-2 flex justify-between text-[10px] text-cream/60 sm:mt-3">
               <span>Math</span>
               <span>Sci</span>
               <span>Eng</span>

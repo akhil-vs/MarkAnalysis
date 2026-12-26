@@ -370,7 +370,7 @@ export default function BoardOps() {
         }
       />
 
-      <div className="rounded-xl border border-ink-900/10 bg-paper/70 px-3 py-2 text-sm text-ink-700/75">
+      <div className="rounded-xl border border-ink-900/10 bg-paper/70 px-3 py-2 text-sm text-ink-700/80">
         <span className="font-medium text-ink-900">Exam office</span> runs the term (registers, approvals, consolidated lists, hall tickets).{" "}
         <span className="font-medium text-ink-900">Board console</span> is for board-facing release and packs after those marks are ready.
       </div>
@@ -426,7 +426,7 @@ export default function BoardOps() {
 
           <form className="card p-4 sm:p-5 space-y-3" onSubmit={savePaper}>
             <h3 className="font-serif text-lg">Schedule a paper</h3>
-            <p className="text-xs text-ink-700/55">
+            <p className="text-xs text-ink-700/80">
               Edits here use the same paper schedule as{" "}
               <Link className="underline underline-offset-2" to="/exams">
                 Exams
@@ -633,11 +633,11 @@ export default function BoardOps() {
                           <div className="font-medium text-sm">
                             {r.student?.rollNo} {r.student?.name}
                           </div>
-                          <div className="text-xs text-ink-700/65">
+                          <div className="text-xs text-ink-700/80">
                             {r.subject?.name} · {r.status}
                             {r.originalMarks != null ? ` · original ${r.originalMarks}` : ""}
                           </div>
-                          {r.reason && <p className="mt-1 text-xs text-ink-700/70">{r.reason}</p>}
+                          {r.reason && <p className="mt-1 text-xs text-ink-700/80">{r.reason}</p>}
                         </div>
                       </div>
                       <div className="grid sm:grid-cols-3 gap-2">
@@ -807,7 +807,7 @@ export default function BoardOps() {
                       <td>{p.label || "—"}</td>
                       <td>{p.status}</td>
                       <td>{p.createdBy?.name || "—"}</td>
-                      <td className="text-ink-700/75 text-xs">
+                      <td className="text-ink-700/80 text-xs">
                         {p.manifest?.subjectPaperScheduleCount ?? "—"} papers ·{" "}
                         {p.manifest?.approvedMarkCount ?? "—"} approved marks
                       </td>

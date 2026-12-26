@@ -268,7 +268,7 @@ export default function PlatformSchoolDetail() {
         title={school.name}
         subtitle={`${school.slug} · ${school.board || "No board set"}`}
         breadcrumb={
-          <div className="text-xs text-ink-700/55 mb-1">
+          <div className="text-xs text-ink-700/80 mb-1">
             <Link to="/platform/schools" className="hover:underline">
               Schools
             </Link>
@@ -283,7 +283,7 @@ export default function PlatformSchoolDetail() {
       />
       <div className="flex items-center gap-2 mb-4">
         <span className={statusClass(school.status)}>{school.status === "SUSPENDED" ? "Suspended" : "Active"}</span>
-        {school.pendingStaff > 0 && <span className="text-sm text-ink-700/70">{school.pendingStaff} pending staff</span>}
+        {school.pendingStaff > 0 && <span className="text-sm text-ink-700/80">{school.pendingStaff} pending staff</span>}
       </div>
       <div className="kpi-grid-lg mb-6">
         <Kpi label="Staff" value={school.staffCount} />
@@ -346,7 +346,7 @@ export default function PlatformSchoolDetail() {
                 <li key={user.id} className="py-2.5 flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="font-medium truncate">{user.name}</div>
-                    <div className="text-xs text-ink-700/60">
+                    <div className="text-xs text-ink-700/80">
                       {ROLE_LABEL[user.role] || user.role} · {user.email || user.schoolId || "—"} · {user.status}
                     </div>
                   </div>
@@ -360,7 +360,7 @@ export default function PlatformSchoolDetail() {
                   </button>
                 </li>
               ))}
-              {!school.staff?.length && <li className="text-sm text-ink-700/60">No staff yet.</li>}
+              {!school.staff?.length && <li className="text-sm text-ink-700/80">No staff yet.</li>}
             </ul>
           </section>
           <form className="card p-5 space-y-3" onSubmit={addPrincipal}>
@@ -401,7 +401,7 @@ export default function PlatformSchoolDetail() {
         <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
           <div>
             <h2 className="font-serif text-xl text-clay-800">Delete school data</h2>
-            <p className="text-sm text-ink-700/70 mt-1 max-w-2xl">
+            <p className="text-sm text-ink-700/80 mt-1 max-w-2xl">
               Remove selected operational data for this campus, or wipe everything including the school record.
               Dependent categories are cleared automatically. Download a backup first if you may need the data later.
             </p>
@@ -436,9 +436,9 @@ export default function PlatformSchoolDetail() {
                       <span className="min-w-0">
                         <span className="flex items-baseline justify-between gap-2">
                           <span className="font-medium text-ink-900">{cat.label}</span>
-                          <span className="text-xs font-mono text-ink-700/55 shrink-0">{cat.count}</span>
+                          <span className="text-xs font-mono text-ink-700/80 shrink-0">{cat.count}</span>
                         </span>
-                        <span className="block text-xs text-ink-700/65 mt-0.5">{cat.description}</span>
+                        <span className="block text-xs text-ink-700/80 mt-0.5">{cat.description}</span>
                       </span>
                     </label>
                   </li>
@@ -457,14 +457,14 @@ export default function PlatformSchoolDetail() {
                 />
                 <span>
                   Keep principal accounts when deleting staff
-                  <span className="block text-xs text-ink-700/60">Ignored if you permanently delete the school.</span>
+                  <span className="block text-xs text-ink-700/80">Ignored if you permanently delete the school.</span>
                 </span>
               </label>
               <label className="flex items-start gap-2">
                 <input type="checkbox" className="mt-1" checked={restorePeriods} onChange={(e) => setRestorePeriods(e.target.checked)} />
                 <span>
                   Restore default bell schedule after clearing timetables
-                  <span className="block text-xs text-ink-700/60">Recreates the standard period list when periods are emptied.</span>
+                  <span className="block text-xs text-ink-700/80">Recreates the standard period list when periods are emptied.</span>
                 </span>
               </label>
               <label className="flex items-start gap-2">
@@ -479,7 +479,7 @@ export default function PlatformSchoolDetail() {
                 />
                 <span className="text-clay-800 font-medium">
                   Permanently delete the school record
-                  <span className="block text-xs font-normal text-ink-700/65">
+                  <span className="block text-xs font-normal text-ink-700/80">
                     Wipes all campus data and removes the school from the platform.
                   </span>
                 </span>
@@ -529,7 +529,7 @@ export default function PlatformSchoolDetail() {
             </button>
 
             {lastDelete && !lastDelete.schoolDeleted && (
-              <p className="mt-3 text-sm text-ink-700/70" role="status">
+              <p className="mt-3 text-sm text-ink-700/80" role="status">
                 Last deletion removed {lastDelete.totalRows} row(s) across: {(lastDelete.categories || []).join(", ")}.
               </p>
             )}

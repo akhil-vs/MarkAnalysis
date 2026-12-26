@@ -51,7 +51,7 @@ function QuestionPreview({ paper, questions, onClose }) {
             <h2 id="question-preview-title" className="font-display text-xl text-ink-900">
               Questions read by AI
             </h2>
-            <p className="mt-1 text-sm text-ink-700/70">
+            <p className="mt-1 text-sm text-ink-700/80">
               {paper.subjectName} · class {paper.className}
               {questions.length ? ` · ${questions.length} questions · ${total} marks` : ""}
             </p>
@@ -72,7 +72,7 @@ function QuestionPreview({ paper, questions, onClose }) {
               <article key={question.id || question.label} className="rounded-xl border border-ink-900/10 bg-white/70 p-3 text-sm">
                 <p className="font-medium text-ink-900">
                   {question.label || "Question"}. {question.prompt}{" "}
-                  <span className="font-normal text-ink-700/60">({question.maxMarks} marks)</span>
+                  <span className="font-normal text-ink-700/80">({question.maxMarks} marks)</span>
                 </p>
                 {question.expectedAnswer && <p className="mt-2 text-ink-700/80">Expected: {question.expectedAnswer}</p>}
                 {!!points.length && (
@@ -457,7 +457,7 @@ export default function AnswerScripts() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl text-ink-900">Answer scripts</h1>
-          <p className="mt-1 max-w-2xl text-sm text-ink-700/75">
+          <p className="mt-1 max-w-2xl text-sm text-ink-700/80">
             Students use one link for this exam. The timetable decides which subject they can photograph, one paper at a time.
           </p>
         </div>
@@ -468,12 +468,12 @@ export default function AnswerScripts() {
           {error}
         </p>
       )}
-      {!examId && <p className="text-sm text-ink-700/70">Choose an exam to schedule upload or open scripts.</p>}
+      {!examId && <p className="text-sm text-ink-700/80">Choose an exam to schedule upload or open scripts.</p>}
 
       {overview?.canSchedule && examId && (
         <form className="card space-y-3 p-4" onSubmit={saveWindow}>
           <h2 className="text-lg font-medium">Student link</h2>
-          <p className="text-sm text-ink-700/70">
+          <p className="text-sm text-ink-700/80">
             Share one link for this exam. A student can upload only the subject that the exam timetable has on at that moment.
             {overview.window?.revokedAt ? " The link is closed." : ""} Paper times are read in the{" "}
             {String(overview.timeZone || "").replaceAll("_", " ")} time zone, which you can change in School profile.
@@ -544,7 +544,7 @@ export default function AnswerScripts() {
           </div>
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="text-ink-700/60">
+              <tr className="text-ink-700/80">
                 <th className="py-2 pr-3">Subject</th>
                 <th className="py-2 pr-3">Guide</th>
                 <th className="py-2 pr-3">Uploaded</th>
@@ -568,7 +568,7 @@ export default function AnswerScripts() {
               ))}
             </tbody>
           </table>
-          {!overview.papers.length && <p className="text-sm text-ink-700/70">No subjects are included in this exam yet.</p>}
+          {!overview.papers.length && <p className="text-sm text-ink-700/80">No subjects are included in this exam yet.</p>}
         </div>
       )}
 
@@ -582,7 +582,7 @@ export default function AnswerScripts() {
               Subject mark list
             </button>
           </div>
-          <p className="text-sm text-ink-700/70">
+          <p className="text-sm text-ink-700/80">
             Subject maximum {paper.maxMarks}. Question total {paper.schemeTotal || 0}. {paper.stateLabel}.
             {paper.locked ? " Marking has started, so the question paper is locked." : ""}
             {paper.aiError ? ` ${paper.aiError}` : ""}
@@ -692,7 +692,7 @@ export default function AnswerScripts() {
             <h2 className="text-lg font-medium">
               {script.student.name} · {script.subject.name}
             </h2>
-            <p className="text-sm text-ink-700/70">
+            <p className="text-sm text-ink-700/80">
               {script.teachers.length ? script.teachers.join(", ") : "No subject teacher is assigned for this class."}
             </p>
             {currentImage ? (
@@ -728,7 +728,7 @@ export default function AnswerScripts() {
             {(script.questions || []).map((question) => (
               <div key={question.id} className="rounded-xl border border-ink-900/10 p-3 text-sm">
                 <p className="font-medium">
-                  {question.label}. {question.prompt} <span className="text-ink-700/60">({question.maxMarks})</span>
+                  {question.label}. {question.prompt} <span className="text-ink-700/80">({question.maxMarks})</span>
                 </p>
                 {question.expectedAnswer && <p className="mt-2 text-ink-700/80">Expected: {question.expectedAnswer}</p>}
                 {!!question.markingPoints?.length && (
