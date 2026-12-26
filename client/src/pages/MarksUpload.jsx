@@ -174,6 +174,7 @@ export default function MarksUpload() {
             type="file"
             accept=".csv,.xlsx,.xls"
             aria-label="Marks file"
+            className="block w-full min-w-0 max-w-full"
             disabled={busy}
             onChange={(e) => {
               setFile(e.target.files?.[0] || null);
