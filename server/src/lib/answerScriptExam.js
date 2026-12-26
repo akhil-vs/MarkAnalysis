@@ -324,6 +324,43 @@ export function paperSummary(bundle, subject, user, now = new Date()) {
   };
 }
 
+/** Authorize a page from the script row, without loading the whole exam. */
+export async function canOpenAnswerScriptPage(user, script) {
+  if (!user || !script?.studentId || !script?.subjectId) return false;
+  const [student, subject] = await Promise.all([
+    prisma.student.findUnique({
+      where: { id: script.studentId },
+      select: {
+        id: true,
+        classSection: { select: { id: true, className: true, classTeacherId: true } },
+      },
+    }),
+    prisma.subject.findUnique({
+      where: { id: script.subjectId },
+      select: { id: true, className: true, isElective: true },
+    }),
+  ]);
+  if (!student?.classSection || !subject || student.classSection.className !== subject.className) return false;
+  if (subject.isElective) {
+    const enrolled = await prisma.studentSubjectEnrollment.findFirst({
+      where: { studentId: student.id, subjectId: subject.id },
+      select: { studentId: true },
+    });
+    if (!enrolled) return false;
+  }
+  const assignments = await prisma.teacherAssignment.findMany({
+    where: { classSectionId: student.classSection.id },
+    select: { userId: true, classSectionId: true, subjectId: true },
+  });
+  return sectionVisibleTo({
+    role: user.role,
+    userId: user.userId,
+    section: student.classSection,
+    assignments,
+    subjectId: script.subjectId,
+  });
+}
+
 export function publicWindow(bundle, now = new Date()) {
   const state = windowState(bundle.window, now);
   return {

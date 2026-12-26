@@ -161,9 +161,24 @@ describe("API published results", { skip: hasDb ? false : "DATABASE_URL not set"
         body.append("file", new Blob([csv], { type: "text/csv" }), "marks.csv");
         return school.as(coordinator, "/api/marks/upload", { method: "POST", body });
       };
+      const locked = await upload(`Roll No,Physics lab (max 70)\n${pupil.rollNo},50\n`);
+      assert.equal(locked.status, 409, locked.text);
+      assert.deepEqual(await parts(), [42, 25]);
+      await school.inTenant(() =>
+        prisma.mark.updateMany({
+          where: { studentId: pupil.id, examId: exam.id },
+          data: { status: "DRAFT" },
+        })
+      );
       const theoryOnly = await upload(`Roll No,Physics lab (max 70)\n${pupil.rollNo},50\n`);
       assert.equal(theoryOnly.status, 200, theoryOnly.text);
       assert.deepEqual(await parts(), [50, 25]);
+      await school.inTenant(() =>
+        prisma.mark.updateMany({
+          where: { studentId: pupil.id, examId: exam.id },
+          data: { status: "DRAFT" },
+        })
+      );
       await upload(`Roll No,Physics lab (max 70),Physics lab practical (max 30)\n${pupil.rollNo},51,28\n`);
       assert.deepEqual(await parts(), [51, 28]);
       const tooHigh = await upload(`Roll No,Physics lab practical (max 30)\n${pupil.rollNo},31\n`);

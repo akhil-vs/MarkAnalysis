@@ -188,13 +188,19 @@ Training plans, lesson observations, appraisals, and certificates. Leadership ca
 
 ---
 
-## 6. Parent / student portal
+## 6. Answer scripts
+
+Set the school time zone on School profile so paper times match local clocks. The exam co-ordinator shares the student upload link from **Answer scripts**. Closing that link stops uploads immediately, including students who already signed in.
+
+---
+
+## 7. Parent / student portal
 
 From **Records** (students / exam context), leadership can **issue a portal link** for a student and exam. Parents open `/portal` with that link to see **approved** marks for that exam only.
 
 ---
 
-## 7. Notify teachers
+## 8. Notify teachers
 
 Send in-app notices from:
 
@@ -207,13 +213,13 @@ Teachers see notices in the bell and on their dashboard, with links into the rel
 
 ---
 
-## 8. Your profile
+## 9. Your profile
 
 Under **Account → Profile**: update name/email details, change password, and enable **MFA** (TOTP). Keep recovery codes safe.
 
 ---
 
-## 9. Typical principal checklist (per exam)
+## 10. Typical principal checklist (per exam)
 
 1. Confirm subjects (including practical max / electives), max marks, roll, photos, included classes, and paper dates in **Records**.
 2. Lock consolidation max marks when ready.
@@ -228,7 +234,7 @@ Under **Account → Profile**: update name/email details, change password, and e
 
 ---
 
-## 10. Principal-only capabilities
+## 11. Principal-only capabilities
 
 Compared with the exam co-ordinator, only the principal can:
 

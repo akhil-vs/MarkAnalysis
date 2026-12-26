@@ -11,6 +11,7 @@ This platform stores **student and staff personal data** (names, emails, dates o
 | Student photos | Staff with Student photos feature | Binary in DB (or filesystem keys when `BLOB_STORAGE=filesystem`); **omitted from platform backups** |
 | Guardian email / phone / name, date of birth, admission number | Staff (scoped) | **Omitted from platform JSON backups**, along with marks and photos |
 | Parent portal | Holder of issued link token | Read-only approved marks. Links expire within 90 days (30 by default) |
+| Answer-script photos | Subject teachers and school leadership | Stored with the school. Student photos are not sent to OpenAI |
 | Question papers | Staff who schedule papers, and OpenAI when the school has opted in | Off by default. A principal turns on question-paper reading on School profile. The paper is then sent to OpenAI to draft the question list |
 | School pilot requests | Platform admin | Contact name, email, phone, school details from `/request-pilot` |
 

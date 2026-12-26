@@ -144,8 +144,8 @@ export async function extractPdfText(bytes) {
     }
     const text = pages.join("\n\n").trim();
     if (text.length >= 40) return text;
-  } catch {
-    // Fall through to the literal extractor.
+  } catch (error) {
+    console.error("Question-paper PDF text extract failed:", error?.message || error);
   }
   const literal = extractPdfLiteralText(buf);
   if (literal.trim().length >= 40) return literal.trim();
@@ -238,7 +238,7 @@ export async function readQuestionPaper({
           { role: "user", content },
         ],
       }),
-      signal: AbortSignal.timeout(50000),
+      signal: AbortSignal.timeout(25000),
     });
   } catch (error) {
     if (error instanceof QuestionPaperReadError) throw error;

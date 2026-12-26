@@ -2234,6 +2234,7 @@ export async function ensureAnswerScriptsSchema() {
   const hasWindow = await tableExists("AnswerScriptWindow");
   if (hasWindow) {
     await ensureAnswerScriptAuditActions();
+    await ensureSchoolWidePaperScheduleUnique();
     return;
   }
   await applyStatements(ANSWER_SCRIPT_ENUM_STATEMENTS);
@@ -2246,6 +2247,24 @@ export async function ensureAnswerScriptsSchema() {
     }
   }
   await ensureAnswerScriptAuditActions();
+  await ensureSchoolWidePaperScheduleUnique();
+}
+
+/** Postgres treats NULL class names as distinct, so school-wide rows need their own unique index. */
+export async function ensureSchoolWidePaperScheduleUnique() {
+  if (!(await tableExists("ExamPaperSchedule"))) return;
+  await applyStatements([
+    `DELETE FROM "ExamPaperSchedule" a
+      USING "ExamPaperSchedule" b
+      WHERE a."className" IS NULL
+        AND b."className" IS NULL
+        AND a."examId" = b."examId"
+        AND a."subjectId" = b."subjectId"
+        AND a.id > b.id`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS "ExamPaperSchedule_examId_subjectId_schoolwide_key"
+      ON "ExamPaperSchedule" ("examId", "subjectId")
+      WHERE "className" IS NULL`,
+  ]);
 }
 
 export async function ensurePendingSchema() {
@@ -2271,6 +2290,7 @@ export async function ensurePendingSchema() {
         await ensureSchoolTimeZoneColumn();
         await ensureUserWorkspaceColumn();
         await ensurePerformanceIndexes();
+        await ensureSchoolWidePaperScheduleUnique();
         await ensureTeacherLeaveSchema();
         await ensurePilotRequestsSchema();
         await ensureMarkAccessKindUnique();

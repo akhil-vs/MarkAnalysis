@@ -235,6 +235,15 @@ marksRouter.put("/", writeLimit, requireFeature("marks"), async (req, res) => {
   const subjectMap = new Map(subjects.map((s) => [s.id, s]));
   const markMap = new Map(existingMarks.map((m) => [`${m.studentId}:${m.subjectId}`, m]));
 
+  if (
+    req.user.role !== "TEACHER" &&
+    uniqueEntries.some((entry) => isLockedMarkStatus(markMap.get(`${entry.studentId}:${entry.subjectId}`)?.status))
+  ) {
+    return res.status(409).json({
+      error: "Submitted or approved marks can only change through Moderate, with a reason.",
+    });
+  }
+
   const electiveSubjectIds = subjects.filter((s) => s.isElective).map((s) => s.id);
   const enrollmentKeys = electiveSubjectIds.length
     ? enrollmentKeySet(
@@ -575,6 +584,17 @@ marksRouter.post("/upload", uploadLimit, requireFeature("upload"), upload.single
 
   // Leadership bulk upload publishes immediately so totals/ranks/averages appear
   // on mark lists and analytics. Teachers still commit drafts and submit later.
+  if (isLeadership(req.user.role)) {
+    for (const item of valid) {
+      const existing = existingByKey.get(`${item.student.id}:${item.subject.id}`);
+      if (isLockedMarkStatus(existing?.status)) {
+        return res.status(409).json({
+          error: "Submitted or approved marks can only change through Moderate, with a reason.",
+        });
+      }
+    }
+  }
+
   const markStatus = isLeadership(req.user.role) ? "APPROVED" : "DRAFT";
 
   await applyMarkPlans(prisma, {

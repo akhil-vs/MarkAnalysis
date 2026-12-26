@@ -36,6 +36,18 @@ function relativeFromKey(key) {
   return String(key).slice(FS_PREFIX.length);
 }
 
+/** Resolve a stored key only when the file stays inside the blob root. */
+export function containedBlobPath(root, storageKey) {
+  if (!root || !isFilesystemBlobKey(storageKey)) return null;
+  const relative = relativeFromKey(storageKey);
+  if (!relative || relative.includes("\0")) return null;
+  const base = path.resolve(root);
+  const abs = path.resolve(base, relative);
+  const prefix = base.endsWith(path.sep) ? base : `${base}${path.sep}`;
+  if (abs !== base && !abs.startsWith(prefix)) return null;
+  return abs;
+}
+
 /**
  * Persist a blob. Returns { bytes, storageKey }.
  * - database mode: bytes set, storageKey null
@@ -91,14 +103,16 @@ export async function getBlob({ bytes, storageKey, env = process.env } = {}) {
     // Still allow reading absolute path under configured root if present
     const root = String(env.BLOB_STORAGE_PATH || "").trim();
     if (!root) return null;
-    const abs = path.join(path.resolve(root), relativeFromKey(storageKey));
+    const abs = containedBlobPath(root, storageKey);
+    if (!abs) return null;
     try {
       return await readFile(abs);
     } catch {
       return null;
     }
   }
-  const abs = path.join(cfg.root, relativeFromKey(storageKey));
+  const abs = containedBlobPath(cfg.root, storageKey);
+  if (!abs) return null;
   try {
     return await readFile(abs);
   } catch {
@@ -111,7 +125,8 @@ export async function deleteBlob(storageKey, env = process.env) {
   if (!isFilesystemBlobKey(storageKey)) return;
   const root = String(env.BLOB_STORAGE_PATH || "").trim();
   if (!root) return;
-  const abs = path.join(path.resolve(root), relativeFromKey(storageKey));
+  const abs = containedBlobPath(root, storageKey);
+  if (!abs) return;
   try {
     await unlink(abs);
   } catch {

@@ -164,15 +164,17 @@ export async function restoreBackup(document, { schoolId, mode = "merge" } = {})
     throw err;
   }
 
-  const tenant = (document.tenants || []).find((t) => t.school?.id === schoolId || t.school?.slug);
-  if (!tenant?.school) {
-    const err = new Error("Backup does not include this school");
-    err.status = 404;
-    throw err;
-  }
-
   return runWithoutTenant(async () => {
     const existing = await prisma.school.findUnique({ where: { id: schoolId } });
+    const tenants = document.tenants || [];
+    const tenant =
+      tenants.find((t) => t.school?.id === schoolId) ||
+      tenants.find((t) => existing?.slug && t.school?.slug === existing.slug);
+    if (!tenant?.school) {
+      const err = new Error("Backup does not include this school");
+      err.status = 404;
+      throw err;
+    }
     if (!existing) {
       const err = new Error("School not found");
       err.status = 404;

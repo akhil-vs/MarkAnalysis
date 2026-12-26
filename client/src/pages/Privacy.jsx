@@ -13,7 +13,7 @@ const SECTIONS = [
   },
   {
     title: "Question papers and OpenAI",
-    body: "A school can turn on question-paper reading. When it is on, the uploaded question paper is sent to OpenAI so staff can review a draft question list. It is off until the principal turns it on, and staff can still type the questions themselves.",
+    body: "Students can upload photos of handwritten answer scripts. Those photos stay with the school and are not sent to OpenAI. A school can turn on question-paper reading. When it is on, the uploaded question paper is sent to OpenAI so staff can review a draft question list. It is off until the principal turns it on, and staff can still type the questions themselves.",
   },
   {
     title: "School control",

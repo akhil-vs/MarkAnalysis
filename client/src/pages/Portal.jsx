@@ -8,11 +8,9 @@ const PORTAL_SESSION_KEY = "sma_portal_token";
 function takePortalTokenFromLocation() {
   if (typeof window === "undefined") return "";
   const hash = new URLSearchParams(String(window.location.hash || "").replace(/^#/, ""));
-  const query = new URLSearchParams(window.location.search);
-  const token = hash.get("t") || query.get("t") || "";
-  if (token || hash.has("t") || query.has("t")) {
+  const token = hash.get("t") || "";
+  if (token || hash.has("t")) {
     const url = new URL(window.location.href);
-    url.searchParams.delete("t");
     url.hash = "";
     window.history.replaceState({}, "", `${url.pathname}${url.search}`);
   }

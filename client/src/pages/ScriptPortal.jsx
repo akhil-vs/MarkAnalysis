@@ -13,8 +13,7 @@ const LINK_KEY = "sma_script_link";
 function takeToken() {
   if (typeof window === "undefined") return "";
   const hash = new URLSearchParams(String(window.location.hash || "").replace(/^#/, ""));
-  const query = new URLSearchParams(window.location.search);
-  const token = hash.get("t") || query.get("t") || "";
+  const token = hash.get("t") || "";
   if (token) {
     // Store before clearing the URL. React Strict Mode mounts twice in development,
     // and the second mount would otherwise find the hash already removed.
@@ -33,6 +32,31 @@ function formatWhen(iso) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
   return formatDateTime(date);
+}
+
+function PageThumb({ pageId, token, label }) {
+  const [src, setSrc] = useState("");
+  useEffect(() => {
+    let objectUrl = "";
+    let cancelled = false;
+    fetch(`/api/script-portal/pages/${pageId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      credentials: "omit",
+    })
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (!blob || cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setSrc(objectUrl);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [pageId, token]);
+  if (!src) return <span className="inline-block h-16 w-12 rounded bg-ink-900/5" aria-hidden="true" />;
+  return <img src={src} alt={label} className="h-16 w-12 rounded object-cover" />;
 }
 
 async function portalFetch(path, { method = "GET", body, token, form } = {}) {
@@ -134,7 +158,7 @@ export default function ScriptPortal() {
 
   async function upload(subject, fileList) {
     const files = [...fileList];
-    if (!files.length) return;
+    if (!files.length || uploading) return;
     setError("");
     setNotice("");
     for (let index = 0; index < files.length; index += 1) {
@@ -373,7 +397,7 @@ export default function ScriptPortal() {
               </button>
             </div>
             {subjects.map((subject) => {
-              const locked = subject.state !== "open" || subject.marked || Boolean(subject.submittedAt);
+              const locked = subject.state !== "open" || subject.marked || Boolean(subject.submittedAt) || Boolean(uploading);
               return (
               <section key={subject.subjectId} className="rounded-2xl border border-ink-900/10 bg-white/80 p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -397,6 +421,7 @@ export default function ScriptPortal() {
                 <ol className="mt-3 space-y-2">
                   {subject.pages.map((page, index) => (
                     <li key={page.id} className="flex flex-wrap items-center gap-2 text-sm">
+                      <PageThumb pageId={page.id} token={session} label={`Page ${index + 1} of ${subject.name}`} />
                       <span>Page {index + 1}</span>
                       <button className="btn-ghost min-w-[2.75rem] px-2 text-xs" type="button" onClick={() => movePage(page.id, "up")} disabled={locked}>
                         Up
@@ -417,6 +442,7 @@ export default function ScriptPortal() {
                       className="sr-only"
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
+                      capture="environment"
                       multiple
                       disabled={locked}
                       onChange={(event) => {

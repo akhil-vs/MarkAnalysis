@@ -89,7 +89,13 @@ Do not ask for late access unless a genuine correction is needed — grants are 
 
 ---
 
-## 4. Consolidated lists (class teachers)
+## 4. Answer scripts
+
+Open **Answer scripts** for the working exam. You can open scripts for the classes and subjects you teach, enter a mark for each confirmed question, and copy a finished total to a draft register. Submitted or approved register marks cannot be overwritten from the script.
+
+---
+
+## 5. Consolidated lists (class teachers)
 
 `Marks → Consolidated lists` appears when you are class teacher of at least one section.
 
@@ -97,7 +103,7 @@ Do not ask for late access unless a genuine correction is needed — grants are 
 2. You only see the list when **every subject register** for that section is fully **approved**. Incomplete divisions are not shown to class teachers.
 3. Download Excel or PDF for your section’s official list once it is ready.
 
-## 4. Class teacher — inbox and consolidated lists
+## 6. Class teacher — inbox and consolidated lists
 
 If you are the **class teacher** for a section:
 
@@ -109,13 +115,13 @@ Leadership can preview incomplete lists; class teachers cannot.
 
 ---
 
-## 5. Hall tickets and student photos
+## 7. Hall tickets and student photos
 
-### 5.1 Hall tickets
+### 7.1 Hall tickets
 
 `Marks → Hall tickets` — teachers can **view and download** tickets for their classes (**Download PDF**). Each ticket lists every subject that student sits, and the button shows how many complete tickets fit on one A4 page. Principals and co-ordinators create and edit batch details (venue, instructions, **Print student photos when available**). If a PDF will not download, ask leadership to set each paper’s date and start time under Today → Exams (or copy a completed class timetable onto the other classes).
 
-### 5.2 Student photos
+### 7.2 Student photos
 
 `Marks → Student photos` — upload and clear passport-style photos for students in **classes you are assigned to**. Photos appear on hall tickets when printing is enabled.
 
@@ -127,7 +133,7 @@ Leadership can update any student. Keep photos current before printing hall tick
 
 ---
 
-## 6. Insights (your lens)
+## 8. Insights (your lens)
 
 Under **Insights → Marks analysis** teachers typically use:
 
@@ -140,13 +146,13 @@ School-wide subject/teacher leaderboards, Compare, and Deep insights are leaders
 
 ---
 
-## 7. CPD
+## 9. CPD
 
 If Continuing Professional Development is enabled for the school, open **CPD** to see **your** training plans, observations, appraisals, and certificates. Leadership records observations and appraisals against your file.
 
 ---
 
-## 8. Profile and security
+## 10. Profile and security
 
 **Account → Profile**:
 
@@ -156,7 +162,7 @@ If Continuing Professional Development is enabled for the school, open **CPD** t
 
 ---
 
-## 9. Typical teacher checklist (per exam)
+## 11. Typical teacher checklist (per exam)
 
 1. Confirm your assigned papers on the Teacher desk.
 2. Enter or bulk-upload marks (including **Th** / **Pr** where used); save drafts as you go.
@@ -170,7 +176,7 @@ If Continuing Professional Development is enabled for the school, open **CPD** t
 
 ---
 
-## 10. What teachers cannot do
+## 12. What teachers cannot do
 
 Teachers do not:
 

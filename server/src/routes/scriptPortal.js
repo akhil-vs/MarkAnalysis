@@ -71,6 +71,7 @@ function signStudent(session) {
       examId: session.examId,
       studentId: session.studentId,
       windowId: session.windowId,
+      tokenHash: session.tokenHash,
     },
     process.env.JWT_SECRET,
     { algorithm: "HS256", expiresIn: "2h" }
@@ -100,6 +101,13 @@ async function portalAuth(req, res, next) {
       if (!bundle?.window || bundle.window.id !== payload.windowId || !student) {
         return res.status(401).json({ error: "This upload session is not valid. Enter your details again." });
       }
+      if (!payload.tokenHash || payload.tokenHash !== bundle.window.tokenHash) {
+        return res.status(401).json({ error: "This upload session is not valid. Enter your details again." });
+      }
+      const view = publicWindow(bundle);
+      if (view.state !== "open") {
+        return res.status(403).json({ error: view.error || "Upload is not open.", portal: view });
+      }
       req.scriptPortal = { bundle, student };
       next();
     } catch (error) {
@@ -110,13 +118,17 @@ async function portalAuth(req, res, next) {
 
 function portalLinkView(bundle) {
   const view = publicWindow(bundle);
-  if (view.state === "missing" || view.state === "revoked" || view.state === "invalid") return view;
+  if (view.state !== "open") return view;
   return {
     ...view,
-    state: "open",
     label: "One exam link. Only the subject on the timetable can be uploaded.",
-    error: null,
   };
+}
+
+function portalWritable(bundle) {
+  const view = publicWindow(bundle);
+  if (view.state === "open") return null;
+  return { status: 403, error: view.error || "Upload is not open.", portal: view };
 }
 
 function closedSubjectView(active) {
@@ -202,13 +214,13 @@ scriptPortalRouter.post("/meta", portalLimit, async (req, res) => {
       select: { name: true },
     });
     const view = portalLinkView(bundle);
-    const openEnough = view.state === "open" || view.state === "scheduled";
     return {
       ...view,
       schoolName: school?.name || "",
-      sections: openEnough
-        ? bundle.sections.map((section) => ({ className: section.className, section: section.section }))
-        : [],
+      sections:
+        view.state === "open" || view.state === "scheduled"
+          ? bundle.sections.map((section) => ({ className: section.className, section: section.section }))
+          : [],
     };
   });
   if (!payload) return res.status(404).json({ error: "This exam is no longer available." });
@@ -242,6 +254,7 @@ scriptPortalRouter.post("/session", portalLimit, async (req, res) => {
       examId: row.examId,
       studentId: student.id,
       windowId: row.id,
+      tokenHash: row.tokenHash,
     });
     return {
       status: 200,
@@ -263,7 +276,14 @@ scriptPortalRouter.post("/session", portalLimit, async (req, res) => {
   return res.status(result.status).json({ error: result.error, portal: result.portal });
 });
 
-scriptPortalRouter.get("/me", portalAuth, async (req, res) => {
+const portalWriteLimit = rateLimit({
+  name: "script-portal-write",
+  windowMs: 15 * 60 * 1000,
+  max: 180,
+  message: "Too many upload attempts. Wait a few minutes and try again.",
+});
+
+scriptPortalRouter.get("/me", portalAuth, portalWriteLimit, async (req, res) => {
   const { bundle, student } = req.scriptPortal;
   res.json({
     student: {
@@ -297,8 +317,10 @@ async function scriptMarkCount(scriptId) {
   return prisma.answerScriptMark.count({ where: { scriptId } });
 }
 
-scriptPortalRouter.post("/pages", portalAuth, upload.array("files", 6), async (req, res) => {
+scriptPortalRouter.post("/pages", portalAuth, portalWriteLimit, upload.array("files", 6), async (req, res) => {
   const { bundle, student } = req.scriptPortal;
+  const closed = portalWritable(bundle);
+  if (closed) return res.status(closed.status).json({ error: closed.error, portal: closed.portal });
   const checked = await subjectForStudent(bundle, student, String(req.body?.subjectId || ""));
   if (checked.error) return res.status(checked.status).json({ error: checked.error });
   const gate = timetableAllows(bundle, student, checked.subject.id);
@@ -328,43 +350,60 @@ scriptPortalRouter.post("/pages", portalAuth, upload.array("files", 6), async (r
       error: "Your teacher has already started marking this script. Ask the exam co-ordinator if you need to replace it.",
     });
   }
-  const existingCount = await prisma.answerScriptPage.count({ where: { scriptId: script.id } });
-  if (existingCount + files.length > MAX_SCRIPT_PAGES) {
-    return res.status(400).json({
-      error: `A script can have at most ${MAX_SCRIPT_PAGES} photos. Remove a page before adding another.`,
-    });
-  }
-  let sort = existingCount;
-  const saved = [];
+  const prepared = [];
   for (const file of files) {
     const image = studentImageError(file.buffer, file.mimetype);
     if (image.error) return res.status(400).json({ error: image.error });
-    const stored = await putBlob({
-      kind: "answer-script",
-      tenantId: bundle.window.tenantId,
-      entityId: script.id,
-      bytes: file.buffer,
-      mimeType: image.mime,
+    prepared.push({ file, mime: image.mime });
+  }
+  let saved;
+  try {
+    saved = await prisma.$transaction(async (tx) => {
+    const existingCount = await tx.answerScriptPage.count({ where: { scriptId: script.id } });
+    if (existingCount + prepared.length > MAX_SCRIPT_PAGES) {
+      const error = new Error(
+        `A script can have at most ${MAX_SCRIPT_PAGES} photos. Remove a page before adding another.`
+      );
+      error.status = 400;
+      throw error;
+    }
+    const pages = [];
+    let sort = existingCount;
+    for (const item of prepared) {
+      const stored = await putBlob({
+        kind: "answer-script",
+        tenantId: bundle.window.tenantId,
+        entityId: script.id,
+        bytes: item.file.buffer,
+        mimeType: item.mime,
+      });
+      const page = await tx.answerScriptPage.create({
+        data: {
+          scriptId: script.id,
+          sortOrder: sort,
+          mimeType: item.mime,
+          byteSize: item.file.buffer.length,
+          bytes: stored.bytes,
+          storageKey: stored.storageKey,
+        },
+        select: { id: true, sortOrder: true, mimeType: true },
+      });
+      sort += 1;
+      pages.push(page);
+    }
+    return pages;
     });
-    const page = await prisma.answerScriptPage.create({
-      data: {
-        scriptId: script.id,
-        sortOrder: sort,
-        mimeType: image.mime,
-        byteSize: file.buffer.length,
-        bytes: stored.bytes,
-        storageKey: stored.storageKey,
-      },
-      select: { id: true, sortOrder: true, mimeType: true },
-    });
-    sort += 1;
-    saved.push(page);
+  } catch (error) {
+    if (error.status === 400) return res.status(400).json({ error: error.message });
+    throw error;
   }
   res.status(201).json({ scriptId: script.id, pages: saved });
 });
 
-scriptPortalRouter.delete("/pages/:pageId", portalAuth, async (req, res) => {
+scriptPortalRouter.delete("/pages/:pageId", portalAuth, portalWriteLimit, async (req, res) => {
   const { bundle, student } = req.scriptPortal;
+  const closed = portalWritable(bundle);
+  if (closed) return res.status(closed.status).json({ error: closed.error, portal: closed.portal });
   const page = await prisma.answerScriptPage.findUnique({ where: { id: req.params.pageId } });
   if (!page) return res.status(404).json({ error: "That page was not found." });
   const script = await prisma.answerScript.findUnique({ where: { id: page.scriptId } });
@@ -389,8 +428,10 @@ scriptPortalRouter.delete("/pages/:pageId", portalAuth, async (req, res) => {
   res.json({ ok: true, pageCount: left, subjectName: subject?.name || "" });
 });
 
-scriptPortalRouter.post("/pages/:pageId/move", portalAuth, async (req, res) => {
+scriptPortalRouter.post("/pages/:pageId/move", portalAuth, portalWriteLimit, async (req, res) => {
   const { bundle, student } = req.scriptPortal;
+  const closed = portalWritable(bundle);
+  if (closed) return res.status(closed.status).json({ error: closed.error, portal: closed.portal });
   const page = await prisma.answerScriptPage.findUnique({ where: { id: req.params.pageId } });
   if (!page) return res.status(404).json({ error: "That page was not found." });
   const script = await prisma.answerScript.findUnique({ where: { id: page.scriptId } });
@@ -412,14 +453,16 @@ scriptPortalRouter.post("/pages/:pageId/move", portalAuth, async (req, res) => {
   const order = pages.map((row) => row.id);
   const [moved] = order.splice(index, 1);
   order.splice(next, 0, moved);
-  for (let sortOrder = 0; sortOrder < order.length; sortOrder += 1) {
-    await prisma.answerScriptPage.update({ where: { id: order[sortOrder] }, data: { sortOrder } });
-  }
+  await prisma.$transaction(
+    order.map((id, sortOrder) => prisma.answerScriptPage.update({ where: { id }, data: { sortOrder } }))
+  );
   res.json({ ok: true, pageIds: order });
 });
 
-scriptPortalRouter.post("/submit", portalAuth, async (req, res) => {
+scriptPortalRouter.post("/submit", portalAuth, portalWriteLimit, async (req, res) => {
   const { bundle, student } = req.scriptPortal;
+  const closed = portalWritable(bundle);
+  if (closed) return res.status(closed.status).json({ error: closed.error, portal: closed.portal });
   const checked = await subjectForStudent(bundle, student, String(req.body?.subjectId || ""));
   if (checked.error) return res.status(checked.status).json({ error: checked.error });
   const gate = timetableAllows(bundle, student, checked.subject.id);
@@ -456,7 +499,7 @@ scriptPortalRouter.post("/submit", portalAuth, async (req, res) => {
   });
 });
 
-scriptPortalRouter.get("/pages/:pageId", portalAuth, async (req, res) => {
+scriptPortalRouter.get("/pages/:pageId", portalAuth, portalWriteLimit, async (req, res) => {
   const { bundle, student } = req.scriptPortal;
   const page = await prisma.answerScriptPage.findUnique({ where: { id: req.params.pageId } });
   if (!page) return res.status(404).json({ error: "That page was not found." });

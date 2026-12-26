@@ -1529,7 +1529,7 @@ function PermissionsModal({ user, onClose }) {
         ];
 
   return (
-    <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 sm:p-4 z-20">
+    <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 pb-16 sm:p-4 lg:pb-4 z-[300]">
       <div className="card w-full max-w-md rounded-b-none sm:rounded-xl p-5 safe-pb">
         <h3 className="font-serif text-xl mb-1">Permissions — {user.name}</h3>
         <p className="text-sm text-ink-700/80 mb-3">
@@ -1623,7 +1623,7 @@ function RoleAccessModal({ roles, featureCatalog, optionalModules, initialRoleId
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 sm:p-4 z-20">
+    <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 pb-16 sm:p-4 lg:pb-4 z-[300]">
       <div
         className="card w-full max-w-2xl max-h-[92vh] overflow-hidden rounded-b-none sm:rounded-xl flex flex-col safe-pb"
         role="dialog"
@@ -1738,7 +1738,7 @@ function RoleAccessModal({ roles, featureCatalog, optionalModules, initialRoleId
 function DeleteBlockedModal({ user, busy, onClose, onTransfer, onClear }) {
   const paperCount = (user.assignments || []).length;
   return (
-    <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 sm:p-4 z-20">
+    <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 pb-16 sm:p-4 lg:pb-4 z-[300]">
       <div className="card w-full max-w-md rounded-b-none sm:rounded-xl p-5 safe-pb" role="dialog" aria-modal="true">
         <h3 className="font-serif text-xl mb-1">Cannot deactivate yet</h3>
         <p className="text-sm text-ink-700/80 mb-4">
@@ -1820,7 +1820,7 @@ function TransferModal({ user, actorRole, onClose, onTransfer }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 sm:p-4 z-20">
+    <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 pb-16 sm:p-4 lg:pb-4 z-[300]">
       <form
         className="card w-full max-w-md rounded-b-none sm:rounded-xl p-5 safe-pb"
         onSubmit={save}
@@ -1956,7 +1956,7 @@ function AssignModal({ user, classes, subjects, onClose, onSave }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 sm:p-4 z-20">
+    <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 pb-16 sm:p-4 lg:pb-4 z-[300]">
       <div className="card w-full max-w-lg rounded-b-none sm:rounded-xl p-5 max-h-[92dvh] overflow-y-auto safe-pb">
         <h3 className="font-serif text-xl mb-3">Assign {user.name}</h3>
         <div className="space-y-2 max-h-80 overflow-auto">
@@ -2034,7 +2034,7 @@ function ResetPasswordModal({ user, onClose, onDone }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 sm:p-4 z-20">
+    <div className="fixed inset-0 bg-ink-950/40 flex items-end sm:items-center justify-center p-0 pb-16 sm:p-4 lg:pb-4 z-[300]">
       <form className="card w-full max-w-md rounded-b-none sm:rounded-xl p-5 space-y-3 safe-pb" onSubmit={save}>
         <h3 className="font-serif text-xl">Reset password for {user.name}</h3>
         <p className="text-sm text-ink-700/80">They can change it again from their profile after signing in.</p>

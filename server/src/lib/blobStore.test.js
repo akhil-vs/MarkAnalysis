@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { blobStorageMode, deleteBlob, getBlob, putBlob } from "./blobStore.js";
+import { blobStorageMode, containedBlobPath, deleteBlob, getBlob, putBlob } from "./blobStore.js";
 
 describe("blobStore", () => {
   it("defaults to database mode", () => {
@@ -35,5 +35,13 @@ describe("blobStore", () => {
     } finally {
       await rm(root, { recursive: true, force: true });
     }
+  });
+
+  it("refuses a storage key that walks out of the blob root", () => {
+    assert.equal(containedBlobPath("/var/lib/sma-blobs", "fs:v1:../secret"), null);
+    assert.match(
+      containedBlobPath("/var/lib/sma-blobs", "fs:v1:photo/sch1/page.png") || "",
+      /photo\/sch1\/page\.png$/
+    );
   });
 });

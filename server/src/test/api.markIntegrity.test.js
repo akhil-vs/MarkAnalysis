@@ -87,6 +87,20 @@ describe("API mark integrity", { skip: hasDb ? false : "DATABASE_URL not set" },
       assert.equal(cleared.subject.name, "Biology");
     });
 
+    it("stops a coordinator rewriting an approved mark", async () => {
+      const coordinator = await school.makeStaff({ role: "EXAM_COORDINATOR" });
+      const saved = await save(coordinator, exam, [cell(pupil, subject, 48, { practicalMarks: "20" })]);
+      assert.equal(saved.status, 200, saved.text);
+      const mark = await markOf(pupil, exam);
+      await school.inTenant(() => prisma.mark.update({ where: { id: mark.id }, data: { status: "APPROVED" } }));
+      const rewritten = await save(coordinator, exam, [cell(pupil, subject, 11, { practicalMarks: "20" })]);
+      assert.equal(rewritten.status, 409, rewritten.text);
+      assert.match(rewritten.json.error, /Moderate/);
+      const unchanged = await markOf(pupil, exam);
+      assert.equal(unchanged.status, "APPROVED");
+      assert.equal(unchanged.marksObtained, 48);
+    });
+
     it("never saves a mark without its audit row", async () => {
       const other = await school.makePupil(cls);
       const parsed = { outcome: "SCORED", marksObtained: 50, practicalMarks: null };
