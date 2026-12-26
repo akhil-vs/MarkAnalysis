@@ -4,6 +4,7 @@
 
 - **Source of truth:** `server/src/prisma/contract.prisma` + `server/migrations/app/*`
 - Prefer `npx prisma db migrate --advance-ref db` (CI workflow **Migrate database**, API boot, Docker). An empty database is built by that same command. CI runs `npm run db:check-migrate`, which migrates an empty database, checks it against the contract, and asks the API for deep health.
+- **Migrate database** runs after **CI** succeeds on `main`, and only for the commit CI checked. It fails if the `DATABASE_URL` secret is unset, then verifies the schema.
 - A migration must also succeed on a database the start-up catch-up reached first. Operations that fail when the object already exists belong in `server/migrations/migrationOps.ts`.
 - Embedded catch-up (`ensurePendingSchema` in `ensureSchema.js`) is a **fallback only**:
   - Runs on Vercel cold start by default (cold-start budget; **not** a substitute for CI migrate)
@@ -13,6 +14,14 @@
   - Production SoT remains the **Migrate database** GitHub Action / Docker migrate step — do not rely on ensure alone for new columns
 - Do not edit legacy `server/prisma/schema.prisma` / `server/prisma/migrations/*` for new work.
 - Interactive Prisma `$transaction` clients are wrapped with the same tenant proxy as the root client.
+
+## Release checks
+
+Production must not move forward when a required check fails. These settings live outside the repository:
+
+1. GitHub Actions secret `DATABASE_URL` — the production Postgres URL. Without it, **Migrate database** fails.
+2. Branch protection on `main` — require the CI jobs `test`, `lint`, `api-integration`, and `e2e` before merge.
+3. Vercel Deployment Checks — hold the production deployment until **CI** and **Migrate database** succeed. Until that is on, Vercel can publish a commit whose checks failed.
 
 ## Auth & security
 

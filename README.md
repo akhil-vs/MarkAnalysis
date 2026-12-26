@@ -202,7 +202,7 @@ The **working week** (5 or 6 school days) and **bell schedule** (period names, s
 
 Leadership can also add or remove teaching periods on a teacher’s full timetable page. Grant **Leave approval** and **Assign substitutes** under **Staff → Role access** for vice principals, supervisors, and coordinators.
 
-Deployments generate the Prisma client on Vercel build. **Migrations are the source of truth** (GitHub Actions workflow **Migrate database** when `secrets.DATABASE_URL` is set, or Docker/`prisma db migrate` on long-lived hosts).
+Deployments generate the Prisma client on Vercel build. **Migrations are the source of truth** (GitHub Actions workflow **Migrate database** after CI succeeds on `main`, when `secrets.DATABASE_URL` is set, or Docker/`prisma db migrate` on long-lived hosts). Production deploys should wait for those checks; see `docs/ENGINEERING.md`.
 
 On Vercel cold start the API **does not** spawn `prisma migrate deploy` by default (cold-start budget). It runs `ensureAuthSchema` for login, then `ensurePendingSchema` as an embedded catch-up. To force migrate-on-boot set `FORCE_MIGRATE_DEPLOY=true`. To fail closed instead of ensure-only fallback set `ALLOW_ENSURE_SCHEMA_FALLBACK=false`. See `docs/ENGINEERING.md`.
 

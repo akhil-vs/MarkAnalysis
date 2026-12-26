@@ -21,6 +21,7 @@ If you discover a vulnerability, email the repository maintainers privately. Do 
 - [ ] Do not sign in with the documented seed password `password123` — production login rejects it
 - [ ] Platform admin must enrol MFA. Set `PLATFORM_ADMIN_REQUIRE_MFA=false` only for a disposable demo
 - [ ] GitHub Actions secret `DATABASE_URL` set so the **Migrate database** workflow can advance production schema on main
+- [ ] Required checks on `main`, and Vercel production deploys that wait for **CI** and **Migrate database**
 
 ## Known product posture
 
