@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "node:test";
 import {
+  attemptLimit,
   authAttemptKey,
   rateLimit,
   rateLimitOnStoreError,
@@ -85,5 +86,30 @@ describe("authAttemptKey", () => {
       authAttemptKey(mockReq({ body: { email: "A@School.Edu" } })),
       "1.2.3.4|a@school.edu"
     );
+  });
+});
+
+describe("attemptLimit", () => {
+  const limit = attemptLimit({ name: "test", max: 2 });
+
+  it("refuses once the wrong guesses are used up, per id", async () => {
+    assert.equal(await limit.take("a"), true);
+    assert.equal(await limit.take("a"), true);
+    assert.equal(await limit.take("a"), false);
+    assert.equal(await limit.take("b"), true);
+  });
+
+  it("gives back a right guess", async () => {
+    for (let i = 0; i < 5; i += 1) {
+      assert.equal(await limit.take("c"), true);
+      await limit.refund("c");
+    }
+  });
+
+  it("starts again after a success clears it", async () => {
+    await limit.take("d");
+    await limit.take("d");
+    await limit.clear("d");
+    assert.equal(await limit.take("d"), true);
   });
 });

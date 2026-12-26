@@ -11,7 +11,7 @@ import {
   publicUser,
   signToken,
 } from "../middleware/auth.js";
-import { authAttemptKey, rateLimit } from "../lib/rateLimit.js";
+import { attemptLimit, authAttemptKey, rateLimit } from "../lib/rateLimit.js";
 import {
   clearAuthCookies,
   createRefreshSession,
@@ -23,6 +23,7 @@ import {
   setAccessCookie,
   setRefreshCookie,
 } from "../lib/authCookies.js";
+import { clientIp } from "../lib/clientIp.js";
 import { findSchoolByJoinCode } from "../lib/school.js";
 import { normalizeJoinCode } from "../lib/schoolIdentity.js";
 import { runWithoutTenant, runWithTenant } from "../lib/tenant.js";
@@ -71,6 +72,11 @@ const refreshLimit = rateLimit({
   keyFn: (req) => `refresh|${hashRefreshToken(req.cookies?.[REFRESH_COOKIE] || "none")}`,
   message: "Too many session checks. Try again in a few minutes.",
 });
+
+/** Wrong codes for one account, wherever they come from. */
+const mfaAttempts = attemptLimit({ name: "mfa", max: 5 });
+/** Wrong passwords from one address across all accounts. High enough for a school sharing a connection. */
+const failedLogins = attemptLimit({ name: "failed-login", max: 60 });
 
 /** Fields needed for login / session — avoid selecting live-ops columns on the auth hot path. */
 const SCHOOL_AUTH_SELECT = { id: true, name: true, slug: true, status: true };
@@ -358,6 +364,14 @@ authRouter.post("/login", authWriteLimit, async (req, res) => {
     });
   }
 
+  const address = clientIp(req);
+  if (!(await failedLogins.take(address))) {
+    return res.status(429).json({
+      error: "Too many failed sign-ins from this connection. Try again in a few minutes.",
+      code: "RATE_LIMITED",
+    });
+  }
+
   let user;
   try {
     user = await lookupUser();
@@ -392,6 +406,7 @@ authRouter.post("/login", authWriteLimit, async (req, res) => {
   if (!passwordOk) {
     return res.status(401).json({ error: "Invalid credentials" });
   }
+  await failedLogins.refund(address);
   if (isBlockedProductionPassword(password)) {
     return res.status(403).json({
       error: "This password is not allowed on a production host. Reset it before signing in.",
@@ -462,7 +477,7 @@ async function completeLoginAfterMfa(req, res, user) {
   return res.json(await runWithTenant(user.tenantId, () => establishSession(req, res, user)));
 }
 
-authRouter.post("/mfa/verify", authWriteLimit, async (req, res) => {
+authRouter.post("/mfa/verify", async (req, res) => {
   const { mfaToken, code, recoveryCode } = req.body || {};
   if (!mfaToken) return res.status(400).json({ error: "mfaToken is required" });
   let payload;
@@ -480,6 +495,13 @@ authRouter.post("/mfa/verify", authWriteLimit, async (req, res) => {
     return res.status(400).json({ error: "MFA is not enabled for this account" });
   }
 
+  if (!(await mfaAttempts.take(user.id))) {
+    return res.status(429).json({
+      error: "Too many wrong codes. Wait 15 minutes, then sign in again.",
+      code: "RATE_LIMITED",
+    });
+  }
+
   let ok = false;
   const plain = mfaPlainSecret(user);
   if (code && plain && verifyTotp(plain, code)) {
@@ -495,6 +517,7 @@ authRouter.post("/mfa/verify", authWriteLimit, async (req, res) => {
   }
   if (!ok) return res.status(401).json({ error: "Invalid authentication code" });
 
+  await mfaAttempts.clear(user.id);
   return completeLoginAfterMfa(req, res, user);
 });
 

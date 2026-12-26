@@ -16,6 +16,7 @@ describe("API auth (real database)", () => {
     process.env.CLIENT_ORIGIN ||= "http://127.0.0.1";
     // Keep cookies usable over plain HTTP in tests.
     process.env.COOKIE_SECURE = "false";
+    process.env.RATE_LIMIT_STORE = "memory";
     delete process.env.VERCEL;
     server = await startTestServer();
   });
@@ -119,6 +120,52 @@ describe("API auth (real database)", () => {
     assert.deepEqual(results.map((r) => r.status).sort(), [200, 409]);
     const late = results.find((r) => r.status === 409);
     assert.equal(late.headers.getSetCookie().length, 0, "the newer cookies must survive");
+  });
+
+  describe("guessing limits", () => {
+    const wrongPassword = (email) =>
+      server.request("/api/auth/login", { method: "POST", body: { email, password: "wrong-password" } });
+
+    it("stops MFA guessing at the sixth wrong code, whatever else is sent", async (t) => {
+      if (!server) return t.skip("DATABASE_URL not set");
+      const jwt = (await import("jsonwebtoken")).default;
+      const { prisma } = await import("../lib/prisma.js");
+      const { runWithoutTenant } = await import("../lib/tenant.js");
+      const { generateTotpSecret } = await import("../lib/totp.js");
+      const { encryptSecret } = await import("../lib/secretCrypto.js");
+      const where = { email: "meera.iyer@school.edu" };
+      const setMfa = (data) => runWithoutTenant(() => prisma.user.update({ where, data }));
+      const user = await setMfa({ mfaEnabled: true, mfaSecret: encryptSecret(generateTotpSecret()) });
+      try {
+        const statuses = [];
+        for (let i = 0; i < 7; i += 1) {
+          const mfaToken = jwt.sign({ purpose: "mfa", userId: user.id }, process.env.JWT_SECRET, { expiresIn: "5m" });
+          const res = await server.request("/api/auth/mfa/verify", {
+            method: "POST",
+            body: { mfaToken, code: "000000", email: `ignored-${i}@example.com` },
+          });
+          statuses.push(res.status);
+        }
+        assert.deepEqual(statuses, [401, 401, 401, 401, 401, 429, 429]);
+      } finally {
+        await setMfa({ mfaEnabled: false, mfaSecret: null });
+      }
+    });
+
+    it("limits wrong passwords spread over many accounts from one address", async (t) => {
+      if (!server) return t.skip("DATABASE_URL not set");
+      const { _resetRateLimitMemoryForTests } = await import("../lib/rateLimit.js");
+      _resetRateLimitMemoryForTests();
+      const results = [];
+      for (let i = 0; i < 65; i += 1) results.push((await wrongPassword(`nobody-${i}@school.edu`)).status);
+      assert.equal(results.indexOf(429), 60);
+      _resetRateLimitMemoryForTests();
+      for (let i = 0; i < 15; i += 1) {
+        const ok = await loginAs(server, { email: "anita.sharma@school.edu" });
+        assert.equal(ok.status, 200, ok.text);
+      }
+      assert.equal((await wrongPassword("nobody@school.edu")).status, 401);
+    });
   });
 
   it("logout clears cookies and blocks /me", async (t) => {
