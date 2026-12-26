@@ -47,6 +47,11 @@ import { publicWorkspace, resolveWorkspace } from "../lib/workspace.js";
 import { ensureUserWorkspaceColumn } from "../lib/ensureSchema.js";
 import { capabilitiesForUser } from "../lib/capabilities.js";
 import { encryptSecret, tryDecryptSecret } from "../lib/secretCrypto.js";
+import {
+  completePasswordReset,
+  PASSWORD_RESET_REQUEST_MESSAGE,
+  requestPasswordReset,
+} from "../lib/passwordReset.js";
 
 function mfaPlainSecret(user) {
   if (!user?.mfaSecret) return null;
@@ -72,6 +77,13 @@ const passwordChangeLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
   message: "Too many password attempts. Try again in a few minutes.",
+});
+
+const passwordResetLimit = rateLimit({
+  name: "password-reset",
+  windowMs: 15 * 60 * 1000,
+  max: 8,
+  message: "Too many reset attempts. Try again in a few minutes.",
 });
 
 const refreshLimit = rateLimit({
@@ -336,6 +348,33 @@ authRouter.post("/signup", authWriteLimit, async (req, res) => {
     user: publicUser(user, school),
     message: "Account pending principal approval",
   });
+});
+
+authRouter.post("/forgot-password", passwordResetLimit, async (req, res) => {
+  const parsed = parseEmail(req.body?.email, { required: true });
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  try {
+    await requestPasswordReset(parsed.value);
+  } catch (err) {
+    console.error("password reset request failed", err?.message || err);
+  }
+  res.json({ ok: true, message: PASSWORD_RESET_REQUEST_MESSAGE });
+});
+
+authRouter.post("/reset-password", passwordResetLimit, async (req, res) => {
+  try {
+    await completePasswordReset({
+      token: req.body?.token,
+      password: req.body?.password,
+    });
+  } catch (err) {
+    const status = err.status || 500;
+    if (status >= 500) console.error("password reset failed", err?.message || err);
+    return res.status(status).json({
+      error: status >= 500 ? "Could not reset the password" : err.message,
+    });
+  }
+  res.json({ ok: true, message: "Password updated. Sign in with the new password." });
 });
 
 authRouter.post("/login", authWriteLimit, async (req, res) => {

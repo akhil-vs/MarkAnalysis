@@ -1897,6 +1897,33 @@ const STUDENT_CLASS_SAME_SCHOOL = [
   END $$`,
 ];
 
+const PASSWORD_RESET_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS "PasswordResetToken" (
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
+    "expiresAt" TIMESTAMPTZ NOT NULL,
+    "id" TEXT NOT NULL,
+    "tokenHash" TEXT NOT NULL,
+    "usedAt" TIMESTAMPTZ,
+    "userId" TEXT NOT NULL,
+    CONSTRAINT "PasswordResetToken_pkey" PRIMARY KEY ("id")
+  )`,
+  `DO $$ BEGIN
+    ALTER TABLE "PasswordResetToken" ADD CONSTRAINT "PasswordResetToken_tokenHash_key" UNIQUE ("tokenHash");
+  EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL;
+  END $$`,
+  `CREATE INDEX IF NOT EXISTS "PasswordResetToken_expiresAt_idx_6b6b8c10" ON "PasswordResetToken"("expiresAt")`,
+  `CREATE INDEX IF NOT EXISTS "PasswordResetToken_userId_idx_a489d58a" ON "PasswordResetToken"("userId")`,
+  `DO $$ BEGIN
+    ALTER TABLE "PasswordResetToken" ADD CONSTRAINT "PasswordResetToken_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END $$`,
+];
+
+/** One-time reset links. The catch-up creates the table when migrate has not run yet. */
+export async function ensurePasswordResetTokenTable() {
+  await applyStatements(PASSWORD_RESET_STATEMENTS);
+}
+
 /** A pupil cannot sit in another school's class, even if the class id is known. */
 export async function ensureStudentClassSameSchool() {
   const rows = await prisma.$queryRaw`
@@ -2245,6 +2272,7 @@ export async function ensurePendingSchema() {
         await ensureStaffRecordsRetained();
         await ensureMarkAuditKept();
         await ensureStudentClassSameSchool();
+        await ensurePasswordResetTokenTable();
         return { skipped: true, reason: "migrations-present" };
       }
       // Auth pieces first so concurrent login can finish while the rest runs.
@@ -2292,6 +2320,7 @@ export async function ensurePendingSchema() {
       await ensureStaffRecordsRetained();
       await ensureMarkAuditKept();
       await ensureStudentClassSameSchool();
+      await ensurePasswordResetTokenTable();
     })().catch((err) => {
       ensurePromise = null;
       throw err;

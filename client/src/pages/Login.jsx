@@ -249,6 +249,9 @@ export default function Login() {
           />
         </div>
         {error && <FieldError message={error} />}
+        <p className="text-sm text-ink-700/80">
+          <Link className="underline" to="/forgot-password">Forgot password?</Link>
+        </p>
         <button className="btn-primary w-full" disabled={Boolean(busy)}>
           <BusyLabel busy={busy === "form"} idle="Sign in" busyText="Signing in…" />
         </button>

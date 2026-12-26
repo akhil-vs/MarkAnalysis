@@ -228,6 +228,7 @@ model User {
   answerWindowsCreated  AnswerScriptWindow[]   @relation("AnswerWindowCreator")
   answerSchemesConfirmed AnswerScriptPaper[]   @relation("AnswerSchemeConfirmer")
   answerMarksEntered    AnswerScriptMark[]     @relation("AnswerMarkMarker")
+  passwordResetTokens PasswordResetToken[]
 
   @@unique([tenantId, schoolId])
   @@index([tenantId])
@@ -249,6 +250,22 @@ model RefreshToken {
   @@index([userId])
   @@index([expiresAt])
   @@map("RefreshToken")
+}
+
+/// One-time password reset. Only the hash is stored; the raw token is emailed.
+model PasswordResetToken {
+  id        String    @id @default(cuid(2))
+  userId    String
+  tokenHash String    @unique
+  expiresAt TimestamptzString
+  usedAt    TimestamptzString?
+  createdAt TimestamptzString  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("PasswordResetToken")
 }
 
 model ClassSection {

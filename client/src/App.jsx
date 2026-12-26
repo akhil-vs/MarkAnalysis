@@ -9,6 +9,8 @@ import { loginUrl } from "./lib/loginReturn.js";
 
 const Landing = lazy(() => import("./pages/Landing.jsx"));
 const Login = lazy(() => import("./pages/Login.jsx"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword.jsx"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword.jsx"));
 const Portal = lazy(() => import("./pages/Portal.jsx"));
 const ScriptPortal = lazy(() => import("./pages/ScriptPortal.jsx"));
 const AnswerScripts = lazy(() => import("./pages/AnswerScripts.jsx"));
@@ -164,6 +166,8 @@ export default function App() {
     <Suspense fallback={<PageFallback />}>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/portal" element={<Portal />} />
         <Route path="/script-portal" element={<ScriptPortal />} />
         <Route path="/signup" element={<Signup />} />

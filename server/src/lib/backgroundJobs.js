@@ -60,11 +60,11 @@ export async function runBackgroundJobTick({ flushMail = true, digests = false }
 }
 
 /**
- * Start periodic flush. Digests run every `digestEveryN` ticks (default 12 → hourly if interval 5m).
+ * Start periodic flush. Digests run every `digestEveryN` ticks (default 60 → hourly if interval 1m).
  */
 export function startBackgroundJobs({
-  intervalMs = Number(process.env.BACKGROUND_JOB_INTERVAL_MS || 5 * 60 * 1000),
-  digestEveryN = Number(process.env.BACKGROUND_DIGEST_EVERY_N || 12),
+  intervalMs = Number(process.env.BACKGROUND_JOB_INTERVAL_MS || 60 * 1000),
+  digestEveryN = Number(process.env.BACKGROUND_DIGEST_EVERY_N || 60),
   env = process.env,
 } = {}) {
   if (!shouldEnableBackgroundJobs(env)) {

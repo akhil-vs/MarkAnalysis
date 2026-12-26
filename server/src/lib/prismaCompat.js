@@ -23,6 +23,7 @@ const MODEL_NAMES = [
   "MarkEntryAccessRequest",
   "Notification",
   "Period",
+  "PasswordResetToken",
   "PortalAccessLink",
   "RefreshToken",
   "ReportCardRelease",
