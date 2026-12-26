@@ -1,14 +1,28 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import PDFDocument from "pdfkit";
 import {
   QuestionPaperReadError,
   extractJsonObject,
   extractPdfLiteralText,
+  extractPdfText,
   parseQuestionPaperAiPayload,
   questionPaperAiConfig,
   readQuestionPaper,
   sanitizeAiError,
 } from "./questionPaperAi.js";
+
+function compressedPdf(text) {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ compress: true, margin: 36 });
+    const chunks = [];
+    doc.on("data", (chunk) => chunks.push(chunk));
+    doc.on("end", () => resolve(Buffer.concat(chunks)));
+    doc.on("error", reject);
+    doc.fontSize(12).text(text);
+    doc.end();
+  });
+}
 
 describe("question paper reading", () => {
   it("parses fenced JSON into a marking guide", () => {
@@ -58,5 +72,15 @@ describe("question paper reading", () => {
     const text = extractPdfLiteralText(pdf);
     assert.match(text, /photosynthesis/);
     assert.match(text, /5 marks/);
+  });
+
+  it("reads text from a compressed PDF", async () => {
+    const sentence = "Explain how a lever reduces the force needed to lift a load.";
+    const pdf = await compressedPdf(sentence);
+    assert.match(pdf.toString("latin1"), /FlateDecode/);
+    assert.equal(pdf.toString("latin1").includes(sentence), false);
+    assert.equal(extractPdfLiteralText(pdf).includes("lever"), false);
+    const text = await extractPdfText(pdf);
+    assert.match(text, /lever reduces the force/);
   });
 });
