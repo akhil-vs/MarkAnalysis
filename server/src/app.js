@@ -34,8 +34,10 @@ import { toErrorPayload } from "./lib/httpErrors.js";
 import { securityHeaders } from "./lib/securityHeaders.js";
 import { buildHealthPayload, markBootTime } from "./lib/health.js";
 import { resolveTrustProxy } from "./lib/clientIp.js";
-import { captureException, initErrorReporting } from "./lib/errorReporting.js";
+import { captureException, initErrorReporting, notifyIncident } from "./lib/errorReporting.js";
 import { logger, requestLogMiddleware } from "./lib/logger.js";
+import { requestIdMiddleware } from "./lib/requestId.js";
+import { rateLimit } from "./lib/rateLimit.js";
 import { dataLoaderMiddleware } from "./lib/dataLoaders.js";
 import { performanceMiddleware } from "./lib/performance.js";
 import { monitoringRouter } from "./routes/monitoring.js";
@@ -78,6 +80,7 @@ app.set("etag", false);
 app.set("trust proxy", resolveTrustProxy());
 
 app.use(securityHeaders());
+app.use(requestIdMiddleware);
 app.use(requestLogMiddleware);
 app.use(performanceMiddleware);
 
@@ -105,6 +108,7 @@ app.use(
       return callback(null, false);
     },
     credentials: true,
+    exposedHeaders: ["X-Request-Id", "X-API-Version"],
   })
 );
 app.use(cookieParser());
@@ -157,16 +161,52 @@ app.use("/api/script-portal", scriptPortalRouter);
 app.use("/api/monitoring", monitoringRouter);
 app.use("/api/cron", cronRouter);
 
+const clientErrorLimit = rateLimit({
+  name: "client-errors",
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: "Too many error reports. Try again later.",
+});
+
+app.post("/api/client-errors", clientErrorLimit, async (req, res) => {
+  const message = String(req.body?.message || "Browser error").slice(0, 500);
+  const stack = String(req.body?.stack || "").slice(0, 2000);
+  const path = String(req.body?.path || "").split("?")[0].slice(0, 200);
+  const err = new Error(message);
+  if (stack) err.stack = stack;
+  captureException(err, { path, requestId: req.requestId, source: "browser" });
+  try {
+    await notifyIncident({
+      requestId: req.requestId,
+      summary: message,
+      path,
+    });
+  } catch (notifyErr) {
+    logger.warn("incident_alert_failed", { requestId: req.requestId, error: notifyErr?.message || String(notifyErr) });
+  }
+  res.status(202).json({ ok: true, requestId: req.requestId });
+});
+
 app.use("/api", (req, res) => {
   res.status(404).json({ error: "Not found" });
 });
 
-app.use((err, _req, res, _next) => {
+app.use((err, req, res, _next) => {
   const { status, body } = toErrorPayload(err);
-  if (status >= 500) captureException(err, { path: _req?.originalUrl });
-  else logger.warn("request_error", { status, error: body?.error || err?.message });
+  if (status >= 500) {
+    captureException(err, { path: req?.originalUrl, requestId: req?.requestId });
+    void notifyIncident({
+      requestId: req?.requestId,
+      summary: err?.message || "Server error",
+      path: req?.originalUrl,
+    }).catch((notifyErr) => {
+      logger.warn("incident_alert_failed", { requestId: req?.requestId, error: notifyErr?.message || String(notifyErr) });
+    });
+  } else {
+    logger.warn("request_error", { status, requestId: req?.requestId, error: body?.error || err?.message });
+  }
   if (res.headersSent) return;
-  res.status(status).json(body);
+  res.status(status).json({ ...body, requestId: req?.requestId });
 });
 
 export default app;

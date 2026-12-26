@@ -28,7 +28,8 @@ Production must not move forward when a required check fails. These settings liv
 - Set `trust proxy` via `TRUST_PROXY` (defaults to 1 hop on Vercel/production). Rate limits use `req.ip` only — never raw `X-Forwarded-For`.
 - CSP enforces in production/Vercel by default; set `CSP_ENFORCE=false` to stay report-only.
 - Passwords: min 10 chars, letter + number (`validatePasswordPolicy`). Hashing via `bcryptjs` (`hashPassword` / `verifyPassword`).
-- Optional error reporting: set `SENTRY_DSN` (`@sentry/node` is a server dependency).
+- Optional error reporting: set `SENTRY_DSN` (`@sentry/node` is a server dependency) and `ALERT_EMAIL` for the operator who should receive the request id. See [`INCIDENT_RUNBOOK.md`](./INCIDENT_RUNBOOK.md).
+- Responses include `X-Request-Id`.
 
 ## School pilots
 

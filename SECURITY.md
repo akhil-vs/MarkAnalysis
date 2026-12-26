@@ -17,6 +17,7 @@ If you discover a vulnerability, email the repository maintainers privately. Do 
 - [ ] SMTP configured or accept that digests / pilot notify stay in `EmailOutbox` as skipped
 - [ ] Disaster recovery is the Compose `backup` service (scheduled `pg_dump`, keep 14) or managed PITR. Platform JSON backup is not a full restore. Rehearse with `docker compose --profile rehearse run --rm backup-rehearse` or `scripts/pg-dump-restore-check.sh`
 - [ ] Optional: `SENTRY_DSN` for error reporting (`@sentry/node` is bundled with the server)
+- [ ] `ALERT_EMAIL` set to the person who receives production error mail. See `docs/INCIDENT_RUNBOOK.md`
 - [ ] `CRON_SECRET` (≥16 chars) so Vercel Cron can flush mail and apply pupil retention. The routes stay closed until it is set
 - [ ] Do not sign in with the documented seed password `password123` — production login rejects it
 - [ ] Platform admin must enrol MFA. Set `PLATFORM_ADMIN_REQUIRE_MFA=false` only for a disposable demo

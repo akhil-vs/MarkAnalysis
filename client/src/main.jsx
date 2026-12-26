@@ -7,7 +7,10 @@ import { ErrorBoundary } from "./components/ErrorBoundary.jsx";
 import { ToastProvider } from "./components/Toast.jsx";
 import { WorkspaceProvider } from "./workspace.jsx";
 import App from "./App.jsx";
+import { installBrowserErrorReporting } from "./lib/reportBrowserError.js";
 import "./index.css";
+
+installBrowserErrorReporting();
 
 // Pages can only hold back navigation (unsaved marks) under a data router.
 const router = createBrowserRouter([

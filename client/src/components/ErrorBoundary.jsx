@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { reportBrowserError } from "../lib/reportBrowserError.js";
 
 export class ErrorBoundary extends Component {
   constructor(props) {
@@ -12,6 +13,7 @@ export class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error(error, info);
+    reportBrowserError(error);
   }
 
   render() {
