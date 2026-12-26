@@ -1206,71 +1206,6 @@ export default function MarksEntry() {
           )}
         </div>
       </div>
-      {!subjectId && !leadership && Array.isArray(paperList) && paperList.length > 0 && (
-        <div className="card mb-4 p-4 space-y-3">
-          <div>
-            <h2 className="font-serif text-xl">My papers</h2>
-            <p className="text-sm text-ink-700/60 mt-1">
-              Open a register to enter or submit marks for the working exam.
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 gap-3">
-            {paperList.map((r) => (
-              <Link
-                key={r.key}
-                to={r.marksPath}
-                className="rounded-xl border border-ink-900/10 bg-white/50 px-4 py-3 hover:border-clay-500/40"
-              >
-                <div className="font-serif text-xl">{r.classLabel}</div>
-                <div className="text-xs text-ink-700/55">{r.subject}</div>
-                <div className="mt-2 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-ink-700/60">{r.statusLabel}</span>
-                  <span className="mark-chip mark-chip-dirty">{r.nextAction}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {leadership && (draftTeachers.length > 1 || approvedTeachers.length > 1) && (
-        <div className="card mb-4 p-4 space-y-3">
-          <div className="text-sm text-ink-700/75">
-            Approve or unapprove one teacher at a time so submitted registers stay separate.
-          </div>
-          {draftTeachers.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {draftTeachers.map((t) => (
-                <button
-                  key={`draft-${t.teacherId}`}
-                  type="button"
-                  className="btn-accent"
-                  disabled={tableBusy}
-                  onClick={() => approve(t)}
-                >
-                  <BusyLabel busy={approving} idle={`Approve submitted · ${t.name} (${t.count})`} busyText="Approving…" />
-                </button>
-              ))}
-            </div>
-          )}
-          {approvedTeachers.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {approvedTeachers.map((t) => (
-                <button
-                  key={`approved-${t.teacherId}`}
-                  type="button"
-                  className="btn-ghost"
-                  disabled={tableBusy}
-                  onClick={() => unapprove(t)}
-                >
-                  <BusyLabel busy={approving} idle={`Unapprove · ${t.name} (${t.count})`} busyText="Updating…" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
       <div className="card px-3.5 py-3 mb-4">
         <FilterBar>
           <FilterField label="Class">
@@ -1329,7 +1264,7 @@ export default function MarksEntry() {
             </select>
           </FilterField>
         </FilterBar>
-        <div className="mt-2.5 text-xs text-ink-700/60">
+        <div className="mt-2.5 min-h-[2.5rem] text-xs text-ink-700/60">
           {(selectedClass || selectedExam) ? (
             [
               selectedClass ? `${selectedClass.className}-${selectedClass.section}` : null,
@@ -1360,8 +1295,13 @@ export default function MarksEntry() {
         />
       )}
 
-      {grid?.subjects?.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-4">
+      {(loading || grid?.subjects?.length > 0) && (
+        <div className="flex flex-wrap gap-2 mb-4 min-h-[3.75rem]">
+          {!(grid?.subjects?.length > 0) && (
+            <div className="h-[3.75rem] w-full rounded-xl border border-ink-900/10 bg-white/40" aria-hidden="true" />
+          )}
+          {grid?.subjects?.length > 0 && (
+          <>
           <StatPill label="Students" value={grid.students.length} />
           <StatPill label="Entered" value={`${stats.entered}/${stats.cells}`} />
           <StatPill
@@ -1382,6 +1322,8 @@ export default function MarksEntry() {
           <StatPill label="Empty" value={stats.empty} />
           {stats.dirty > 0 && (
             <StatPill label="Unsaved" value={stats.dirty} tone="border-clay-500/40 bg-[#fbf4ec]" />
+          )}
+          </>
           )}
         </div>
       )}
@@ -1409,7 +1351,7 @@ export default function MarksEntry() {
         </div>
       )}
       {loading && !grid && (
-        <div className="card relative overflow-hidden min-h-[12rem]">
+        <div className="card relative overflow-hidden min-h-[32rem]">
           <div
             className="absolute inset-0 z-10 flex items-center justify-center bg-cream/55 backdrop-blur-[1px]"
             role="status"
@@ -1716,6 +1658,71 @@ export default function MarksEntry() {
               );
             }}
           </PaginatedTable>
+        </div>
+      )}
+
+      {!subjectId && !leadership && Array.isArray(paperList) && paperList.length > 0 && (
+        <div className="card mt-4 p-4 space-y-3">
+          <div>
+            <h2 className="font-serif text-xl">My papers</h2>
+            <p className="text-sm text-ink-700/60 mt-1">
+              Open a register to enter or submit marks for the working exam.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {paperList.map((r) => (
+              <Link
+                key={r.key}
+                to={r.marksPath}
+                className="rounded-xl border border-ink-900/10 bg-white/50 px-4 py-3 hover:border-clay-500/40"
+              >
+                <div className="font-serif text-xl">{r.classLabel}</div>
+                <div className="text-xs text-ink-700/55">{r.subject}</div>
+                <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-ink-700/60">{r.statusLabel}</span>
+                  <span className="mark-chip mark-chip-dirty">{r.nextAction}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {leadership && (draftTeachers.length > 1 || approvedTeachers.length > 1) && (
+        <div className="card mt-4 p-4 space-y-3">
+          <div className="text-sm text-ink-700/75">
+            Approve or unapprove one teacher at a time so submitted registers stay separate.
+          </div>
+          {draftTeachers.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {draftTeachers.map((t) => (
+                <button
+                  key={`draft-${t.teacherId}`}
+                  type="button"
+                  className="btn-accent"
+                  disabled={tableBusy}
+                  onClick={() => approve(t)}
+                >
+                  <BusyLabel busy={approving} idle={`Approve submitted · ${t.name} (${t.count})`} busyText="Approving…" />
+                </button>
+              ))}
+            </div>
+          )}
+          {approvedTeachers.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {approvedTeachers.map((t) => (
+                <button
+                  key={`approved-${t.teacherId}`}
+                  type="button"
+                  className="btn-ghost"
+                  disabled={tableBusy}
+                  onClick={() => unapprove(t)}
+                >
+                  <BusyLabel busy={approving} idle={`Unapprove · ${t.name} (${t.count})`} busyText="Updating…" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
