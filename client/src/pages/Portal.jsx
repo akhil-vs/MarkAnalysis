@@ -163,10 +163,10 @@ export default function Portal() {
             {PRODUCT_NAME}
           </Link>
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <Link className="btn-ghost !min-h-0 !py-1.5 !px-3 text-xs" to="/">
+            <Link className="btn-ghost !px-3 text-xs" to="/">
               Back to home
             </Link>
-            <Link className="btn-ghost !min-h-0 !py-1.5 !px-3 text-xs" to="/login">
+            <Link className="btn-ghost !px-3 text-xs" to="/login">
               Staff sign in
             </Link>
           </div>

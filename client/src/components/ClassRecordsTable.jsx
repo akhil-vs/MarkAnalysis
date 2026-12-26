@@ -172,23 +172,23 @@ function ClassGradeAccordion({ group, open, onToggle, busy, onEdit, onDelete }) 
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
                   {teacher ? (
-                    <button type="button" className="btn-ghost !px-2 !py-1 text-xs" onClick={() => onEdit(row)} disabled={busy}>
+                    <button type="button" className="btn-ghost min-w-[2.75rem] px-2 text-xs" onClick={() => onEdit(row)} disabled={busy}>
                       Edit
                     </button>
                   ) : (
-                    <button type="button" className="btn-primary !px-2 !py-1 text-xs" onClick={() => onEdit(row)} disabled={busy}>
+                    <button type="button" className="btn-primary min-w-[2.75rem] px-2 text-xs" onClick={() => onEdit(row)} disabled={busy}>
                       Assign lead
                     </button>
                   )}
                   <Link
-                    className="btn-ghost !px-2 !py-1 text-xs inline-flex"
+                    className="btn-ghost min-w-[2.75rem] px-2 text-xs inline-flex"
                     to={`/manage?tab=Students&classSectionId=${encodeURIComponent(row.id)}`}
                   >
                     Roster
                   </Link>
                   <button
                     type="button"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-700/80 hover:bg-clay-500/10 hover:text-clay-600 disabled:opacity-40"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-md text-ink-700/80 hover:bg-clay-500/10 hover:text-clay-600 disabled:opacity-40"
                     aria-label={`Delete class ${row.className}-${row.section}`}
                     onClick={() => onDelete(row)}
                     disabled={busy}

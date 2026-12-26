@@ -86,7 +86,7 @@ export function HelpHint({ help, label = "What's on this page", size = "md", ton
       <button
         type="button"
         className={`inline-flex items-center justify-center rounded-full hover:bg-clay-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-clay-500/40 ${
-          size === "sm" ? "h-6 w-6" : "h-7 w-7"
+          "h-11 w-11"
         } ${
           tone === "onDark"
             ? open

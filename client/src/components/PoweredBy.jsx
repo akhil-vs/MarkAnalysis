@@ -11,7 +11,7 @@ export default function PoweredBy({ tone = "light" }) {
         href={VENDOR_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className={link}
+        className={`inline-flex min-h-[2.75rem] items-center ${link}`}
       >
         {VENDOR_NAME}
       </a>{" "}

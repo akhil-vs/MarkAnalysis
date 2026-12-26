@@ -25,8 +25,8 @@ export default function WorkspaceChip({ compact = false, tone = "dark" }) {
     ? "flex min-w-0 items-center gap-1.5 text-[10px] uppercase tracking-wider text-cream/60"
     : "flex min-w-0 items-center gap-1.5 text-[10px] uppercase tracking-wider text-ink-700/80";
   const selectCls = dark
-    ? "max-w-[11rem] truncate rounded-md border border-white/10 bg-ink-950/80 px-2 py-1 text-xs normal-case tracking-normal text-cream"
-    : "max-w-[11rem] truncate rounded-md border border-ink-900/15 bg-white px-2 py-1 text-xs normal-case tracking-normal text-ink-900";
+    ? "max-w-[11rem] min-h-[2.75rem] truncate rounded-md border border-white/10 bg-ink-950/80 px-2 py-1 text-xs normal-case tracking-normal text-cream"
+    : "max-w-[11rem] min-h-[2.75rem] truncate rounded-md border border-ink-900/15 bg-white px-2 py-1 text-xs normal-case tracking-normal text-ink-900";
 
   return (
     <div className={`flex flex-wrap items-center gap-2 ${shell}`}>

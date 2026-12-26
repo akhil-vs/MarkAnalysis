@@ -192,7 +192,7 @@ export default function Login() {
             <button
               key={m}
               type="button"
-              className={`px-3 py-1 rounded-full ${mode === m ? "bg-ink-900 text-cream" : "bg-white border border-ink-900/15"}`}
+              className={`inline-flex min-h-[2.75rem] items-center px-3 py-1 rounded-full ${mode === m ? "bg-ink-900 text-cream" : "bg-white border border-ink-900/15"}`}
               onClick={() => setMode(m)}
             >
               {m === "email" ? "Email" : "School ID"}

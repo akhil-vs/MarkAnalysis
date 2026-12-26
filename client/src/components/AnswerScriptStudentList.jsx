@@ -73,7 +73,7 @@ export function AnswerScriptStudentList({ students, onOpenScript }) {
                     <tr key={student.studentId} className="border-t border-ink-900/10">
                       <td className="py-2 pr-3">{student.rollNo}</td>
                       <td className="py-2 pr-3">
-                        <button className="underline" type="button" onClick={() => onOpenScript(student.scriptId)}>
+                        <button className="inline-flex min-h-[2.75rem] items-center underline" type="button" onClick={() => onOpenScript(student.scriptId)}>
                           {student.name}
                         </button>
                       </td>

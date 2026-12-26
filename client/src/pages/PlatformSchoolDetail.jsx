@@ -352,7 +352,7 @@ export default function PlatformSchoolDetail() {
                   </div>
                   <button
                     type="button"
-                    className="btn-ghost text-xs !min-h-0 !py-1"
+                    className="btn-ghost text-xs"
                     onClick={() => resetPassword(user)}
                     disabled={busy === `reset-${user.id}`}
                   >

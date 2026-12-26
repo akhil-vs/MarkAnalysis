@@ -231,7 +231,7 @@ export default function ScriptPortal() {
           <Link to="/" className="font-serif text-lg tracking-tight">
             {PRODUCT_NAME}
           </Link>
-          <Link className="btn-ghost !min-h-0 !px-3 !py-1.5 text-xs" to="/login">
+          <Link className="btn-ghost !px-3 text-xs" to="/login">
             Staff sign in
           </Link>
         </div>
@@ -397,13 +397,13 @@ export default function ScriptPortal() {
                   {subject.pages.map((page, index) => (
                     <li key={page.id} className="flex flex-wrap items-center gap-2 text-sm">
                       <span>Page {index + 1}</span>
-                      <button className="btn-ghost !px-2 !py-1 text-xs" type="button" onClick={() => movePage(page.id, "up")} disabled={locked}>
+                      <button className="btn-ghost min-w-[2.75rem] px-2 text-xs" type="button" onClick={() => movePage(page.id, "up")} disabled={locked}>
                         Up
                       </button>
-                      <button className="btn-ghost !px-2 !py-1 text-xs" type="button" onClick={() => movePage(page.id, "down")} disabled={locked}>
+                      <button className="btn-ghost min-w-[2.75rem] px-2 text-xs" type="button" onClick={() => movePage(page.id, "down")} disabled={locked}>
                         Down
                       </button>
-                      <button className="btn-ghost !px-2 !py-1 text-xs" type="button" onClick={() => removePage(page.id)} disabled={locked}>
+                      <button className="btn-ghost min-w-[2.75rem] px-2 text-xs" type="button" onClick={() => removePage(page.id)} disabled={locked}>
                         Remove
                       </button>
                     </li>

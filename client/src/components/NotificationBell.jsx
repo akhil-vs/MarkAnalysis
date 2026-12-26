@@ -283,7 +283,7 @@ export default function NotificationBell() {
       <button
         ref={buttonRef}
         type="button"
-        className="relative rounded-lg p-2 text-cream/70 hover:bg-white/5 hover:text-cream"
+        className="relative inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-lg p-2 text-cream/70 hover:bg-white/5 hover:text-cream"
         aria-label="Notifications"
         aria-expanded={open}
         onClick={toggle}

@@ -91,7 +91,7 @@ function TabBar({ tab, setTab }) {
         return (
           <div
             key={t.id}
-            className={`inline-flex shrink-0 items-center rounded-lg min-h-[2.75rem] sm:min-h-0 ${
+            className={`inline-flex shrink-0 items-center rounded-lg min-h-[2.75rem] ${
               active ? "bg-ink-900 text-cream" : "border border-ink-900/15 bg-white/60 hover:bg-white"
             }`}
           >

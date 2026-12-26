@@ -897,7 +897,7 @@ export default function Users() {
             <div className="shrink-0 flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-800 hover:text-ink-950"
+                className="inline-flex min-h-[2.75rem] items-center gap-1.5 text-sm font-medium text-ink-800 hover:text-ink-950"
                 disabled={tableBusy}
                 onClick={() =>
                   download("/api/users/template", "staff-import-template.xlsx").catch((err) =>
@@ -922,7 +922,7 @@ export default function Users() {
               />
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-800 hover:text-ink-950"
+                className="inline-flex min-h-[2.75rem] items-center gap-1.5 text-sm font-medium text-ink-800 hover:text-ink-950"
                 disabled={tableBusy}
                 onClick={() => importInputRef.current?.click()}
               >
@@ -976,7 +976,7 @@ export default function Users() {
                 <label className="label !mb-0" htmlFor="staff-temporary-password">Temporary Password</label>
                 <button
                   type="button"
-                  className="text-xs font-medium text-moss-600 hover:text-moss-600/80"
+                  className="inline-flex min-h-[2.75rem] items-center text-xs font-medium text-moss-600 hover:text-moss-600/80"
                   onClick={() => {
                     setForm({ ...form, password: generateTempPassword() });
                     setShowPassword(true);
@@ -998,7 +998,7 @@ export default function Users() {
                 />
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 px-3 text-ink-700/80 hover:text-ink-900"
+                  className="absolute inset-y-0 right-0 inline-flex min-w-[2.75rem] items-center justify-center px-3 text-ink-700/80 hover:text-ink-900"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword((v) => !v)}
                 >

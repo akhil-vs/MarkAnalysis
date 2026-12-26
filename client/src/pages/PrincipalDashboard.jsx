@@ -180,7 +180,7 @@ function PaperList({ papers }) {
       {papers.length > 3 && (
         <button
           type="button"
-          className="mt-1 text-xs font-medium text-ink-700 underline decoration-ink-900/20 underline-offset-2"
+          className="mt-1 inline-flex min-h-[2.75rem] items-center text-xs font-medium text-ink-700 underline decoration-ink-900/20 underline-offset-2"
           onClick={() => setExpanded((open) => !open)}
         >
           {expanded ? "Show fewer papers" : `Show all ${papers.length} papers`}

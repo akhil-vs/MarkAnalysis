@@ -15,7 +15,7 @@ export default function MobileTaskBar() {
     : { to: "/marks", label: "Papers" };
 
   const itemCls = ({ isActive }) =>
-    `flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] uppercase tracking-wide ${
+    `flex min-h-[2.75rem] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] uppercase tracking-wide ${
       isActive ? "text-clay-600" : "text-ink-700/80"
     }`;
 

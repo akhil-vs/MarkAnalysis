@@ -169,8 +169,8 @@ export default function ExamPaperScheduleEditor({
                 type="button"
                 className={
                   String(s.className) === String(selectedClass)
-                    ? "btn-primary text-xs px-2.5 py-1"
-                    : "btn-ghost text-xs px-2.5 py-1"
+                    ? "btn-primary text-xs px-2.5"
+                    : "btn-ghost text-xs px-2.5"
                 }
                 disabled={disabled}
                 onClick={() => onSelectedClassChange?.(s.className)}
