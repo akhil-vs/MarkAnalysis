@@ -242,4 +242,93 @@ describe("API record integrity", { skip: hasDb ? false : "DATABASE_URL not set" 
       assert.equal(refresh.status, 401);
     });
   });
+
+  describe("promotion", () => {
+    const NEXT_YEAR = "2026-27";
+    const promote = (from, to, pupils, toYear = NEXT_YEAR) =>
+      server.request("/api/students/promote", {
+        method: "POST",
+        jar: principal.jar,
+        body: {
+          fromClassSectionId: from.id,
+          toClassSectionId: to.id,
+          toYear,
+          students: pupils.map((p) => ({ studentId: p.id, rollNo: p.newRoll || p.rollNo })),
+        },
+      });
+    const year = { academicYear: THIS_YEAR };
+
+    let savedYears;
+    const setYears = async (academicYears) => {
+      const res = await server.request("/api/school", { method: "PATCH", jar: principal.jar, body: { academicYears } });
+      assert.equal(res.status, 200, res.text);
+    };
+
+    before(async () => {
+      const school = await runWithoutTenant(() => prisma.school.findUnique({ where: { id: tenantId } }));
+      savedYears = school.academicYears;
+      await setYears([NEXT_YEAR, THIS_YEAR, LAST_YEAR]);
+    });
+    after(() => setYears(savedYears));
+
+    it("moves nobody when one roll is taken, and names every clash", async () => {
+      const seven = await makeClass("P7");
+      const eight = await makeClass("P8");
+      const pupils = [];
+      for (const rollNo of ["01", "02", "03"]) pupils.push(await makePupil(seven, { ...year, rollNo }));
+      await makePupil(eight, { ...year, rollNo: "02", name: "Still Here" });
+      await makePupil(eight, { ...year, rollNo: "03", name: "Also Here" });
+
+      const res = await promote(seven, eight, pupils);
+      assert.equal(res.status, 409, res.text);
+      assert.equal(res.json.problems.length, 2);
+      assert.match(res.json.error, /No students were promoted.*Still Here.*Also Here/);
+      assert.ok((await pupilsIn(seven)).every((p) => p.status === "ACTIVE"));
+      assert.equal((await pupilsIn(eight)).length, 2);
+    });
+
+    it("lets a class move up once the class above has moved out", async () => {
+      const seven = await makeClass("Q7");
+      const eight = await makeClass("Q8");
+      const nine = await makeClass("Q9");
+      const older = await makePupil(eight, year);
+      const younger = await makePupil(seven, {
+        ...year,
+        guardianEmail: "parent@example.com",
+        photoBytes: Buffer.from("not really a photo"),
+        photoMimeType: "image/png",
+      });
+      assert.equal((await promote(eight, nine, [older])).status, 201);
+      const res = await promote(seven, eight, [younger]);
+      assert.equal(res.status, 201, res.text);
+      assert.equal(res.json.promoted, 1);
+
+      const [moved] = (await pupilsIn(eight)).filter((p) => p.academicYear === NEXT_YEAR);
+      assert.equal(moved.promotedFromId, younger.id);
+      assert.equal(moved.guardianEmail, "parent@example.com");
+      const photo = await inTenant(() =>
+        prisma.student.findUnique({ where: { id: moved.id }, select: { photoBytes: true } })
+      );
+      assert.equal(Buffer.from(photo.photoBytes).toString(), "not really a photo");
+      assert.equal((await findPupil(younger.id)).status, "PROMOTED");
+    });
+
+    it("refuses to promote a pupil into the year they are already in", async () => {
+      const seven = await makeClass("R7");
+      const eight = await makeClass("R8");
+      const pupil = await makePupil(seven, year);
+      const res = await promote(seven, eight, [pupil], THIS_YEAR);
+      assert.equal(res.status, 409, res.text);
+      assert.equal((await findPupil(pupil.id)).status, "ACTIVE");
+    });
+
+    it("promotes each pupil once when the button is pressed twice", async () => {
+      const seven = await makeClass("U7");
+      const eight = await makeClass("U8");
+      const pupils = [await makePupil(seven, year), await makePupil(seven, { ...year, rollNo: "02" })];
+      const results = await Promise.all([promote(seven, eight, pupils), promote(seven, eight, pupils)]);
+      assert.equal(results.filter((r) => r.status === 201).length, 1, results.map((r) => r.text).join("\n"));
+      assert.equal((await pupilsIn(eight)).length, 2);
+    });
+  });
 });

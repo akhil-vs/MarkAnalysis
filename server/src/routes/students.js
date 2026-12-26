@@ -7,6 +7,7 @@ import { cell, parseDob, parseSpreadsheet } from "../lib/upload.js";
 import { academicYearFromDate, nextAcademicYear, nextClassName } from "../lib/stats.js";
 import { assertAllowedAcademicYear, publicAcademicYears } from "../lib/academicYears.js";
 import { importUpdateData, planStudentImport } from "../lib/studentImport.js";
+import { planPromotion, promotionProblemMessage } from "../lib/studentPromotion.js";
 import { pageResult, parsePageQuery } from "../lib/pagination.js";
 import { parseClassSectionIds } from "../lib/studentQuery.js";
 import { BULK_PHOTO_MAX_FILES, SPREADSHEET_MAX_BYTES } from "../lib/uploadLimits.js";
@@ -735,57 +736,94 @@ studentsRouter.post("/promote", ...requireRecordsWrite, async (req, res) => {
   const yearCheck = assertAllowedAcademicYear(destYear, await getSchoolProfile());
   if (!yearCheck.ok) return res.status(400).json({ error: yearCheck.error });
 
-  const ids = rows.map((r) => r.studentId).filter(Boolean);
-  const source = await prisma.student.findMany({
-    where: { id: { in: ids }, classSectionId: fromClassSectionId, status: "ACTIVE" },
-  });
+  const ids = [...new Set(rows.map((r) => r.studentId).filter(Boolean))];
+  const inSource = { id: { in: ids }, classSectionId: fromClassSectionId, status: "ACTIVE" };
+  const source = await prisma.student.findMany({ where: inSource });
   if (source.length !== ids.length) {
     return res.status(400).json({ error: "Some students are missing, already promoted, or not in the source class" });
   }
 
-  const created = [];
-  for (const student of source) {
-    const requested = rows.find((r) => r.studentId === student.id);
-    const rollNo = String(requested?.rollNo || student.rollNo);
-    const existing = await prisma.student.findUnique({
-      where: { rollNo_classSectionId: { rollNo, classSectionId: toClassSectionId } },
+  const plan = planPromotion({
+    source,
+    rows,
+    holders: await prisma.student.findMany({
+      where: { classSectionId: toClassSectionId, OR: [{ status: "ACTIVE" }, { academicYear: yearCheck.value }] },
+      select: { name: true, rollNo: true, academicYear: true },
+    }),
+    toYear: yearCheck.value,
+    toClassLabel: `${toClass.className}-${toClass.section}`,
+  });
+  if (plan.problems.length) {
+    return res.status(409).json({
+      error: promotionProblemMessage(plan.problems),
+      code: "PROMOTION_CONFLICT",
+      problems: plan.problems,
     });
-    if (existing) {
-      return res.status(409).json({
-        error: `Roll ${rollNo} already exists in ${toClass.className}-${toClass.section}`,
-      });
-    }
-
-    const next = await prisma.student.create({
-      data: {
-        name: student.name,
-        rollNo,
-        admissionNo: student.admissionNo || null,
-        classSectionId: toClassSectionId,
-        academicYear: yearCheck.value,
-        status: "ACTIVE",
-        dob: student.dob,
-        guardianName: student.guardianName,
-        guardianPhone: student.guardianPhone,
-        photoBytes: student.photoBytes || null,
-        photoMimeType: student.photoMimeType || null,
-        promotedFromId: student.id,
-        tenantId: req.tenantId,
-      },
-      omit: { photoBytes: true },
-    });
-    await prisma.student.update({
-      where: { id: student.id },
-      data: { status: "PROMOTED" },
-    });
-    created.push(next);
   }
+
+  // Each record owns its photo file, so the new year needs its own copy.
+  const photos = new Map();
+  const removeCopies = () => Promise.all([...photos.values()].map((photo) => deleteBlob(photo.storageKey)));
+  try {
+    for (const { pupil } of plan.moves) {
+      const bytes = await getBlob({ bytes: pupil.photoBytes, storageKey: pupil.photoStorageKey });
+      if (!bytes) continue;
+      photos.set(
+        pupil.id,
+        await putBlob({
+          kind: "photo",
+          tenantId: pupil.tenantId,
+          entityId: pupil.id,
+          bytes,
+          mimeType: pupil.photoMimeType,
+        })
+      );
+    }
+    await prisma.$transaction(async (tx) => {
+      const left = await tx.student.updateMany({ where: inSource, data: { status: "PROMOTED" } });
+      if (left.count !== ids.length) {
+        const err = new Error("Someone else has just changed this class. Reload it and try again");
+        err.status = 409;
+        throw err;
+      }
+      await tx.student.createMany({
+        data: plan.moves.map(({ pupil, rollNo }) => {
+          const photo = photos.get(pupil.id);
+          return {
+            name: pupil.name,
+            rollNo,
+            admissionNo: pupil.admissionNo,
+            classSectionId: toClassSectionId,
+            academicYear: yearCheck.value,
+            status: "ACTIVE",
+            dob: pupil.dob,
+            guardianName: pupil.guardianName,
+            guardianPhone: pupil.guardianPhone,
+            guardianEmail: pupil.guardianEmail,
+            photoBytes: photo?.bytes ?? null,
+            photoMimeType: photo?.mimeType ?? null,
+            photoStorageKey: photo?.storageKey ?? null,
+            promotedFromId: pupil.id,
+            tenantId: req.tenantId,
+          };
+        }),
+      });
+    });
+  } catch (err) {
+    await removeCopies();
+    throw err;
+  }
+  const created = await prisma.student.findMany({
+    where: { promotedFromId: { in: ids }, classSectionId: toClassSectionId, academicYear: yearCheck.value },
+    orderBy: { rollNo: "asc" },
+    omit: { photoBytes: true },
+  });
 
   res.status(201).json({
     promoted: created.length,
     toYear: yearCheck.value,
     toClass: `${toClass.className}-${toClass.section}`,
     suggestedNextClass: nextClassName(fromClass.className),
-    students: created,
+    students: created.map(omitPhoto),
   });
 });

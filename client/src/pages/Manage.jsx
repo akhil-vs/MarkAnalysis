@@ -1637,6 +1637,7 @@ function PromoteTab() {
   const [rolls, setRolls] = useState({});
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const [problems, setProblems] = useState([]);
   const promoteFilters = useMemo(
     () => [
       {
@@ -1675,6 +1676,7 @@ function PromoteTab() {
     loadClasses().catch((err) => toast.error(err.message || "Could not load classes"));
   }, []);
   useEffect(() => {
+    setProblems([]);
     loadStudents(fromId).catch((err) => toast.error(err.message || "Could not load students"));
   }, [fromId]);
 
@@ -1690,6 +1692,7 @@ function PromoteTab() {
       confirmLabel: "Promote",
     }))) return;
     setBusy(true);
+    setProblems([]);
     try {
       const data = await api("/api/students/promote", {
         method: "POST",
@@ -1703,7 +1706,9 @@ function PromoteTab() {
       toast.success(`Promoted ${data.promoted} students to ${data.toClass} (${data.toYear}).`);
       await loadStudents(fromId);
     } catch (err) {
-      toast.error(err.message);
+      const found = err.data?.problems || [];
+      setProblems(found);
+      toast.error(found.length ? "No students were promoted. Fix the rolls listed and try again." : err.message);
     } finally {
       setBusy(false);
     }
@@ -1750,6 +1755,16 @@ function PromoteTab() {
             busyText="Promoting…"
           />
         </button>
+        {problems.length > 0 && (
+          <div role="alert" className="rounded-md border border-clay-500/40 bg-clay-500/5 p-3 text-sm">
+            <p className="font-medium">No students were promoted. Fix these first:</p>
+            <ul className="mt-1 list-disc pl-5">
+              {problems.map((problem) => (
+                <li key={problem}>{problem}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
       <div className="card">
         <div className="p-3 border-b border-ink-900/10">
