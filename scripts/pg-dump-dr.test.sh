@@ -134,4 +134,23 @@ if DATABASE_URL='postgresql://x' BACKUP_DIR="$DIR" BACKUP_KEEP=abc \
   fail "invalid BACKUP_KEEP should fail"
 fi
 
+grep -q 'POSTGRES_PASSWORD:?' "$ROOT/docker-compose.yml" || fail "compose still defaults the database password"
+grep -q '4000:4000' "$ROOT/docker-compose.yml" && fail "compose still publishes the API port" || true
+grep -q 'PLATFORM_ADMIN_PASSWORD' "$ROOT/docker-compose.yml" || fail "compose does not pass PLATFORM_ADMIN_PASSWORD"
+grep -q 'SENTRY_DSN' "$ROOT/docker-compose.yml" || fail "compose does not pass SENTRY_DSN"
+grep -q 'TRUST_PROXY' "$ROOT/docker-compose.yml" || fail "compose does not pass TRUST_PROXY"
+grep -q 'SMTP_HOST' "$ROOT/docker-compose.yml" || fail "compose does not pass SMTP_HOST"
+grep -q 'BACKUP_FILES_DIR' "$ROOT/docker-compose.yml" || fail "compose backup does not include uploaded files"
+
+FILES="$TMP/blobs"
+mkdir -p "$FILES"
+printf 'photo' > "$FILES/pupil.jpg"
+DATABASE_URL='postgresql://marks:marks@localhost:5432/marks' \
+  BACKUP_DIR="$DIR" \
+  BACKUP_FILES_DIR="$FILES" \
+  sh "$ROOT/scripts/pg-dump-backup.sh" >/dev/null
+files_tar=$(find "$DIR" -maxdepth 1 -type f -name 'marks-*.files.tar' | sort -r | head -n 1)
+[ -n "$files_tar" ] || fail "backup did not write a files tar"
+tar -tf "$files_tar" | grep -q 'pupil.jpg' || fail "files tar is missing the uploaded file"
+
 echo "pg_dump DR script checks passed"

@@ -37,8 +37,13 @@ fi
 
 DUMP="$(mktemp)"
 SQL="$(mktemp)"
+FILES_TAR=""
+FILES_RESTORE=""
 cleanup() {
-  rm -f "$DUMP" "$SQL" "${SQL}.filtered"
+  rm -f "$DUMP" "$SQL" "${SQL}.filtered" ${FILES_TAR:+"$FILES_TAR"}
+  if [ -n "$FILES_RESTORE" ]; then
+    rm -rf "$FILES_RESTORE"
+  fi
   psql "$ROOT_URL" -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS \"${SCRATCH_DB}\";" >/dev/null
 }
 trap cleanup EXIT
@@ -57,4 +62,18 @@ grep -v -E '^SET transaction_timeout[[:space:]]' "$SQL" > "${SQL}.filtered" || t
 mv "${SQL}.filtered" "$SQL"
 psql "$SCRATCH_URL" -v ON_ERROR_STOP=1 -f "$SQL"
 psql "$SCRATCH_URL" -v ON_ERROR_STOP=1 -c "SELECT 1 AS restored;"
+
+if [ -n "${BLOB_STORAGE_PATH:-}" ]; then
+  if [ ! -d "$BLOB_STORAGE_PATH" ]; then
+    echo "BLOB_STORAGE_PATH is not a directory: ${BLOB_STORAGE_PATH}" >&2
+    exit 1
+  fi
+  FILES_TAR="$(mktemp)"
+  FILES_RESTORE="$(mktemp -d)"
+  tar -C "$BLOB_STORAGE_PATH" -cf "$FILES_TAR" .
+  tar -C "$FILES_RESTORE" -xf "$FILES_TAR"
+  diff -rq "$BLOB_STORAGE_PATH" "$FILES_RESTORE"
+  echo "File restore check passed"
+fi
+
 echo "Restore check passed"

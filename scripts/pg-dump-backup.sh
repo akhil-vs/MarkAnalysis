@@ -46,6 +46,15 @@ PG_URL="${DATABASE_URL%%\?*}"
 
 echo "Writing ${OUT_FILE}"
 pg_dump --format=custom --no-owner --no-acl --file="$OUT_FILE" "$PG_URL"
+if [ -n "${BACKUP_FILES_DIR:-}" ]; then
+  if [ ! -d "$BACKUP_FILES_DIR" ]; then
+    echo "BACKUP_FILES_DIR is not a directory: ${BACKUP_FILES_DIR}" >&2
+    exit 1
+  fi
+  FILES_FILE="${OUT_FILE%.dump}.files.tar"
+  echo "Writing ${FILES_FILE}"
+  tar -C "$BACKUP_FILES_DIR" -cf "$FILES_FILE" .
+fi
 echo "Done. Restore with: pg_restore --clean --if-exists --no-owner --dbname=\"\$DATABASE_URL\" ${OUT_FILE}"
 echo "That pg_restore replaces objects in the target database. Rehearse first with scripts/pg-dump-restore-check.sh (scratch database only)."
 
@@ -53,7 +62,7 @@ if [ -n "$keep_arg" ] && [ "$keep_arg" -gt 0 ]; then
   # Stamps sort newest-first. Only top-level marks-*.dump files are eligible.
   find "$OUT_DIR" -maxdepth 1 -type f -name 'marks-*.dump' | sort -r | awk -v keep="$keep_arg" 'NR > keep { print }' | while IFS= read -r old; do
     [ -n "$old" ] || continue
-    rm -f -- "$old"
+    rm -f -- "$old" "${old%.dump}.files.tar"
     echo "Pruned ${old}"
   done
 fi

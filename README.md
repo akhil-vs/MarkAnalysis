@@ -39,6 +39,7 @@ Regenerate the PowerPoint with `npm run docs:pitch-pptx` after editing pitch con
 Requires **Node.js 22.18+** (Node 24 recommended).
 
 ```bash
+export POSTGRES_PASSWORD=a-long-database-password
 docker compose up -d
 cd server
 cp .env.example .env
@@ -65,12 +66,13 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ```bash
 export JWT_SECRET=a-long-random-string
+export POSTGRES_PASSWORD=a-long-database-password
 docker compose up --build
 ```
 
-`JWT_SECRET` is required (Compose refuses to start the API with the placeholder). API on [http://localhost:4000](http://localhost:4000), web on [http://localhost:8080](http://localhost:8080). The API container runs `prisma db migrate` before listening.
+`JWT_SECRET` and `POSTGRES_PASSWORD` are required. The web app is on [http://localhost:8080](http://localhost:8080). The API stays on the Compose network and is reached through that page. The API container runs `prisma db migrate` before listening. Pass `PLATFORM_ADMIN_PASSWORD`, SMTP, `SENTRY_DSN`, `ALERT_EMAIL`, and `TRUST_PROXY` in the environment when those are set.
 
-The `backup` service runs `scripts/pg-dump-backup.sh` every 24 hours (`BACKUP_INTERVAL_SECONDS`, minimum 60) and keeps 14 dumps (`BACKUP_KEEP`) on the `backups` volume. That volume is a full database copy, including pupil data, and is not published. List dumps with `docker compose exec backup ls -1 /backups`. Rehearse a restore into a scratch database (the live database is not modified):
+The `backup` service runs `scripts/pg-dump-backup.sh` every 24 hours (`BACKUP_INTERVAL_SECONDS`, minimum 60) and keeps 14 dumps (`BACKUP_KEEP`) on the `backups` volume, together with a tar of uploaded files. That volume is a full copy of pupil records and files, and is not published. List dumps with `docker compose exec backup ls -1 /backups`. Rehearse a restore into a scratch database and a scratch file directory (the live database is not modified):
 
 ```bash
 docker compose --profile rehearse run --rm backup-rehearse
