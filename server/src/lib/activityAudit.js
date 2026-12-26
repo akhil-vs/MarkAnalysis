@@ -1,5 +1,5 @@
 import { prisma } from "./prisma.js";
-import { describeAuditValue } from "./markCodes.js";
+import { auditLabel } from "./markCodes.js";
 import { ensureActivityAuditSchema } from "./ensureSchema.js";
 
 export const AUDIT_LIMIT = 200;
@@ -95,13 +95,11 @@ export function mapMarkAudit(row) {
   const deleted = row.newValue === -1;
   const moderated = Boolean(row.reason);
   const action = deleted ? "MARK_DELETED" : moderated ? "MARK_MODERATED" : "MARK_CHANGED";
-  const student = row.mark?.student;
-  const subject = row.mark?.subject;
-  const exam = row.mark?.exam;
+  const { student, subject, exam } = row;
   const studentLabel = student ? `${student.rollNo} ${student.name}`.trim() : "—";
   const subjectName = subject?.name || "—";
-  const oldLabel = describeAuditValue(row.oldValue);
-  const newLabel = describeAuditValue(row.newValue);
+  const oldLabel = auditLabel(row.oldValue, row.oldPractical);
+  const newLabel = auditLabel(row.newValue, row.newPractical);
   return {
     id: `mark:${row.id}`,
     source: "mark",
@@ -109,10 +107,10 @@ export function mapMarkAudit(row) {
     action,
     actionLabel: actionLabel(action),
     summary: deleted
-      ? `Deleted ${subjectName} for ${studentLabel}`
+      ? `Deleted ${subjectName} for ${studentLabel} (was ${oldLabel})`
       : moderated
-        ? `Moderated ${subjectName} for ${studentLabel} (${oldLabel ?? "—"} → ${newLabel}): ${row.reason}`
-        : `Changed ${subjectName} for ${studentLabel} (${oldLabel ?? "—"} → ${newLabel})`,
+        ? `Moderated ${subjectName} for ${studentLabel} (${oldLabel} → ${newLabel}): ${row.reason}`
+        : `Changed ${subjectName} for ${studentLabel} (${oldLabel} → ${newLabel})`,
     actor: row.changedBy
       ? {
           id: row.changedBy.id,
@@ -127,8 +125,8 @@ export function mapMarkAudit(row) {
     oldValue: row.oldValue,
     newValue: row.newValue,
     reason: row.reason || null,
-    oldLabel: oldLabel ?? "—",
-    newLabel: newLabel ?? "—",
+    oldLabel,
+    newLabel,
   };
 }
 

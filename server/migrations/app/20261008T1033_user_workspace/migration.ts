@@ -4,6 +4,7 @@ import endContract from '../../snapshots/053fca134d63b7425602d07fa31a9b4301919a2
 import type { Contract as Start } from '../../snapshots/673a79cf07ebf860ede493573ab8713d26cb9936f7c7e4721e74f519c8d60f51/contract';
 import startContract from '../../snapshots/673a79cf07ebf860ede493573ab8713d26cb9936f7c7e4721e74f519c8d60f51/contract.json' with { type: 'json' };
 import { Migration, MigrationCLI, col, fn, lit, primaryKey } from '@prisma/orm-postgres/migration';
+import { enumType } from '../../migrationOps.ts';
 
 export default class M extends Migration<Start, End> {
   override readonly startContractJson = startContract;
@@ -11,11 +12,7 @@ export default class M extends Migration<Start, End> {
 
   override get operations() {
     return [
-      this.createNativeEnumType({
-        schema: 'public',
-        typeName: 'PilotRequestStatus',
-        members: ['PENDING', 'CONTACTED', 'DECLINED', 'PROVISIONED'],
-      }),
+      enumType('PilotRequestStatus', ['PENDING', 'CONTACTED', 'DECLINED', 'PROVISIONED']),
       this.createTable({
         schema: 'public',
         table: 'PilotRequest',

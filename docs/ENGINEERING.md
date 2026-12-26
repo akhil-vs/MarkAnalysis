@@ -3,7 +3,9 @@
 ## Schema & migrations
 
 - **Source of truth:** `server/src/prisma/contract.prisma` + `server/migrations/app/*`
-- Prefer `npx prisma db migrate --advance-ref db` (CI workflow **Migrate database**, API boot, Docker).
+- Prefer `npx prisma db migrate --advance-ref db` (CI workflow **Migrate database**, API boot, Docker). An empty database is built by that same command. CI runs `npm run db:check-migrate`, which migrates an empty database, checks it against the contract, and asks the API for deep health.
+- **Migrate database** runs after **CI** succeeds on `main`, and only for the commit CI checked. It fails if the `DATABASE_URL` secret is unset, then verifies the schema.
+- A migration must also succeed on a database the start-up catch-up reached first. Operations that fail when the object already exists belong in `server/migrations/migrationOps.ts`.
 - Embedded catch-up (`ensurePendingSchema` in `ensureSchema.js`) is a **fallback only**:
   - Runs on Vercel cold start by default (cold-start budget; **not** a substitute for CI migrate)
   - Runs when migrate fails/skips, unless `ALLOW_ENSURE_SCHEMA_FALLBACK=false` (fail-closed)
@@ -13,12 +15,22 @@
 - Do not edit legacy `server/prisma/schema.prisma` / `server/prisma/migrations/*` for new work.
 - Interactive Prisma `$transaction` clients are wrapped with the same tenant proxy as the root client.
 
+## Release checks
+
+Production must not move forward when a required check fails. These settings live outside the repository:
+
+1. GitHub Actions secret `DATABASE_URL` — the production Postgres URL. Without it, **Migrate database** fails.
+2. Branch protection on `main` — require the CI jobs `test`, `lint`, `api-integration`, and `e2e` before merge.
+3. Vercel Deployment Checks — hold the production deployment until **CI** and **Migrate database** succeed. Until that is on, Vercel can publish a commit whose checks failed.
+
 ## Auth & security
 
 - Set `trust proxy` via `TRUST_PROXY` (defaults to 1 hop on Vercel/production). Rate limits use `req.ip` only — never raw `X-Forwarded-For`.
 - CSP enforces in production/Vercel by default; set `CSP_ENFORCE=false` to stay report-only.
-- Passwords: min 10 chars, letter + number (`validatePasswordPolicy`). Hashing via `bcryptjs` (`hashPassword` / `verifyPassword`).
-- Optional error reporting: set `SENTRY_DSN` (`@sentry/node` is a server dependency).
+- Passwords: min 10 chars, letter + number (`validatePasswordPolicy`). Hashing via `bcryptjs` (`hashPassword` / `verifyPassword`). Production hosts require 12 characters with upper case, lower case, and a number.
+- A locked-out user can ask for a reset at `/forgot-password`. The API emails a one-hour link and sends that message before the request returns. Other queued mail is sent when it is created. The Vercel mail cron runs once a day, which Hobby accounts allow, and retries anything still waiting. A long-running API also flushes every minute.
+- Optional error reporting: set `SENTRY_DSN` (`@sentry/node` is a server dependency) and `ALERT_EMAIL` for the operator who should receive the request id. See [`INCIDENT_RUNBOOK.md`](./INCIDENT_RUNBOOK.md).
+- Responses include `X-Request-Id`.
 
 ## School pilots
 

@@ -6,7 +6,7 @@ import { FieldError, fieldClass } from "../components/FieldError.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
 import { BusyLabel, LoadingState } from "../components/Spinner.jsx";
 import { useToast } from "../components/Toast.jsx";
-import { firstError, parseEmail, parseSlug, requiredText } from "../lib/formValidation.js";
+import { firstError, parseEmail, parseSlug, PASSWORD_MIN_LENGTH, requiredText } from "../lib/formValidation.js";
 
 function statusClass(status) {
   return status === "SUSPENDED" ? "status-badge status-badge-rejected" : "status-badge status-badge-active";
@@ -268,7 +268,7 @@ export default function PlatformSchoolDetail() {
         title={school.name}
         subtitle={`${school.slug} · ${school.board || "No board set"}`}
         breadcrumb={
-          <div className="text-xs text-ink-700/55 mb-1">
+          <div className="text-xs text-ink-700/80 mb-1">
             <Link to="/platform/schools" className="hover:underline">
               Schools
             </Link>
@@ -283,7 +283,7 @@ export default function PlatformSchoolDetail() {
       />
       <div className="flex items-center gap-2 mb-4">
         <span className={statusClass(school.status)}>{school.status === "SUSPENDED" ? "Suspended" : "Active"}</span>
-        {school.pendingStaff > 0 && <span className="text-sm text-ink-700/70">{school.pendingStaff} pending staff</span>}
+        {school.pendingStaff > 0 && <span className="text-sm text-ink-700/80">{school.pendingStaff} pending staff</span>}
       </div>
       <div className="kpi-grid-lg mb-6">
         <Kpi label="Staff" value={school.staffCount} />
@@ -301,35 +301,35 @@ export default function PlatformSchoolDetail() {
         <form className="card p-5 space-y-3" onSubmit={onSave}>
           <h2 className="font-serif text-xl">Profile</h2>
           <div>
-            <label className="label">School name</label>
-            <input className={fieldClass(error && !form.name.trim())} required value={form.name} onChange={(e) => set("name", e.target.value)} />
+            <label className="label" htmlFor="field-school-name-1">School name</label>
+            <input id="field-school-name-1" className={fieldClass(error && !form.name.trim())} required value={form.name} onChange={(e) => set("name", e.target.value)} />
           </div>
           <div>
-            <label className="label">School code</label>
-            <input className="field font-mono" required value={form.slug} onChange={(e) => set("slug", e.target.value.toLowerCase())} />
+            <label className="label" htmlFor="field-school-code-2">School code</label>
+            <input id="field-school-code-2" className="field font-mono" required value={form.slug} onChange={(e) => set("slug", e.target.value.toLowerCase())} />
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="label">Board</label>
-              <input className="field" value={form.board} onChange={(e) => set("board", e.target.value)} />
+              <label className="label" htmlFor="field-board-3">Board</label>
+              <input id="field-board-3" className="field" value={form.board} onChange={(e) => set("board", e.target.value)} />
             </div>
             <div>
-              <label className="label">Affiliation no.</label>
-              <input className="field" value={form.affiliationNo} onChange={(e) => set("affiliationNo", e.target.value)} />
+              <label className="label" htmlFor="field-affiliation-no-4">Affiliation no.</label>
+              <input id="field-affiliation-no-4" className="field" value={form.affiliationNo} onChange={(e) => set("affiliationNo", e.target.value)} />
             </div>
           </div>
           <div>
-            <label className="label">Address</label>
-            <input className="field" value={form.address} onChange={(e) => set("address", e.target.value)} />
+            <label className="label" htmlFor="field-address-5">Address</label>
+            <input id="field-address-5" className="field" value={form.address} onChange={(e) => set("address", e.target.value)} />
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="label">Phone</label>
-              <input className="field" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+              <label className="label" htmlFor="field-phone-6">Phone</label>
+              <input id="field-phone-6" className="field" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
             </div>
             <div>
-              <label className="label">Email</label>
-              <input className="field" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
+              <label className="label" htmlFor="field-email-7">Email</label>
+              <input id="field-email-7" className="field" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
             </div>
           </div>
           {error && <FieldError message={error} />}
@@ -346,13 +346,13 @@ export default function PlatformSchoolDetail() {
                 <li key={user.id} className="py-2.5 flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="font-medium truncate">{user.name}</div>
-                    <div className="text-xs text-ink-700/60">
+                    <div className="text-xs text-ink-700/80">
                       {ROLE_LABEL[user.role] || user.role} · {user.email || user.schoolId || "—"} · {user.status}
                     </div>
                   </div>
                   <button
                     type="button"
-                    className="btn-ghost text-xs !min-h-0 !py-1"
+                    className="btn-ghost text-xs"
                     onClick={() => resetPassword(user)}
                     disabled={busy === `reset-${user.id}`}
                   >
@@ -360,30 +360,30 @@ export default function PlatformSchoolDetail() {
                   </button>
                 </li>
               ))}
-              {!school.staff?.length && <li className="text-sm text-ink-700/60">No staff yet.</li>}
+              {!school.staff?.length && <li className="text-sm text-ink-700/80">No staff yet.</li>}
             </ul>
           </section>
           <form className="card p-5 space-y-3" onSubmit={addPrincipal}>
             <h2 className="font-serif text-xl">Add principal</h2>
             <div>
-              <label className="label">Name</label>
-              <input className="field" required value={principal.name} onChange={(e) => setPrincipal({ ...principal, name: e.target.value })} />
+              <label className="label" htmlFor="field-name-8">Name</label>
+              <input id="field-name-8" className="field" required value={principal.name} onChange={(e) => setPrincipal({ ...principal, name: e.target.value })} />
             </div>
             <div>
-              <label className="label">Email</label>
-              <input className="field" type="email" required value={principal.email} onChange={(e) => setPrincipal({ ...principal, email: e.target.value })} />
+              <label className="label" htmlFor="field-email-9">Email</label>
+              <input id="field-email-9" className="field" type="email" required value={principal.email} onChange={(e) => setPrincipal({ ...principal, email: e.target.value })} />
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="label">Staff ID (optional)</label>
-                <input className="field" value={principal.schoolId} onChange={(e) => setPrincipal({ ...principal, schoolId: e.target.value })} />
+                <label className="label" htmlFor="field-staff-id-optional-10">Staff ID (optional)</label>
+                <input id="field-staff-id-optional-10" className="field" value={principal.schoolId} onChange={(e) => setPrincipal({ ...principal, schoolId: e.target.value })} />
               </div>
               <div>
-                <label className="label">Password (optional)</label>
-                <input
+                <label className="label" htmlFor="field-password-optional-11">Password (optional)</label>
+                <input id="field-password-optional-11"
                   className="field"
                   type="password"
-                  minLength={10}
+                  minLength={PASSWORD_MIN_LENGTH}
                   value={principal.password}
                   onChange={(e) => setPrincipal({ ...principal, password: e.target.value })}
                   placeholder="Leave blank to generate"
@@ -401,7 +401,7 @@ export default function PlatformSchoolDetail() {
         <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
           <div>
             <h2 className="font-serif text-xl text-clay-800">Delete school data</h2>
-            <p className="text-sm text-ink-700/70 mt-1 max-w-2xl">
+            <p className="text-sm text-ink-700/80 mt-1 max-w-2xl">
               Remove selected operational data for this campus, or wipe everything including the school record.
               Dependent categories are cleared automatically. Download a backup first if you may need the data later.
             </p>
@@ -436,9 +436,9 @@ export default function PlatformSchoolDetail() {
                       <span className="min-w-0">
                         <span className="flex items-baseline justify-between gap-2">
                           <span className="font-medium text-ink-900">{cat.label}</span>
-                          <span className="text-xs font-mono text-ink-700/55 shrink-0">{cat.count}</span>
+                          <span className="text-xs font-mono text-ink-700/80 shrink-0">{cat.count}</span>
                         </span>
-                        <span className="block text-xs text-ink-700/65 mt-0.5">{cat.description}</span>
+                        <span className="block text-xs text-ink-700/80 mt-0.5">{cat.description}</span>
                       </span>
                     </label>
                   </li>
@@ -457,14 +457,14 @@ export default function PlatformSchoolDetail() {
                 />
                 <span>
                   Keep principal accounts when deleting staff
-                  <span className="block text-xs text-ink-700/60">Ignored if you permanently delete the school.</span>
+                  <span className="block text-xs text-ink-700/80">Ignored if you permanently delete the school.</span>
                 </span>
               </label>
               <label className="flex items-start gap-2">
                 <input type="checkbox" className="mt-1" checked={restorePeriods} onChange={(e) => setRestorePeriods(e.target.checked)} />
                 <span>
                   Restore default bell schedule after clearing timetables
-                  <span className="block text-xs text-ink-700/60">Recreates the standard period list when periods are emptied.</span>
+                  <span className="block text-xs text-ink-700/80">Recreates the standard period list when periods are emptied.</span>
                 </span>
               </label>
               <label className="flex items-start gap-2">
@@ -479,7 +479,7 @@ export default function PlatformSchoolDetail() {
                 />
                 <span className="text-clay-800 font-medium">
                   Permanently delete the school record
-                  <span className="block text-xs font-normal text-ink-700/65">
+                  <span className="block text-xs font-normal text-ink-700/80">
                     Wipes all campus data and removes the school from the platform.
                   </span>
                 </span>
@@ -488,10 +488,10 @@ export default function PlatformSchoolDetail() {
 
             <div className="grid sm:grid-cols-2 gap-3 mb-4">
               <div>
-                <label className="label">
+                <label className="label" htmlFor="field-type-school-code-to-confirm-12">
                   Type school code <span className="font-mono text-clay-700">{school.slug}</span> to confirm
                 </label>
-                <input
+                <input id="field-type-school-code-to-confirm-12"
                   className="field font-mono"
                   value={confirmSlug}
                   onChange={(e) => setConfirmSlug(e.target.value)}
@@ -501,10 +501,10 @@ export default function PlatformSchoolDetail() {
               </div>
               {deleteSchoolFlag && (
                 <div>
-                  <label className="label">
+                  <label className="label" htmlFor="field-type-school-name-to-confirm-13">
                     Type school name <span className="text-clay-700">{school.name}</span> to confirm
                   </label>
-                  <input
+                  <input id="field-type-school-name-to-confirm-13"
                     className="field"
                     value={confirmName}
                     onChange={(e) => setConfirmName(e.target.value)}
@@ -529,7 +529,7 @@ export default function PlatformSchoolDetail() {
             </button>
 
             {lastDelete && !lastDelete.schoolDeleted && (
-              <p className="mt-3 text-sm text-ink-700/70" role="status">
+              <p className="mt-3 text-sm text-ink-700/80" role="status">
                 Last deletion removed {lastDelete.totalRows} row(s) across: {(lastDelete.categories || []).join(", ")}.
               </p>
             )}

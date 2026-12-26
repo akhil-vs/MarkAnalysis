@@ -61,10 +61,10 @@ export function clearAuthCookies(res) {
   res.clearCookie(REFRESH_COOKIE, base);
 }
 
-export async function createRefreshSession(userId, { userAgent } = {}) {
+export async function createRefreshSession(userId, { userAgent, client = prisma } = {}) {
   const raw = newRefreshToken();
   const expiresAt = new Date(Date.now() + REFRESH_MAX_AGE_MS);
-  await prisma.refreshToken.create({
+  await client.refreshToken.create({
     data: {
       userId,
       tokenHash: hashRefreshToken(raw),
@@ -92,6 +92,11 @@ export function isRefreshReuse(existing, now = Date.now(), graceMs = REUSE_GRACE
   return now - revokedAt.getTime() > graceMs;
 }
 
+/**
+ * Exchange a refresh token for a new one.
+ * `{ raced: true }` means another tab exchanged this token a moment ago, so the browser already
+ * holds (or is about to hold) newer cookies and must not have them cleared.
+ */
 export async function rotateRefreshSession(rawToken, { userAgent } = {}) {
   if (!rawToken) return null;
   const tokenHash = hashRefreshToken(rawToken);
@@ -100,19 +105,29 @@ export async function rotateRefreshSession(rawToken, { userAgent } = {}) {
   if (existing.revokedAt) {
     if (isRefreshReuse(existing)) {
       await revokeAllRefreshSessions(existing.userId);
+      return null;
     }
-    return null;
+    return racedOrSignedOut(existing);
   }
   const expiresAt = asDate(existing.expiresAt);
   if (!expiresAt || expiresAt.getTime() <= Date.now()) {
     return null;
   }
-  await prisma.refreshToken.update({
-    where: { id: existing.id },
-    data: { revokedAt: new Date() },
+  // Claimed and replaced together, so a losing request never sees the old token gone without a new one.
+  const next = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.refreshToken.updateMany({
+      where: { id: existing.id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    return claimed.count === 1 ? createRefreshSession(existing.userId, { userAgent, client: tx }) : null;
   });
-  const next = await createRefreshSession(existing.userId, { userAgent });
-  return { userId: existing.userId, ...next };
+  return next ? { userId: existing.userId, ...next } : racedOrSignedOut(existing);
+}
+
+/** A lost race leaves a live session behind. Signing out everywhere, or deactivation, leaves none. */
+async function racedOrSignedOut({ userId }) {
+  const live = await prisma.refreshToken.findFirst({ where: { userId, revokedAt: null }, select: { id: true } });
+  return live ? { raced: true } : null;
 }
 
 export async function revokeRefreshSession(rawToken) {

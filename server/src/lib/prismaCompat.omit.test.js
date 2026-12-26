@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it, before } from "node:test";
 import "dotenv/config";
 import { prisma } from "./prisma.js";
-import { runWithTenant } from "./tenant.js";
+import { runWithoutTenant, runWithTenant } from "./tenant.js";
 
 describe("prismaCompat omit", () => {
   let tenantId;
@@ -14,12 +14,14 @@ describe("prismaCompat omit", () => {
       return;
     }
     try {
-      const school = await prisma.school.findFirst({ omit: { logoBytes: true } });
-      if (!school) {
+      const student = await runWithoutTenant(() =>
+        prisma.student.findFirst({ select: { tenantId: true } })
+      );
+      if (!student?.tenantId) {
         console.log("skipping: no seeded school");
         return;
       }
-      tenantId = school.id;
+      tenantId = student.tenantId;
       dbReady = true;
     } catch (err) {
       console.log(`skipping: database unavailable (${err.code || err.message})`);

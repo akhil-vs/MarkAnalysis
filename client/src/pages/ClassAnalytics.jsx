@@ -30,7 +30,7 @@ import { NAV_LABELS, paths } from "../lib/nav.js";
 import { isLeadership } from "../lib/roles.js";
 import { searchHaystack, useTableSearch } from "../lib/tableSearch.js";
 
-const COLORS = ["#1b2437", "#c45c26", "#3d6b4f", "#7a5c3a"];
+const COLORS = ["#1b2437", "#a94b1c", "#3d6b4f", "#7a5c3a"];
 
 function subjectStatSearchText(r) {
   return searchHaystack(r.subject, r.average, r.median, r.highest, r.lowest, r.passRate);
@@ -76,7 +76,7 @@ function SearchableSubjectStats({ rows }) {
                   <td>{r.highest ?? "—"}</td>
                   <td>{r.lowest ?? "—"}</td>
                   <td>{r.passRate != null ? `${r.passRate}%` : "—"}</td>
-                  <td className="text-xs text-ink-700/60">
+                  <td className="text-xs text-ink-700/80">
                     {r.provisional
                       ? `Draft (${r.draftCount}) — approve to publish`
                       : r.approvedCount
@@ -218,7 +218,7 @@ export default function ClassAnalytics() {
               <XAxis dataKey="grade" />
               <YAxis allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="count" fill="#c45c26" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="count" fill="#a94b1c" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

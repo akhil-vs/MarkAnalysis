@@ -16,7 +16,7 @@ const TONE = {
   },
   info: {
     wrap: "border-ink-900/10 bg-cream text-ink-800",
-    icon: "text-ink-700/70",
+    icon: "text-ink-700/80",
   },
 };
 

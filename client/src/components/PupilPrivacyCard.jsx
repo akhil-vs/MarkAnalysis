@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import { formatDateTime } from "../lib/formatDate.js";
 import { useToast } from "./Toast.jsx";
 
 /**
@@ -11,6 +12,7 @@ export default function PupilPrivacyCard() {
   const [retentionYears, setRetentionYears] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [acknowledgedAt, setAcknowledgedAt] = useState(null);
+  const [questionPaperAi, setQuestionPaperAi] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -22,6 +24,7 @@ export default function PupilPrivacyCard() {
         setRetentionYears(privacy.retentionYears ?? "");
         setContactEmail(privacy.contactEmail || "");
         setAcknowledgedAt(privacy.processingAcknowledgedAt || null);
+        setQuestionPaperAi(privacy.questionPaperAi === true);
       })
       .catch((err) => {
         if (!cancelled) toast.error(err.message || "Could not load privacy settings");
@@ -43,10 +46,12 @@ export default function PupilPrivacyCard() {
           retentionYears: retentionYears === "" ? null : Number(retentionYears),
           contactEmail,
           acknowledgeProcessing: true,
+          questionPaperAi,
         },
       });
       const privacy = school?.privacy || {};
       setAcknowledgedAt(privacy.processingAcknowledgedAt || null);
+      setQuestionPaperAi(privacy.questionPaperAi === true);
       toast.success("Privacy settings saved.");
     } catch (err) {
       toast.error(err.message || "Could not save privacy settings");
@@ -74,7 +79,7 @@ export default function PupilPrivacyCard() {
   return (
     <form className="card mb-6 max-w-3xl space-y-3 p-5" onSubmit={save}>
       <h3 className="font-serif text-xl">Pupil data</h3>
-      <p className="text-sm text-ink-700/70">
+      <p className="text-sm text-ink-700/80">
         Left and transferred pupils are erased after the retention period, counted from 31 March of their academic year.
         Saving acknowledges that the school has a written basis for holding marks, photos, and guardian contacts. Portal links always expire within 90 days.
       </p>
@@ -88,6 +93,16 @@ export default function PupilPrivacyCard() {
           onChange={(event) => setRetentionYears(event.target.value)}
         />
       </label>
+      <label className="flex items-start gap-3 text-sm">
+        <input
+          type="checkbox"
+          checked={questionPaperAi}
+          onChange={(event) => setQuestionPaperAi(event.target.checked)}
+        />
+        <span>
+          Send question papers to OpenAI to draft the question list. Off until the school turns it on.
+        </span>
+      </label>
       <label className="block text-sm">
         <span className="mb-1 block">Privacy contact email</span>
         <input
@@ -97,9 +112,9 @@ export default function PupilPrivacyCard() {
           onChange={(event) => setContactEmail(event.target.value)}
         />
       </label>
-      <p className="text-sm text-ink-700/70">
+      <p className="text-sm text-ink-700/80">
         {acknowledgedAt
-          ? `Processing acknowledged ${new Date(acknowledgedAt).toLocaleString("en-GB", { timeZone: "Europe/London" })} (London).`
+          ? `Processing acknowledged ${formatDateTime(acknowledgedAt, { timeZone: "Europe/London" })} (London).`
           : "Not yet acknowledged."}
       </p>
       <div className="flex flex-wrap gap-2">

@@ -53,10 +53,10 @@ export function PaginationBar({
   const ofLabel = itemLabel ? ` of ${total} ${itemLabel}` : ` of ${total}`;
 
   return (
-    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 px-3 py-3 border-t border-ink-900/10 text-sm text-ink-700/70">
+    <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 px-3 py-3 border-t border-ink-900/10 text-sm text-ink-700/80">
       <div className="flex flex-wrap items-center gap-3">
         <span>{total === 0 ? empty : `Showing ${start} to ${end}${ofLabel}`}</span>
-        <label className="flex items-center gap-2 text-xs uppercase tracking-wide text-ink-700/55">
+        <label className="flex items-center gap-2 text-xs uppercase tracking-wide text-ink-700/80">
           Rows
           <select
             className="field-filter min-w-0 py-1 text-sm normal-case tracking-normal"
@@ -75,7 +75,7 @@ export function PaginationBar({
         </button>
         {pageItems(page, pageCount).map((item, i) =>
           item === "…" ? (
-            <span key={`gap-${i}`} className="px-1 text-ink-700/40">…</span>
+            <span key={`gap-${i}`} className="px-1 text-ink-700/80">…</span>
           ) : (
             <button
               type="button"

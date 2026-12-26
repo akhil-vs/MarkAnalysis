@@ -61,6 +61,7 @@ export function requestLogMiddleware(req, res, next) {
     const status = res.statusCode;
     const fields = {
       method: req.method,
+      requestId: req.requestId,
       ...requestLogFields(req.originalUrl || req.url),
       status,
       durationMs: Date.now() - started,

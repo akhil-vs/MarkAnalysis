@@ -58,6 +58,18 @@ export async function queueEmail({
   });
 }
 
+/** Send specific outbox rows now. A failed send stays queued for the next flush. */
+export async function sendQueuedMail(ids) {
+  const list = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
+  if (!list.length) return { sent: 0, failed: 0, skipped: 0, processed: 0 };
+  try {
+    return await flushEmailOutbox({ limit: list.length, ids: list });
+  } catch (err) {
+    logger.warn("immediate mail flush failed", { error: err?.message || String(err) });
+    return { sent: 0, failed: 0, skipped: 0, processed: 0, error: err?.message || String(err) };
+  }
+}
+
 function createTransport() {
   if (process.env.SMTP_URL) {
     return nodemailer.createTransport(process.env.SMTP_URL);
@@ -125,9 +137,9 @@ export function failureUpdate(row, message, now = Date.now()) {
   };
 }
 
-async function selectRetryable(db, limit, now) {
+async function selectRetryable(db, limit, now, idFilter = {}) {
   const pending = await db.emailOutbox.findMany({
-    where: { status: "PENDING" },
+    where: { status: "PENDING", ...idFilter },
     orderBy: { createdAt: "asc" },
     take: limit,
   });
@@ -136,7 +148,7 @@ async function selectRetryable(db, limit, now) {
 
   for (let page = 0; page < FAILED_SCAN_PAGES && selected.length < limit; page += 1) {
     const failed = await db.emailOutbox.findMany({
-      where: { status: "FAILED" },
+      where: { status: "FAILED", ...idFilter },
       orderBy: { createdAt: "asc" },
       skip: page * FAILED_SCAN_PAGE,
       take: FAILED_SCAN_PAGE,
@@ -157,16 +169,17 @@ async function selectRetryable(db, limit, now) {
  * Without SMTP, PENDING rows are SKIPPED and FAILED rows are left for a later
  * flush once SMTP is configured.
  *
- * @param {{ limit?: number, transport?: { sendMail: Function } | null, client?: { emailOutbox: object }, now?: () => number }} [opts]
+ * @param {{ limit?: number, transport?: { sendMail: Function } | null, client?: { emailOutbox: object }, now?: () => number, ids?: string[] }} [opts]
  */
-export async function flushEmailOutbox({ limit = 50, transport, client, now } = {}) {
+export async function flushEmailOutbox({ limit = 50, transport, client, now, ids } = {}) {
   const db = client || prisma;
   const clock = typeof now === "function" ? now : () => Date.now();
+  const idFilter = Array.isArray(ids) && ids.length ? { id: { in: ids } } : {};
   return runWithoutTenant(async () => {
     const activeTransport = transport === undefined ? createTransport() : transport;
     if (!activeTransport) {
       const pending = await db.emailOutbox.findMany({
-        where: { status: "PENDING" },
+        where: { status: "PENDING", ...idFilter },
         orderBy: { createdAt: "asc" },
         take: limit,
       });
@@ -181,7 +194,7 @@ export async function flushEmailOutbox({ limit = 50, transport, client, now } = 
       return { sent: 0, failed: 0, skipped: pending.length, processed: pending.length };
     }
 
-    const batch = await selectRetryable(db, limit, clock());
+    const batch = await selectRetryable(db, limit, clock(), idFilter);
     if (!batch.length) return { sent: 0, failed: 0, skipped: 0, processed: 0 };
 
     const from = process.env.SMTP_FROM || DEFAULT_MAIL_FROM;

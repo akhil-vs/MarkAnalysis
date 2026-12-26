@@ -4,6 +4,7 @@ import endContract from '../../snapshots/176eac814fef73ddfd3eb82de454156e0944a58
 import type { Contract as Start } from '../../snapshots/5513bd333417d776427f03beaf0483d3d36cd8edae48636a6d9097c4069e6297/contract';
 import startContract from '../../snapshots/5513bd333417d776427f03beaf0483d3d36cd8edae48636a6d9097c4069e6297/contract.json' with { type: 'json' };
 import { Migration, MigrationCLI, col, fn, lit, primaryKey } from '@prisma/orm-postgres/migration';
+import { uniqueConstraint } from '../../migrationOps.ts';
 
 export default class M extends Migration<Start, End> {
   override readonly startContractJson = startContract;
@@ -78,12 +79,7 @@ export default class M extends Migration<Start, End> {
         table: 'Student',
         column: col('photoMimeType', 'text', { codecRef: { codecId: 'pg/text@1' } }),
       }),
-      this.addUnique({
-        schema: 'public',
-        table: 'HallTicketIssue',
-        constraint: 'HallTicketIssue_examId_classSectionId_key',
-        columns: ['examId', 'classSectionId'],
-      }),
+      uniqueConstraint('HallTicketIssue', 'HallTicketIssue_examId_classSectionId_key', ['examId', 'classSectionId']),
       this.createIndex({
         schema: 'public',
         table: 'HallTicketIssue',

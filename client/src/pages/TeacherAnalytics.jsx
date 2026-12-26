@@ -16,7 +16,7 @@ function statusTone(status) {
   if (status === "APPROVED") return "text-moss-700";
   if (status === "AWAITING_APPROVAL") return "text-clay-600";
   if (status === "PARTIAL") return "text-clay-600";
-  return "text-ink-700/50";
+  return "text-ink-700/80";
 }
 
 export default function TeacherAnalytics() {
@@ -118,7 +118,7 @@ export default function TeacherAnalytics() {
               <div className="flex justify-between gap-2">
                 <div>
                   <div className="font-serif text-xl">{r.classLabel}</div>
-                  <div className="text-xs text-ink-700/55">{r.subject}</div>
+                  <div className="text-xs text-ink-700/80">{r.subject}</div>
                   <div className={`text-[11px] mt-1 ${statusTone(r.status)}`}>
                     {r.statusLabel || r.status}
                     {r.provisional ? " · provisional" : ""}
@@ -126,7 +126,7 @@ export default function TeacherAnalytics() {
                 </div>
                 <div className="text-right">
                   <div className="font-serif text-2xl">{r.average ?? "—"}</div>
-                  <div className="text-[11px] text-ink-700/50">
+                  <div className="text-[11px] text-ink-700/80">
                     {r.approved ?? 0} approved · {r.draft ?? 0} draft
                   </div>
                 </div>
@@ -145,14 +145,14 @@ export default function TeacherAnalytics() {
           className="mb-4"
           title={`${block.subject} — same subject, other teachers`}
           action={
-            <Link className="text-xs underline text-ink-700/60" to={paths.compareTeachers(block.subject)}>
+            <Link className="text-xs underline text-ink-700/80" to={paths.compareTeachers(block.subject)}>
               Full comparison
             </Link>
           }
         >
           <TeacherCompareTable rows={block.teachers} />
           {block.spread != null && (
-            <p className="text-xs text-ink-700/60 mt-2">Gap between highest and lowest teacher average: {block.spread} points.</p>
+            <p className="text-xs text-ink-700/80 mt-2">Gap between highest and lowest teacher average: {block.spread} points.</p>
           )}
         </Panel>
       ))}

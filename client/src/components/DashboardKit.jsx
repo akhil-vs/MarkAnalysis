@@ -7,7 +7,7 @@ export const GRADE_COLORS = {
   A: "#3d6b4f",
   B: "#6b8f4e",
   C: "#c4a035",
-  D: "#c45c26",
+  D: "#a94b1c",
   F: "#8b2e1f",
 };
 
@@ -53,7 +53,7 @@ export function Metric({ label, value, hint, tone, to, badge }) {
   const body = (
     <div className={`card p-3.5 sm:p-5 h-full ${to ? "hover:border-clay-500 transition" : ""} ${tone === "alert" ? "border-clay-500/50 bg-[#fbf4ec]" : ""}`}>
       <div className="flex items-start justify-between gap-2">
-        <div className="text-[10px] sm:text-[11px] uppercase tracking-wider text-ink-700/55">{label}</div>
+        <div className="text-[10px] sm:text-[11px] uppercase tracking-wider text-ink-700/80">{label}</div>
         {badge && (
           <span
             className={`shrink-0 text-[10px] font-semibold uppercase tracking-wide ${
@@ -61,7 +61,7 @@ export function Metric({ label, value, hint, tone, to, badge }) {
                 ? "text-moss-600"
                 : badge.tone === "down" || badge.tone === "alert"
                   ? "text-clay-600"
-                  : "text-ink-700/55"
+                  : "text-ink-700/80"
             }`}
           >
             {badge.text}
@@ -72,7 +72,7 @@ export function Metric({ label, value, hint, tone, to, badge }) {
         {value ?? "—"}
       </div>
       {hint && (
-        <div className={`mt-2 text-xs ${hint.tone === "up" ? "text-moss-600" : hint.tone === "down" ? "text-clay-600" : "text-ink-700/55"}`}>
+        <div className={`mt-2 text-xs ${hint.tone === "up" ? "text-moss-600" : hint.tone === "down" ? "text-clay-600" : "text-ink-700/80"}`}>
           {hint.text}
         </div>
       )}
@@ -97,7 +97,7 @@ export function Panel({ title, action, children, className = "", help }) {
 }
 
 export function GradePill({ grade }) {
-  if (!grade) return <span className="text-ink-700/40">—</span>;
+  if (!grade) return <span className="text-ink-700/80">—</span>;
   const color = GRADE_COLORS[grade] || "#33415f";
   return (
     <span
@@ -121,10 +121,10 @@ export function BarTrack({ value, max = 100, color = "#1b2437" }) {
 export function RankRow({ rank, name, to, meta, value, grade }) {
   const inner = (
     <div className="flex items-center gap-3 py-2.5 border-t border-ink-900/8 first:border-0">
-      <div className="w-6 text-xs text-ink-700/45 tabular-nums">{rank}</div>
+      <div className="w-6 text-xs text-ink-700/80 tabular-nums">{rank}</div>
       <div className="flex-1 min-w-0">
         <div className="text-sm font-medium truncate">{name}</div>
-        {meta && <div className="text-[11px] text-ink-700/50">{meta}</div>}
+        {meta && <div className="text-[11px] text-ink-700/80">{meta}</div>}
       </div>
       {grade && <GradePill grade={grade} />}
       <div className="text-sm tabular-nums w-12 text-right">{value ?? "—"}</div>
@@ -134,7 +134,7 @@ export function RankRow({ rank, name, to, meta, value, grade }) {
 }
 
 export function EmptyNote({ children }) {
-  return <p className="text-sm text-ink-700/60 py-4">{children}</p>;
+  return <p className="text-sm text-ink-700/80 py-4">{children}</p>;
 }
 
 /**
@@ -252,9 +252,9 @@ export function EmptyExamDashboard({
                 </span>
                 <div className="min-w-0">
                   <div className="text-sm font-medium text-ink-900">{step.title}</div>
-                  <p className="mt-0.5 text-sm text-ink-700/65">{step.body}</p>
+                  <p className="mt-0.5 text-sm text-ink-700/80">{step.body}</p>
                   {step.to && step.cta && (
-                    <Link className="mt-1.5 inline-block text-xs underline text-ink-700/60" to={step.to}>
+                    <Link className="mt-1.5 inline-block text-xs underline text-ink-700/80" to={step.to}>
                       {step.cta}
                     </Link>
                   )}
@@ -266,13 +266,13 @@ export function EmptyExamDashboard({
 
         <Panel className="lg:col-span-5" title="What will show here">
           {leadership ? (
-            <ul className="space-y-2 text-sm text-ink-700/70">
+            <ul className="space-y-2 text-sm text-ink-700/80">
               <li>School average, pass rate, and register readiness</li>
               <li>Teachers still missing uploads or awaiting approval</li>
               <li>Class, subject, and teacher leaderboards for the working exam</li>
             </ul>
           ) : (
-            <ul className="space-y-2 text-sm text-ink-700/70">
+            <ul className="space-y-2 text-sm text-ink-700/80">
               <li>Your class registers and how complete each one is</li>
               <li>Section strength across the papers you teach</li>
               <li>Students to watch and year-on-year movement</li>
@@ -293,12 +293,12 @@ export function DashboardHero({ kicker, title, subtitle, actions, help }) {
   return (
     <div className="mb-5 sm:mb-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
       <div className="min-w-0">
-        {kicker && <div className="text-[11px] uppercase tracking-[0.16em] text-ink-700/50 mb-1">{kicker}</div>}
+        {kicker && <div className="text-[11px] uppercase tracking-[0.16em] text-ink-700/80 mb-1">{kicker}</div>}
         <h1 className="font-serif text-2xl sm:text-4xl leading-tight flex items-center gap-2.5 flex-wrap">
           <span>{title}</span>
           <PageHelpHint help={help} />
         </h1>
-        {subtitle && <p className="mt-1.5 text-sm text-ink-700/65 max-w-xl">{subtitle}</p>}
+        {subtitle && <p className="mt-1.5 text-sm text-ink-700/80 max-w-xl">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2 w-full sm:w-auto">{actions}</div>}
     </div>

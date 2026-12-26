@@ -12,13 +12,14 @@ import {
   LATE_ENTRY_BLOCKED,
   mutateBlockFromAccess,
 } from "../lib/markAccess.js";
-import { auditValueFor, describeAuditValue, formatMarkCell, parseMarkInput } from "../lib/markCodes.js";
+import { auditLabel, auditValueFor } from "../lib/markCodes.js";
+import { formatEnteredMark, subjectHasPractical } from "../lib/subjectMarks.js";
 import {
   applyMarkPlans,
-  mapInChunks,
   normalizeMarkEntries,
+  parseMarkEntry,
   planMarkMutations,
-  resultFromPlan,
+  writePlan,
 } from "../lib/markSave.js";
 import { studentWhereForExam } from "../lib/studentScope.js";
 import { SPREADSHEET_MAX_BYTES } from "../lib/uploadLimits.js";
@@ -39,7 +40,6 @@ import { getSchoolLetterhead } from "../lib/school.js";
 import { writeExcelLetterhead } from "../lib/letterhead.js";
 import { requireSchoolTenant } from "../lib/tenant.js";
 import { invalidateInsightsCache } from "../lib/insightsCache.js";
-import { publicStudent } from "../lib/hallTickets.js";
 import { studentListOmit } from "../lib/markSelects.js";
 import { contentDispositionAttachment } from "../lib/downloadName.js";
 import { MARK_ERROR, markErrorBody } from "../lib/markErrorCodes.js";
@@ -55,7 +55,6 @@ function blockedMarkResponse(message) {
   return markErrorBody(MARK_ERROR.FORBIDDEN, message);
 }
 
-const WRITE_CHUNK = 25;
 
 export const marksRouter = Router();
 marksRouter.use(auth);
@@ -63,11 +62,13 @@ marksRouter.use(requireSchoolTenant);
 marksRouter.use(requireFeature("marks", "upload", "pendingUploads", "audit"));
 
 const writeLimit = rateLimit({
+  name: "mark-write",
   windowMs: 15 * 60 * 1000,
   max: 120,
   message: "Too many mark writes. Try again in a few minutes.",
 });
 const uploadLimit = rateLimit({
+  name: "mark-upload",
   windowMs: 15 * 60 * 1000,
   max: 30,
   message: "Too many mark uploads. Try again in a few minutes.",
@@ -126,10 +127,14 @@ marksRouter.get("/", requireFeature("marks", "pendingUploads"), async (req, res)
     subjects = subjects.filter((s) => s.id === subjectId);
   }
 
+  const page = parsePageQuery(req.query);
+  const studentWhere = await studentWhereForExam(classSectionId, exam);
+  const studentTotal = page.paged ? await prisma.student.count({ where: studentWhere }) : 0;
   const students = await prisma.student.findMany({
-    where: await studentWhereForExam(classSectionId, exam),
+    where: studentWhere,
     orderBy: { rollNo: "asc" },
-    omit: studentListOmit,
+    select: { id: true, name: true, rollNo: true, classSectionId: true },
+    ...(page.paged ? { skip: page.skip, take: page.take } : {}),
   });
 
   const studentIds = students.map((s) => s.id);
@@ -148,7 +153,18 @@ marksRouter.get("/", requireFeature("marks", "pendingUploads"), async (req, res)
             studentId: { in: studentIds },
             subjectId: { in: subjectIds },
           },
-          include: { enteredBy: { select: { id: true, name: true } } },
+          select: {
+            id: true,
+            studentId: true,
+            subjectId: true,
+            examId: true,
+            marksObtained: true,
+            practicalMarks: true,
+            outcome: true,
+            status: true,
+            enteredById: true,
+            enteredBy: { select: { id: true, name: true } },
+          },
         })
       : Promise.resolve([]),
     electiveSubjectIds.length && studentIds.length
@@ -169,11 +185,16 @@ marksRouter.get("/", requireFeature("marks", "pendingUploads"), async (req, res)
   res.json({
     classSection,
     subjects,
-    students: students.map(publicStudent),
+    students,
     marks,
     entryAccess,
     electiveEnrollments: electiveEnrollmentMap(subjects, electiveRows),
     classTeacherView: req.user.role === "TEACHER" && classSection.classTeacherId === req.user.userId,
+    ...(page.paged
+      ? (({ items, ...meta }) => meta)(
+          pageResult({ items: students, total: studentTotal, page: page.page, pageSize: page.pageSize })
+        )
+      : {}),
   });
 });
 
@@ -228,28 +249,28 @@ marksRouter.put("/", writeLimit, requireFeature("marks"), async (req, res) => {
     : new Set();
 
   let writableKeys = null;
-  let accessBySubject = null;
+  let accessByRegister = null;
   if (req.user.role === "TEACHER") {
     const assignments = await getAssignments(req.user.userId);
     writableKeys = new Set(assignments.map((a) => `${a.classSectionId}:${a.subjectId}`));
 
-    // Register saves are per class; prefetch access once per class section present.
+    // Deadlines and edit grants belong to one class and subject, so never share them between classes.
     const classSectionIds = [
       ...new Set(students.map((s) => s.classSectionId).filter(Boolean)),
     ];
-    accessBySubject = {};
-    const accessMaps = await Promise.all(
-      classSectionIds.map((classSectionId) =>
-        getMarkEntryAccessMap(req.user, examId, classSectionId, subjectIds, {
+    accessByRegister = new Map();
+    await Promise.all(
+      classSectionIds.map(async (classSectionId) => {
+        const access = await getMarkEntryAccessMap(req.user, examId, classSectionId, subjectIds, {
           writableSubjectIds: assignments
             .filter((a) => a.classSectionId === classSectionId)
             .map((a) => a.subjectId),
-        })
-      )
+        });
+        for (const [subjectId, row] of Object.entries(access.bySubject)) {
+          accessByRegister.set(`${classSectionId}:${subjectId}`, row);
+        }
+      })
     );
-    for (const map of accessMaps) {
-      Object.assign(accessBySubject, map.bySubject || {});
-    }
   }
 
   const plans = planMarkMutations({
@@ -258,7 +279,7 @@ marksRouter.put("/", writeLimit, requireFeature("marks"), async (req, res) => {
     subjectMap,
     markMap,
     writableKeys,
-    accessBySubject,
+    accessByRegister,
     enrollmentKeys,
   });
 
@@ -266,10 +287,9 @@ marksRouter.put("/", writeLimit, requireFeature("marks"), async (req, res) => {
     examId,
     userId: req.user.userId,
     plans,
-    chunkSize: WRITE_CHUNK,
   });
 
-  if (results.some((r) => r.ok)) invalidateInsightsCache();
+  if (plans.some((plan) => plan.type === "upsert" || plan.type === "delete")) invalidateInsightsCache();
   res.json({ results });
 });
 
@@ -279,13 +299,10 @@ marksRouter.get("/audit", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), requireF
   const actorWhere = actorFilterForViewer(req.user.role, actorRole, actorId);
   const paging = parsePageQuery(req.query, { defaultSize: 50, maxSize: AUDIT_LIMIT });
 
-  const markWhere = {};
-  if (examId || classSectionId) {
-    markWhere.mark = {
-      ...(examId && { examId }),
-      ...(classSectionId && { student: { classSectionId } }),
-    };
-  }
+  const markWhere = {
+    ...(examId && { examId }),
+    ...(classSectionId && { student: { classSectionId } }),
+  };
   if (actorWhere) markWhere.changedBy = actorWhere;
 
   const activityWhere = {};
@@ -299,13 +316,9 @@ marksRouter.get("/audit", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), requireF
       take: AUDIT_LIMIT,
       include: {
         changedBy: { select: { id: true, name: true, role: true } },
-        mark: {
-          include: {
-            student: { select: { name: true, rollNo: true } },
-            subject: { select: { name: true } },
-            exam: { select: { id: true, name: true } },
-          },
-        },
+        student: { select: { name: true, rollNo: true } },
+        subject: { select: { name: true } },
+        exam: { select: { id: true, name: true } },
       },
     }),
     prisma.activityAudit.findMany({
@@ -319,7 +332,7 @@ marksRouter.get("/audit", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), requireF
   ]);
 
   let rows = mergeAuditFeeds(
-    markAudits.filter((row) => row.mark).map(mapMarkAudit),
+    markAudits.map(mapMarkAudit),
     activityAudits.map(mapActivityAudit)
   );
 
@@ -385,7 +398,11 @@ marksRouter.get("/template", requireFeature("marks", "upload"), async (req, res)
   const letterhead = await getSchoolLetterhead();
   workbook.creator = letterhead.name;
   const sheet = workbook.addWorksheet("Marks");
-  const headers = ["Roll No", "Name", ...subjects.map((s) => `${s.name} (max ${s.maxMarks})`)];
+  const markColumns = subjects.flatMap((s) => [
+    `${s.name} (max ${s.maxMarks})`,
+    ...(subjectHasPractical(s) ? [`${s.name} practical (max ${s.practicalMaxMarks})`] : []),
+  ]);
+  const headers = ["Roll No", "Name", ...markColumns];
   writeExcelLetterhead(workbook, sheet, letterhead, headers.length);
   const headerRow = sheet.addRow(headers);
   headerRow.font = { bold: true };
@@ -393,7 +410,7 @@ marksRouter.get("/template", requireFeature("marks", "upload"), async (req, res)
   // Keep roll numbers as text so Excel does not strip leading zeros (01 → 1).
   sheet.getColumn(1).numFmt = "@";
   for (const student of students) {
-    const row = sheet.addRow([String(student.rollNo), student.name, ...subjects.map(() => "")]);
+    const row = sheet.addRow([String(student.rollNo), student.name, ...markColumns.map(() => "")]);
     row.getCell(1).numFmt = "@";
   }
   sheet.columns.forEach((col) => {
@@ -409,7 +426,12 @@ marksRouter.get("/template", requireFeature("marks", "upload"), async (req, res)
 
 function subjectFromHeader(header, subjects) {
   const clean = String(header).replace(/\s*\(max\s*\d+\)\s*$/i, "").trim();
-  return subjects.find((s) => s.name.toLowerCase() === clean.toLowerCase());
+  const named = (name) => subjects.find((s) => s.name.toLowerCase() === name.toLowerCase());
+  const whole = named(clean);
+  if (whole) return { subject: whole, part: "marksObtained" };
+  const practical = clean.match(/^(.+?)\s+practical$/i);
+  const split = practical && named(practical[1]);
+  return split && subjectHasPractical(split) ? { subject: split, part: "practicalMarks" } : null;
 }
 
 function markSampleRows(valid) {
@@ -417,7 +439,7 @@ function markSampleRows(valid) {
     rollNo: item.student.rollNo,
     name: item.student.name,
     subject: item.subject.name,
-    value: formatMarkCell(item),
+    value: formatEnteredMark(item),
   }));
 }
 
@@ -460,6 +482,15 @@ marksRouter.post("/upload", uploadLimit, requireFeature("upload"), upload.single
     return res.status(err.status || 400).json({ error: err.message || "Could not parse file" });
   }
 
+  const existingMarks = await prisma.mark.findMany({
+    where: {
+      examId,
+      studentId: { in: students.map((s) => s.id) },
+      subjectId: { in: subjects.map((s) => s.id) },
+    },
+  });
+  const existingByKey = new Map(existingMarks.map((m) => [`${m.studentId}:${m.subjectId}`, m]));
+
   const errors = [];
   const valid = [];
   const seen = new Set();
@@ -484,20 +515,18 @@ marksRouter.post("/upload", uploadLimit, requireFeature("upload"), upload.single
     seen.add(canonicalRoll);
     presentRolls.add(canonicalRoll);
 
+    const cells = new Map();
     for (const [header, raw] of Object.entries(row)) {
       if (["Roll No", "rollNo", "Roll", "Name", "name"].includes(header)) continue;
-      const subject = subjectFromHeader(header, subjects);
-      if (!subject) continue;
-      if (raw === "" || raw == null) continue;
-      const parsed = parseMarkInput(raw, subject.maxMarks);
-      if (parsed.empty) continue;
-      if (parsed.error) {
-        errors.push({
-          row: index + 2,
-          roll: canonicalRoll,
-          subject: subject.name,
-          error: parsed.error,
-        });
+      const column = subjectFromHeader(header, subjects);
+      if (!column || raw == null || String(raw).trim() === "") continue;
+      cells.set(column.subject, { ...cells.get(column.subject), [column.part]: raw });
+    }
+    for (const [subject, cell] of cells) {
+      const parsed = parseMarkEntry(subject, existingByKey.get(`${student.id}:${subject.id}`), cell);
+      const error = parsed.empty ? "Enter the theory mark as well as the practical mark" : parsed.error;
+      if (error) {
+        errors.push({ row: index + 2, roll: canonicalRoll, subject: subject.name, error });
         continue;
       }
       valid.push({ student, subject, ...parsed });
@@ -518,21 +547,7 @@ marksRouter.post("/upload", uploadLimit, requireFeature("upload"), upload.single
     });
   }
 
-  const validStudentIds = [...new Set(valid.map((v) => v.student.id))];
   const validSubjectIds = [...new Set(valid.map((v) => v.subject.id))];
-  const existingMarks =
-    valid.length === 0
-      ? []
-      : await prisma.mark.findMany({
-          where: {
-            examId,
-            studentId: { in: validStudentIds },
-            subjectId: { in: validSubjectIds },
-          },
-        });
-  const existingByKey = new Map(
-    existingMarks.map((m) => [`${m.studentId}:${m.subjectId}`, m])
-  );
 
   if (req.user.role === "TEACHER") {
     const entryAccess = await getMarkEntryAccessMap(req.user, examId, classSectionId, validSubjectIds, {
@@ -562,48 +577,19 @@ marksRouter.post("/upload", uploadLimit, requireFeature("upload"), upload.single
   // on mark lists and analytics. Teachers still commit drafts and submit later.
   const markStatus = isLeadership(req.user.role) ? "APPROVED" : "DRAFT";
 
-  const saved = await mapInChunks(valid, WRITE_CHUNK, async (item) => {
-    const key = `${item.student.id}:${item.subject.id}`;
-    const existing = existingByKey.get(key);
-    const mark = await prisma.mark.upsert({
-      where: {
-        studentId_subjectId_examId: {
-          studentId: item.student.id,
-          subjectId: item.subject.id,
-          examId,
-        },
-      },
-      create: {
-        studentId: item.student.id,
-        subjectId: item.subject.id,
-        examId,
-        marksObtained: item.marksObtained,
-        outcome: item.outcome,
-        enteredById: req.user.userId,
-        status: markStatus,
-      },
-      update: {
-        marksObtained: item.marksObtained,
-        outcome: item.outcome,
-        enteredById: req.user.userId,
-        status: markStatus,
-      },
-    });
-    await prisma.markAudit.create({
-      data: {
-        markId: mark.id,
-        changedById: req.user.userId,
-        oldValue: existing ? auditValueFor(existing.outcome, existing.marksObtained) : null,
-        newValue: auditValueFor(item.outcome, item.marksObtained),
-      },
-    });
-    return mark;
+  await applyMarkPlans(prisma, {
+    examId,
+    userId: req.user.userId,
+    plans: valid.map(({ student, subject, ...parsed }) =>
+      writePlan(student.id, subject.id, existingByKey.get(`${student.id}:${subject.id}`), parsed)
+    ),
+    status: markStatus,
   });
 
   invalidateInsightsCache();
   res.json({
     preview: false,
-    saved: saved.length,
+    saved: valid.length,
     status: markStatus,
     errors,
     missingStudents,
@@ -803,7 +789,7 @@ marksRouter.post("/unapprove", writeLimit, requireRole("PRINCIPAL", "EXAM_COORDI
  */
 marksRouter.post("/moderate", writeLimit, requireRole("PRINCIPAL", "EXAM_COORDINATOR"), async (req, res) => {
   await ensureActivityAuditSchema();
-  const { examId, studentId, subjectId, marksObtained, reason } = req.body || {};
+  const { examId, studentId, subjectId, marksObtained, practicalMarks, reason } = req.body || {};
   if (!examId || !studentId || !subjectId) {
     return res.status(400).json({ error: "examId, studentId, and subjectId are required" });
   }
@@ -824,7 +810,7 @@ marksRouter.post("/moderate", writeLimit, requireRole("PRINCIPAL", "EXAM_COORDIN
     return res.status(404).json({ error: "Student, subject, or exam not found" });
   }
 
-  const parsed = parseMarkInput(marksObtained, subject.maxMarks);
+  const parsed = parseMarkEntry(subject, existing, { marksObtained, practicalMarks });
   if (parsed.empty) {
     return res.status(400).json({ error: "Enter a mark or AB, EX, or WH" });
   }
@@ -834,50 +820,19 @@ marksRouter.post("/moderate", writeLimit, requireRole("PRINCIPAL", "EXAM_COORDIN
     ? auditValueFor(existing.outcome, existing.marksObtained)
     : null;
   const newAudit = auditValueFor(parsed.outcome, parsed.marksObtained);
-  // Moderation keeps approved registers approved; drafts / submitted promote to approved.
-  const nextStatus =
-    existing?.status === "APPROVED" || existing?.status === "SUBMITTED"
-      ? "APPROVED"
-      : existing?.status === "DRAFT"
-        ? "APPROVED"
-        : "APPROVED";
-
-  const mark = existing
-    ? await prisma.mark.update({
-        where: { id: existing.id },
-        data: {
-          marksObtained: parsed.marksObtained,
-          outcome: parsed.outcome,
-          status: nextStatus,
-          enteredById: existing.enteredById || req.user.userId,
-        },
-      })
-    : await prisma.mark.create({
-        data: {
-          studentId,
-          subjectId,
-          examId,
-          marksObtained: parsed.marksObtained,
-          outcome: parsed.outcome,
-          status: "APPROVED",
-          enteredById: req.user.userId,
-        },
-      });
-
-  await prisma.markAudit.create({
-    data: {
-      markId: mark.id,
-      changedById: req.user.userId,
-      oldValue: oldAudit,
-      newValue: newAudit,
-      reason: note,
-    },
+  const [{ mark }] = await applyMarkPlans(prisma, {
+    examId,
+    userId: req.user.userId,
+    plans: [writePlan(studentId, subjectId, existing, parsed)],
+    status: "APPROVED",
+    reason: note,
+    keepAuthor: true,
   });
 
   await logActivity({
     actorId: req.user.userId,
     action: "MARK_MODERATED",
-    summary: `Moderated ${subject.name} for ${student.rollNo} ${student.name}: ${describeAuditValue(oldAudit) ?? "—"} → ${describeAuditValue(newAudit)} (${note})`,
+    summary: `Moderated ${subject.name} for ${student.rollNo} ${student.name}: ${auditLabel(oldAudit, existing?.practicalMarks)} → ${auditLabel(newAudit, parsed.practicalMarks)} (${note})`,
     examId,
     meta: {
       studentId,

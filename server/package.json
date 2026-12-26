@@ -14,6 +14,7 @@
     "test:manual-automation": "node ../scripts/run-manual-automation.mjs",
     "test:all": "npm test && npm run test:api",
     "db:prepare": "node scripts/prepareTestDb.mjs",
+    "db:check-migrate": "node scripts/checkEmptyMigrate.mjs",
     "contract:emit": "prisma contract emit",
     "db:migrate": "prisma db migrate --advance-ref db",
     "db:verify": "prisma db verify"
@@ -43,6 +44,7 @@
     "lru-cache": "^11.5.3",
     "multer": "^2.0.1",
     "nodemailer": "^10.0.10",
+    "pdfjs-dist": "^4.10.38",
     "pdfkit": "^0.17.1",
     "pg": "^8.16.3",
     "prisma": "^8.0.0-rc.14",
@@ -53,5 +55,17 @@
     "@types/pg": "^8.15.5",
     "tsx": "^4.23.13",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@hono/node-server": "1.19.20",
+    "cross-spawn": "7.1.2",
+    "es-toolkit": "1.54.0",
+    "hono": "4.13.28",
+    "lodash": "4.18.1",
+    "tar": "8.2.1",
+    "unzipper": "0.12.5",
+    "uuid": "11.1.1",
+    "vite": "8.4.6",
+    "ws": "8.23.4"
   }
 }

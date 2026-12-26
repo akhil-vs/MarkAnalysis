@@ -60,7 +60,9 @@ export async function startTestServer() {
     };
     const cookieHeader = cookieJar.header();
     if (cookieHeader) init.headers.cookie = cookieHeader;
-    if (body !== undefined) {
+    if (body instanceof FormData) {
+      init.body = body;
+    } else if (body !== undefined) {
       init.headers["content-type"] = "application/json";
       init.body = typeof body === "string" ? body : JSON.stringify(body);
     }

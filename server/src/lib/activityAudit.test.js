@@ -53,11 +53,9 @@ describe("audit row mapping", () => {
       oldValue: 70,
       newValue: 72,
       changedBy: { id: "c1", name: "Sanjay Menon", role: "EXAM_COORDINATOR" },
-      mark: {
-        student: { name: "Aarav Sharma", rollNo: "01" },
-        subject: { name: "Mathematics" },
-        exam: { id: "e1", name: "Final Exam" },
-      },
+      student: { name: "Aarav Sharma", rollNo: "01" },
+      subject: { name: "Mathematics" },
+      exam: { id: "e1", name: "Final Exam" },
     });
     assert.equal(row.action, "MARK_CHANGED");
     assert.equal(row.actionLabel, ACTION_LABELS.MARK_CHANGED);
@@ -74,11 +72,9 @@ describe("audit row mapping", () => {
       newValue: 33,
       reason: "Board grace for borderline fail",
       changedBy: { id: "p1", name: "Principal", role: "PRINCIPAL" },
-      mark: {
-        student: { name: "Aarav Sharma", rollNo: "01" },
-        subject: { name: "Mathematics" },
-        exam: { id: "e1", name: "Final Exam" },
-      },
+      student: { name: "Aarav Sharma", rollNo: "01" },
+      subject: { name: "Mathematics" },
+      exam: { id: "e1", name: "Final Exam" },
     });
     assert.equal(row.action, "MARK_MODERATED");
     assert.equal(row.actionLabel, ACTION_LABELS.MARK_MODERATED);
@@ -111,11 +107,9 @@ describe("audit row mapping", () => {
           oldValue: null,
           newValue: 50,
           changedBy: { id: "t1", name: "Anita", role: "TEACHER" },
-          mark: {
-            student: { name: "Diya", rollNo: "02" },
-            subject: { name: "English" },
-            exam: { id: "e1", name: "Final Exam" },
-          },
+          student: { name: "Diya", rollNo: "02" },
+      subject: { name: "English" },
+      exam: { id: "e1", name: "Final Exam" },
         }),
       ],
       [

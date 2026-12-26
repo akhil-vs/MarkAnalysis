@@ -1572,6 +1572,11 @@ export async function ensurePrivacySettingsColumn() {
   await recordMigration(PRIVACY_SETTINGS_MIGRATION, PRIVACY_SETTINGS_CHECKSUM);
 }
 
+export async function ensureSchoolTimeZoneColumn() {
+  if (await columnExists("School", "timeZone")) return;
+  await applyStatements([`ALTER TABLE "School" ADD COLUMN IF NOT EXISTS "timeZone" TEXT`]);
+}
+
 const USER_WORKSPACE_MIGRATION = "20261008120000_user_workspace";
 const USER_WORKSPACE_CHECKSUM = "user-workspace-catchup-v1";
 
@@ -1625,11 +1630,14 @@ const TEACHER_LEAVE_CHECKSUM = "teacher-leave-substitutes-catchup-v2";
 const MARK_ACCESS_KIND_UNIQUE_MIGRATION = "20260923101000_mark_access_kind_unique";
 const MARK_ACCESS_KIND_UNIQUE_CHECKSUM = "mark-access-kind-unique-v1";
 
+/** Postgres cuts names at 63 characters, so this is also the name of the older rule without `kind`. */
+const MARK_ACCESS_KIND_CONSTRAINT = "MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI";
 const MARK_ACCESS_KIND_UNIQUE_STATEMENTS = [
+  `ALTER TABLE "MarkEntryAccessRequest" DROP CONSTRAINT IF EXISTS "${MARK_ACCESS_KIND_CONSTRAINT}"`,
   `DROP INDEX IF EXISTS "MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_key"`,
-  `ALTER TABLE "MarkEntryAccessRequest" DROP CONSTRAINT IF EXISTS "MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectId_key"`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS "MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_kind_key"
-    ON "MarkEntryAccessRequest"("examId", "teacherId", "classSectionId", "subjectId", "kind")`,
+  `DROP INDEX IF EXISTS "MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_kin"`,
+  `ALTER TABLE "MarkEntryAccessRequest" ADD CONSTRAINT "${MARK_ACCESS_KIND_CONSTRAINT}"
+    UNIQUE ("examId", "teacherId", "classSectionId", "subjectId", "kind")`,
 ];
 
 /** Allow LATE_ENTRY and EDIT requests for the same register to coexist. */
@@ -1639,7 +1647,11 @@ export async function ensureMarkAccessKindUnique() {
     await recordMigration(MARK_ACCESS_KIND_UNIQUE_MIGRATION, MARK_ACCESS_KIND_UNIQUE_CHECKSUM);
     return;
   }
-  await applyStatements(MARK_ACCESS_KIND_UNIQUE_STATEMENTS);
+  const [rule] = await prisma.$queryRaw`
+    SELECT cardinality(conkey) AS "columns" FROM pg_constraint
+    WHERE conrelid = '"MarkEntryAccessRequest"'::regclass AND conname = ${MARK_ACCESS_KIND_CONSTRAINT}
+  `;
+  if (Number(rule?.columns) !== 5) await applyStatements(MARK_ACCESS_KIND_UNIQUE_STATEMENTS);
   await recordMigration(MARK_ACCESS_KIND_UNIQUE_MIGRATION, MARK_ACCESS_KIND_UNIQUE_CHECKSUM);
 }
 
@@ -1665,8 +1677,8 @@ const TEACHER_LEAVE_TABLE_STATEMENTS = [
     "reason" TEXT,
     "status" TEXT NOT NULL DEFAULT 'PENDING',
     "createdById" TEXT NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "TeacherLeave_pkey" PRIMARY KEY ("id")
   )`,
   `CREATE INDEX IF NOT EXISTS "TeacherLeave_tenant_teacher_status_idx"
@@ -1688,7 +1700,7 @@ const TEACHER_LEAVE_TABLE_STATEMENTS = [
     "sourceTimetableEntryId" TEXT,
     "assignedById" TEXT NOT NULL,
     "notes" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "TimetableSubstitution_pkey" PRIMARY KEY ("id")
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "TimetableSub_slot_key"
@@ -1709,21 +1721,33 @@ const TEACHER_LEAVE_FK_STATEMENTS = [
   `ALTER TABLE "TeacherLeave" ADD CONSTRAINT "TeacherLeave_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
   `ALTER TABLE "TeacherLeave" ADD CONSTRAINT "TeacherLeave_teacherId_fkey" FOREIGN KEY ("teacherId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
   `ALTER TABLE "TeacherLeave" ADD CONSTRAINT "TeacherLeave_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_leaveId_fkey" FOREIGN KEY ("leaveId") REFERENCES "TeacherLeave"("id") ON DELETE SET NULL ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_periodId_fkey" FOREIGN KEY ("periodId") REFERENCES "Period"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_classSectionId_fkey" FOREIGN KEY ("classSectionId") REFERENCES "ClassSection"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_originalTeacherId_fkey" FOREIGN KEY ("originalTeacherId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_substituteTeacherId_fkey" FOREIGN KEY ("substituteTeacherId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_assignedById_fkey" FOREIGN KEY ("assignedById") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_leaveId_fkey" FOREIGN KEY ("leaveId") REFERENCES "TeacherLeave"("id") ON DELETE SET NULL ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_periodId_fkey" FOREIGN KEY ("periodId") REFERENCES "Period"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_classSectionId_fkey" FOREIGN KEY ("classSectionId") REFERENCES "ClassSection"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_originalTeacherId_fkey" FOREIGN KEY ("originalTeacherId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_substituteTeacherId_fkey" FOREIGN KEY ("substituteTeacherId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_assignedById_fkey" FOREIGN KEY ("assignedById") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
 ];
+
+/** Earlier catch-ups shortened these names, which hid the keys from later changes to them. */
+async function renameSubstitutionKeys() {
+  const keys = await prisma.$queryRaw`
+    SELECT conname AS "name" FROM pg_constraint WHERE conname LIKE 'TimetableSub\\_%\\_fkey'
+  `;
+  for (const { name } of keys) {
+    const full = name.replace("TimetableSub_", "TimetableSubstitution_");
+    await applyStatements([`ALTER TABLE "TimetableSubstitution" RENAME CONSTRAINT "${name}" TO "${full}"`]);
+  }
+}
 
 /**
  * Teacher leave overlay + dated substitutions for timetable cover.
  * Safe to call repeatedly; used by timetable API and ensurePendingSchema.
  */
 export async function ensureTeacherLeaveSchema() {
+  await renameSubstitutionKeys();
   const hasLeave = await tableExists("TeacherLeave");
   const hasSub = await tableExists("TimetableSubstitution");
   if (hasLeave && hasSub) {
@@ -1810,6 +1834,148 @@ export async function ensurePilotRequestsSchema() {
     }
   }
   await recordMigration(PILOT_REQUEST_MIGRATION, PILOT_REQUEST_CHECKSUM);
+}
+
+const STUDENT_YEAR_ROLL_STATEMENTS = [
+  `ALTER TABLE "Student" ADD CONSTRAINT "Student_rollNo_classSectionId_academicYear_key" UNIQUE ("rollNo", "classSectionId", "academicYear")`,
+  `ALTER TABLE "Student" DROP CONSTRAINT IF EXISTS "Student_rollNo_classSectionId_key"`,
+  `DROP INDEX IF EXISTS "Student_rollNo_classSectionId_key"`,
+];
+
+/** Roll numbers are unique per section and year, so next year's pupil never collides with last year's. */
+export async function ensureStudentYearRollUnique() {
+  const [hasOld, hasNew] = await Promise.all([
+    indexExists("Student_rollNo_classSectionId_key"),
+    indexExists("Student_rollNo_classSectionId_academicYear_key"),
+  ]);
+  if (hasNew && !hasOld) return;
+  await applyStatements(STUDENT_YEAR_ROLL_STATEMENTS);
+}
+
+const MARK_AUDIT_KEPT_STATEMENTS = [
+  `ALTER TABLE "MarkAudit"
+    ADD COLUMN IF NOT EXISTS "studentId" TEXT,
+    ADD COLUMN IF NOT EXISTS "subjectId" TEXT,
+    ADD COLUMN IF NOT EXISTS "examId" TEXT,
+    ADD COLUMN IF NOT EXISTS "oldPractical" DOUBLE PRECISION,
+    ADD COLUMN IF NOT EXISTS "newPractical" DOUBLE PRECISION,
+    ALTER COLUMN "markId" DROP NOT NULL,
+    DROP CONSTRAINT IF EXISTS "MarkAudit_markId_fkey",
+    ADD CONSTRAINT "MarkAudit_markId_fkey" FOREIGN KEY ("markId") REFERENCES "Mark"("id") ON DELETE SET NULL,
+    ADD CONSTRAINT "MarkAudit_studentId_fkey" FOREIGN KEY ("studentId") REFERENCES "Student"("id") ON DELETE CASCADE,
+    ADD CONSTRAINT "MarkAudit_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE CASCADE,
+    ADD CONSTRAINT "MarkAudit_examId_fkey" FOREIGN KEY ("examId") REFERENCES "Exam"("id") ON DELETE CASCADE`,
+  `CREATE INDEX IF NOT EXISTS "MarkAudit_studentId_idx" ON "MarkAudit"("studentId")`,
+  `CREATE INDEX IF NOT EXISTS "MarkAudit_subjectId_idx" ON "MarkAudit"("subjectId")`,
+  `CREATE INDEX IF NOT EXISTS "MarkAudit_examId_idx" ON "MarkAudit"("examId")`,
+];
+
+/** Audit rows name the pupil, subject, and exam themselves, so clearing a mark keeps its history. */
+export async function ensureMarkAuditKept() {
+  if (!(await columnExists("MarkAudit", "studentId"))) await applyStatements(MARK_AUDIT_KEPT_STATEMENTS);
+  await applyStatements([
+    `UPDATE "MarkAudit" a SET "studentId" = m."studentId", "subjectId" = m."subjectId", "examId" = m."examId"
+     FROM "Mark" m WHERE a."studentId" IS NULL AND m."id" = a."markId"`,
+  ]);
+}
+
+const STUDENT_CLASS_SAME_SCHOOL = [
+  `ALTER TABLE "Student" DROP CONSTRAINT IF EXISTS "Student_classSectionId_fkey"`,
+  `DROP INDEX IF EXISTS "Student_classSectionId_idx_095a6e92"`,
+  `DO $$ BEGIN
+    ALTER TABLE "ClassSection" ADD CONSTRAINT "ClassSection_id_tenantId_key" UNIQUE ("id", "tenantId");
+  EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL;
+  END $$`,
+  `CREATE INDEX IF NOT EXISTS "Student_classSectionId_tenantId_idx_cb43c28b" ON "Student" ("classSectionId", "tenantId")`,
+  `DO $$ BEGIN
+    ALTER TABLE "Student"
+      ADD CONSTRAINT "Student_classSectionId_tenantId_fkey"
+      FOREIGN KEY ("classSectionId", "tenantId")
+      REFERENCES "ClassSection" ("id", "tenantId")
+      ON DELETE CASCADE;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END $$`,
+];
+
+const PASSWORD_RESET_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS "PasswordResetToken" (
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT now(),
+    "expiresAt" TIMESTAMPTZ NOT NULL,
+    "id" TEXT NOT NULL,
+    "tokenHash" TEXT NOT NULL,
+    "usedAt" TIMESTAMPTZ,
+    "userId" TEXT NOT NULL,
+    CONSTRAINT "PasswordResetToken_pkey" PRIMARY KEY ("id")
+  )`,
+  `DO $$ BEGIN
+    ALTER TABLE "PasswordResetToken" ADD CONSTRAINT "PasswordResetToken_tokenHash_key" UNIQUE ("tokenHash");
+  EXCEPTION WHEN duplicate_table OR duplicate_object THEN NULL;
+  END $$`,
+  `CREATE INDEX IF NOT EXISTS "PasswordResetToken_expiresAt_idx_6b6b8c10" ON "PasswordResetToken"("expiresAt")`,
+  `CREATE INDEX IF NOT EXISTS "PasswordResetToken_userId_idx_a489d58a" ON "PasswordResetToken"("userId")`,
+  `DO $$ BEGIN
+    ALTER TABLE "PasswordResetToken" ADD CONSTRAINT "PasswordResetToken_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+  EXCEPTION WHEN duplicate_object THEN NULL;
+  END $$`,
+];
+
+/** One-time reset links. The catch-up creates the table when migrate has not run yet. */
+export async function ensurePasswordResetTokenTable() {
+  await applyStatements(PASSWORD_RESET_STATEMENTS);
+}
+
+/** Analytics views are outside the Prisma contract, so catch-up applies the same SQL as the migration. */
+export async function ensureAnalyticsViews() {
+  const { initializeMaterializedViews } = await import("./materializedViews.js");
+  await initializeMaterializedViews();
+}
+
+/** A pupil cannot sit in another school's class, even if the class id is known. */
+export async function ensureStudentClassSameSchool() {
+  const rows = await prisma.$queryRaw`
+    SELECT EXISTS (
+      SELECT 1 FROM pg_constraint
+      WHERE conname = 'Student_classSectionId_tenantId_fkey' AND contype = 'f'
+    ) AS "ready"
+  `;
+  if (rows?.[0]?.ready) return;
+  await applyStatements(STUDENT_CLASS_SAME_SCHOOL);
+}
+
+/** Records about pupils or colleagues that must outlive the staff account that created them. */
+const STAFF_AUTHOR_KEYS = [
+  ["PortalAccessLink", "createdById"],
+  ["TeacherLeave", "createdById"],
+  ["TimetableSubstitution", "assignedById"],
+  ["HallTicketIssue", "createdById"],
+  ["RevaluationRequest", "requestedById"],
+  ["BoardPack", "createdById"],
+  ["CpdTrainingPlan", "createdById"],
+  ["CpdObservation", "observerId"],
+  ["CpdAppraisal", "appraiserId"],
+  ["AnswerScriptWindow", "createdById"],
+  ["AnswerScriptMark", "markedById"],
+];
+
+/** Replace ON DELETE CASCADE on author links, and add the status used for staff who have left. */
+export async function ensureStaffRecordsRetained() {
+  if (!(await enumHasLabel("UserStatus", "DEACTIVATED"))) {
+    await applyStatements([`ALTER TYPE "UserStatus" ADD VALUE IF NOT EXISTS 'DEACTIVATED'`]);
+  }
+  const cascading = await prisma.$queryRaw`
+    SELECT c.conname AS "name"
+    FROM pg_catalog.pg_constraint c
+    JOIN pg_catalog.pg_namespace n ON n.oid = c.connamespace
+    WHERE n.nspname = 'public' AND c.contype = 'f' AND c.confdeltype = 'c'
+  `;
+  const names = new Set(cascading.map((row) => row.name));
+  for (const [table, column] of STAFF_AUTHOR_KEYS) {
+    const name = `${table}_${column}_fkey`;
+    if (!names.has(name)) continue;
+    await applyStatements([
+      `ALTER TABLE "${table}" DROP CONSTRAINT "${name}", ADD CONSTRAINT "${name}" FOREIGN KEY ("${column}") REFERENCES "User"("id")`,
+    ]);
+  }
 }
 
 export const CATCHUP_MIGRATION_NAMES = [
@@ -2102,11 +2268,18 @@ export async function ensurePendingSchema() {
         await ensureSchoolAcademicYearsColumns();
         await ensureAssessmentPolicyColumns();
         await ensurePrivacySettingsColumn();
+        await ensureSchoolTimeZoneColumn();
         await ensureUserWorkspaceColumn();
         await ensurePerformanceIndexes();
         await ensureTeacherLeaveSchema();
         await ensurePilotRequestsSchema();
         await ensureMarkAccessKindUnique();
+        await ensureStudentYearRollUnique();
+        await ensureStaffRecordsRetained();
+        await ensureMarkAuditKept();
+        await ensureStudentClassSameSchool();
+        await ensurePasswordResetTokenTable();
+        await ensureAnalyticsViews();
         return { skipped: true, reason: "migrations-present" };
       }
       // Auth pieces first so concurrent login can finish while the rest runs.
@@ -2139,16 +2312,23 @@ export async function ensurePendingSchema() {
         ensureSchoolAcademicYearsColumns(),
         ensureAssessmentPolicyColumns(),
         ensurePrivacySettingsColumn(),
+        ensureSchoolTimeZoneColumn(),
         ensureUserWorkspaceColumn(),
         ensurePerformanceIndexes(),
         ensureTeacherLeaveSchema(),
         ensurePilotRequestsSchema(),
         ensureMarkAccessKindUnique(),
+        ensureStudentYearRollUnique(),
       ]);
       // Exam ceilings backfill from Subject.consolidationMaxMarks and copy the
       // school-wide lock, so this must run after those catch-ups.
       await ensureExamConsolidationColumns();
       await ensureSchoolProfileDetailsColumns();
+      await ensureStaffRecordsRetained();
+      await ensureMarkAuditKept();
+      await ensureStudentClassSameSchool();
+      await ensurePasswordResetTokenTable();
+      await ensureAnalyticsViews();
     })().catch((err) => {
       ensurePromise = null;
       throw err;

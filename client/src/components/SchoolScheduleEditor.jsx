@@ -295,11 +295,11 @@ export function SchoolScheduleEditor() {
       <div className="mb-1 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-serif text-xl">School day periods and timings</h3>
-          <p className="mt-1 text-sm text-ink-700/65">
+          <p className="mt-1 text-sm text-ink-700/80">
             Set the working week and bell schedule used across teacher timetables, the daily board,
             and free-period finder.
           </p>
-          <p className="mt-1 text-sm text-ink-700/55">
+          <p className="mt-1 text-sm text-ink-700/80">
             {weekLength}-day week ({dayLabels}) · {rows.length} slots · {teachingCount} teaching
             {dirty ? " · unsaved changes" : ""}
           </p>
@@ -341,7 +341,7 @@ export function SchoolScheduleEditor() {
               6-day week
             </button>
           </div>
-          <p className="mt-2 text-sm text-ink-700/55">
+          <p className="mt-2 text-sm text-ink-700/80">
             Choose which {weekLength} days the school runs, then reorder them for the weekly
             timetable columns.
           </p>
@@ -379,7 +379,7 @@ export function SchoolScheduleEditor() {
                     className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ink-900/10 bg-white px-3 py-2"
                   >
                     <div className="text-sm">
-                      <span className="text-ink-700/45 mr-2">{index + 1}.</span>
+                      <span className="text-ink-700/80 mr-2">{index + 1}.</span>
                       {day?.label || dayId}
                     </div>
                     <div className="flex flex-wrap gap-1">
@@ -421,7 +421,7 @@ export function SchoolScheduleEditor() {
           {rows.map((row, index) => (
             <li key={row.key} className={`p-3 space-y-2 ${row.isBreak ? "bg-ink-900/[0.03]" : ""}`}>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-ink-700/50">#{index + 1}</span>
+                <span className="text-xs text-ink-700/80">#{index + 1}</span>
                 <label className="inline-flex items-center gap-2 text-sm">
                   <input
                     type="checkbox"
@@ -463,7 +463,7 @@ export function SchoolScheduleEditor() {
                 </label>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs text-ink-700/55">
+                <span className="text-xs text-ink-700/80">
                   {row.isBreak ? "Break slot" : `${row.entryCount} timetable slot${row.entryCount === 1 ? "" : "s"}`}
                 </span>
                 <div className="flex flex-wrap gap-1">
@@ -512,7 +512,7 @@ export function SchoolScheduleEditor() {
             <tbody>
               {rows.map((row, index) => (
                 <tr key={row.key} className={row.isBreak ? "bg-ink-900/[0.03]" : undefined}>
-                  <td className="align-middle text-ink-700/55">{index + 1}</td>
+                  <td className="align-middle text-ink-700/80">{index + 1}</td>
                   <td className="align-middle">
                     <input
                       className="field"
@@ -553,7 +553,7 @@ export function SchoolScheduleEditor() {
                       Break
                     </label>
                   </td>
-                  <td className="align-middle text-sm text-ink-700/60">
+                  <td className="align-middle text-sm text-ink-700/80">
                     {row.isBreak ? "—" : row.entryCount}
                   </td>
                   <td className="align-middle">

@@ -24,7 +24,7 @@ export default function SetupChecklist({ className = "" }) {
 
   return (
     <Panel className={className} title="School setup checklist">
-      <p className="text-sm text-ink-700/70 mb-3">
+      <p className="text-sm text-ink-700/80 mb-3">
         Finish these steps before marks and analytics can run for the campus.
       </p>
       <ul className="space-y-2">
@@ -33,7 +33,7 @@ export default function SetupChecklist({ className = "" }) {
             key={step.id}
             className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm ${
               step.done
-                ? "border-ink-900/10 bg-white/40 text-ink-700/55"
+                ? "border-ink-900/10 bg-white/40 text-ink-700/80"
                 : step.blocking
                   ? "border-clay-500/30 bg-[#fbf4ec]"
                   : "border-ink-900/10"
@@ -41,7 +41,7 @@ export default function SetupChecklist({ className = "" }) {
           >
             <div>
               <span className="font-medium text-ink-900">{step.label}</span>
-              {step.hint && <div className="text-xs text-ink-700/55 mt-0.5">{step.hint}</div>}
+              {step.hint && <div className="text-xs text-ink-700/80 mt-0.5">{step.hint}</div>}
             </div>
             <div className="flex items-center gap-2">
               {step.done ? (

@@ -1,0 +1,73 @@
+[
+  {
+    "id": "dropConstraint.Student.Student_rollNo_classSectionId_key",
+    "label": "Drop constraint \"Student_rollNo_classSectionId_key\" on \"Student\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Student_rollNo_classSectionId_key",
+        "table": "Student"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Student_rollNo_classSectionId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Student_rollNo_classSectionId_key",
+          "public",
+          "\"public\".\"Student\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Student_rollNo_classSectionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"Student\" DROP CONSTRAINT \"Student_rollNo_classSectionId_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Student_rollNo_classSectionId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Student_rollNo_classSectionId_key",
+          "public",
+          "\"public\".\"Student\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.Student.Student_rollNo_classSectionId_academicYear_key",
+    "label": "Add unique constraint \"Student_rollNo_classSectionId_academicYear_key\" on \"Student\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "drop constraint \"Student_rollNo_classSectionId_academicYear_key\"",
+        "sql": "ALTER TABLE \"public\".\"Student\" DROP CONSTRAINT IF EXISTS \"Student_rollNo_classSectionId_academicYear_key\""
+      },
+      {
+        "description": "drop index \"Student_rollNo_classSectionId_academicYear_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"Student_rollNo_classSectionId_academicYear_key\""
+      },
+      {
+        "description": "add constraint \"Student_rollNo_classSectionId_academicYear_key\"",
+        "sql": "ALTER TABLE \"public\".\"Student\" ADD CONSTRAINT \"Student_rollNo_classSectionId_academicYear_key\" UNIQUE (\"rollNo\", \"classSectionId\", \"academicYear\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Student_rollNo_classSectionId_academicYear_key\" covers 3 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"Student\"'::regclass AND conname = 'Student_rollNo_classSectionId_academicYear_key' AND contype = 'u' AND cardinality(conkey) = 3) AS \"result\""
+      }
+    ]
+  }
+]

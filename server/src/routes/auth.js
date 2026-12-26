@@ -9,12 +9,14 @@ import {
   invalidateLiveStaffUserCache,
   platformAdminMfaRequired,
   publicUser,
+  resolveOptionalStaffUser,
   signToken,
 } from "../middleware/auth.js";
-import { authAttemptKey, rateLimit } from "../lib/rateLimit.js";
+import { attemptLimit, authAttemptKey, rateLimit } from "../lib/rateLimit.js";
 import {
   clearAuthCookies,
   createRefreshSession,
+  hashRefreshToken,
   REFRESH_COOKIE,
   revokeAllRefreshSessions,
   revokeRefreshSession,
@@ -22,6 +24,7 @@ import {
   setAccessCookie,
   setRefreshCookie,
 } from "../lib/authCookies.js";
+import { clientIp } from "../lib/clientIp.js";
 import { findSchoolByJoinCode } from "../lib/school.js";
 import { normalizeJoinCode } from "../lib/schoolIdentity.js";
 import { runWithoutTenant, runWithTenant } from "../lib/tenant.js";
@@ -45,6 +48,11 @@ import { publicWorkspace, resolveWorkspace } from "../lib/workspace.js";
 import { ensureUserWorkspaceColumn } from "../lib/ensureSchema.js";
 import { capabilitiesForUser } from "../lib/capabilities.js";
 import { encryptSecret, tryDecryptSecret } from "../lib/secretCrypto.js";
+import {
+  completePasswordReset,
+  PASSWORD_RESET_REQUEST_MESSAGE,
+  requestPasswordReset,
+} from "../lib/passwordReset.js";
 
 function mfaPlainSecret(user) {
   if (!user?.mfaSecret) return null;
@@ -54,11 +62,43 @@ function mfaPlainSecret(user) {
 export const authRouter = Router();
 
 const authWriteLimit = rateLimit({
+  name: "auth",
   windowMs: 15 * 60 * 1000,
   max: 20,
   keyFn: authAttemptKey,
   message: "Too many sign-in attempts. Try again in a few minutes.",
 });
+
+/**
+ * A whole school shares one address and every open tab refreshes, so count per session.
+ * Refresh tokens cannot be guessed, which makes an address limit unnecessary here.
+ */
+const passwordChangeLimit = rateLimit({
+  name: "password-change",
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: "Too many password attempts. Try again in a few minutes.",
+});
+
+const passwordResetLimit = rateLimit({
+  name: "password-reset",
+  windowMs: 15 * 60 * 1000,
+  max: 8,
+  message: "Too many reset attempts. Try again in a few minutes.",
+});
+
+const refreshLimit = rateLimit({
+  name: "refresh",
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  keyFn: (req) => hashRefreshToken(req.cookies?.[REFRESH_COOKIE] || "none"),
+  message: "Too many session checks. Try again in a few minutes.",
+});
+
+/** Wrong codes for one account, wherever they come from. */
+const mfaAttempts = attemptLimit({ name: "mfa", max: 5 });
+/** Wrong passwords from one address across all accounts. High enough for a school sharing a connection. */
+const failedLogins = attemptLimit({ name: "failed-login", max: 60 });
 
 /** Fields needed for login / session — avoid selecting live-ops columns on the auth hot path. */
 const SCHOOL_AUTH_SELECT = { id: true, name: true, slug: true, status: true };
@@ -311,6 +351,33 @@ authRouter.post("/signup", authWriteLimit, async (req, res) => {
   });
 });
 
+authRouter.post("/forgot-password", passwordResetLimit, async (req, res) => {
+  const parsed = parseEmail(req.body?.email, { required: true });
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  try {
+    await requestPasswordReset(parsed.value);
+  } catch (err) {
+    console.error("password reset request failed", err?.message || err);
+  }
+  res.json({ ok: true, message: PASSWORD_RESET_REQUEST_MESSAGE });
+});
+
+authRouter.post("/reset-password", passwordResetLimit, async (req, res) => {
+  try {
+    await completePasswordReset({
+      token: req.body?.token,
+      password: req.body?.password,
+    });
+  } catch (err) {
+    const status = err.status || 500;
+    if (status >= 500) console.error("password reset failed", err?.message || err);
+    return res.status(status).json({
+      error: status >= 500 ? "Could not reset the password" : err.message,
+    });
+  }
+  res.json({ ok: true, message: "Password updated. Sign in with the new password." });
+});
+
 authRouter.post("/login", authWriteLimit, async (req, res) => {
   const { email, schoolId, password, joinCode } = req.body || {};
   if (!password || (!email && !schoolId)) {
@@ -343,6 +410,14 @@ authRouter.post("/login", authWriteLimit, async (req, res) => {
       });
       if (!school) return null;
       return matches.find((row) => row.tenantId === school.id) || null;
+    });
+  }
+
+  const address = clientIp(req);
+  if (!(await failedLogins.take(address))) {
+    return res.status(429).json({
+      error: "Too many failed sign-ins from this connection. Try again in a few minutes.",
+      code: "RATE_LIMITED",
     });
   }
 
@@ -380,6 +455,7 @@ authRouter.post("/login", authWriteLimit, async (req, res) => {
   if (!passwordOk) {
     return res.status(401).json({ error: "Invalid credentials" });
   }
+  await failedLogins.refund(address);
   if (isBlockedProductionPassword(password)) {
     return res.status(403).json({
       error: "This password is not allowed on a production host. Reset it before signing in.",
@@ -419,6 +495,9 @@ authRouter.post("/login", authWriteLimit, async (req, res) => {
   if (user.status === "REJECTED") {
     return res.status(403).json({ error: "Account was rejected" });
   }
+  if (user.status !== "ACTIVE") {
+    return res.status(403).json({ error: "This account is no longer active. Contact your school office." });
+  }
 
   if (user.mfaEnabled && user.mfaSecret) {
     return res.json(issueMfaChallenge(user));
@@ -447,7 +526,7 @@ async function completeLoginAfterMfa(req, res, user) {
   return res.json(await runWithTenant(user.tenantId, () => establishSession(req, res, user)));
 }
 
-authRouter.post("/mfa/verify", authWriteLimit, async (req, res) => {
+authRouter.post("/mfa/verify", async (req, res) => {
   const { mfaToken, code, recoveryCode } = req.body || {};
   if (!mfaToken) return res.status(400).json({ error: "mfaToken is required" });
   let payload;
@@ -465,6 +544,13 @@ authRouter.post("/mfa/verify", authWriteLimit, async (req, res) => {
     return res.status(400).json({ error: "MFA is not enabled for this account" });
   }
 
+  if (!(await mfaAttempts.take(user.id))) {
+    return res.status(429).json({
+      error: "Too many wrong codes. Wait 15 minutes, then sign in again.",
+      code: "RATE_LIMITED",
+    });
+  }
+
   let ok = false;
   const plain = mfaPlainSecret(user);
   if (code && plain && verifyTotp(plain, code)) {
@@ -480,6 +566,7 @@ authRouter.post("/mfa/verify", authWriteLimit, async (req, res) => {
   }
   if (!ok) return res.status(401).json({ error: "Invalid authentication code" });
 
+  await mfaAttempts.clear(user.id);
   return completeLoginAfterMfa(req, res, user);
 });
 
@@ -572,7 +659,12 @@ authRouter.post("/mfa/disable", auth, async (req, res) => {
   res.json({ ok: true, user: publicUser(updated) });
 });
 
-authRouter.post("/refresh", authWriteLimit, async (req, res) => {
+function requireRefreshCookie(req, res, next) {
+  if (req.cookies?.[REFRESH_COOKIE]) return next();
+  return res.status(401).json({ error: "Session expired" });
+}
+
+authRouter.post("/refresh", requireRefreshCookie, refreshLimit, async (req, res) => {
   const rotated = await runWithoutTenant(() =>
     rotateRefreshSession(req.cookies?.[REFRESH_COOKIE], {
       userAgent: req.get("user-agent"),
@@ -582,8 +674,11 @@ authRouter.post("/refresh", authWriteLimit, async (req, res) => {
     clearAuthCookies(res);
     return res.status(401).json({ error: "Session expired" });
   }
+  if (rotated.raced) {
+    return res.status(409).json({ error: "Session was just renewed in another tab", code: "REFRESH_RACED" });
+  }
   const user = await runWithoutTenant(() => prisma.user.findUnique({ where: { id: rotated.userId } }));
-  if (!user || user.status === "PENDING" || user.status === "REJECTED") {
+  if (!user || user.status !== "ACTIVE") {
     clearAuthCookies(res);
     return res.status(401).json({ error: "Session expired" });
   }
@@ -616,7 +711,21 @@ authRouter.get("/me", authAllowPasswordChange, async (req, res) => {
   res.json(session);
 });
 
-authRouter.post("/change-password", authAllowPasswordChange, async (req, res) => {
+/** Signed-out visitors get 200 so a public page load does not log 401. */
+authRouter.get("/session", async (req, res) => {
+  const canRefresh = Boolean(req.cookies?.[REFRESH_COOKIE]);
+  const live = await resolveOptionalStaffUser(req);
+  if (!live) return res.json({ user: null, canRefresh });
+  const load = () => loadUserSession(live.userId);
+  const session =
+    live.role === "PLATFORM_ADMIN" || !live.tenantId
+      ? await runWithoutTenant(load)
+      : await runWithTenant(live.tenantId, load);
+  if (!session?.user) return res.json({ user: null, canRefresh });
+  res.json({ ...session, canRefresh });
+});
+
+authRouter.post("/change-password", authAllowPasswordChange, passwordChangeLimit, async (req, res) => {
   const { currentPassword, newPassword } = req.body || {};
   if (!currentPassword || !newPassword) {
     return res.status(400).json({ error: "Current and new passwords are required" });

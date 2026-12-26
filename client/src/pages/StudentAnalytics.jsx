@@ -24,7 +24,7 @@ import { NAV_LABELS } from "../lib/nav.js";
 import { DEEP_INSIGHT_PANEL_HELP } from "../lib/pageHelp.js";
 import { searchHaystack, useTableSearch } from "../lib/tableSearch.js";
 
-const COLORS = ["#1b2437", "#c45c26", "#3d6b4f", "#7a5c3a", "#4a6fa5"];
+const COLORS = ["#1b2437", "#a94b1c", "#3d6b4f", "#7a5c3a", "#4a6fa5"];
 
 function subjectSeriesSearchText(row) {
   return searchHaystack(row.subject, row.average, ...(row.points || []).map((p) => [p.exam, p.percent, p.grade]));
@@ -120,7 +120,7 @@ export default function StudentAnalytics() {
         }
         actions={
           <>
-            <select className="field-filter" value={examId} onChange={(e) => setExamId(e.target.value)}>
+            <select className="field-filter" aria-label="Exam" value={examId} onChange={(e) => setExamId(e.target.value)}>
               {exams.map((e) => <option key={e.id} value={e.id}>{examLabel(e)}</option>)}
             </select>
             <button
@@ -150,7 +150,7 @@ export default function StudentAnalytics() {
           <div className="card p-4 text-sm">
             <div className="font-medium mb-2">Outcomes</div>
             <div>Absent {data.outcomes?.ABSENT ?? 0} · Exempt {data.outcomes?.EXEMPT ?? 0} · Withheld {data.outcomes?.WITHHELD ?? 0}</div>
-            <div className="text-ink-700/60 mt-1">
+            <div className="text-ink-700/80 mt-1">
               Strongest {data.strongest?.subject || "—"} · Weakest {data.weakest?.subject || "—"}
             </div>
           </div>
@@ -164,14 +164,14 @@ export default function StudentAnalytics() {
                 <div>
                   {data.annualComposite.composite}% · {data.annualComposite.grade}
                 </div>
-                <div className="text-ink-700/60 mt-1">
+                <div className="text-ink-700/80 mt-1">
                   {(data.annualComposite.components || [])
                     .map((c) => `${c.type.replace("_", " ")} ${c.average}%×${c.weight}`)
                     .join(" · ")}
                 </div>
               </>
             ) : (
-              <div className="text-ink-700/60">Not enough exam-type marks for a composite yet.</div>
+              <div className="text-ink-700/80">Not enough exam-type marks for a composite yet.</div>
             )}
           </div>
         </div>

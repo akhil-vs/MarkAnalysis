@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useConfirm } from "../components/ConfirmDialog.jsx";
 import { BusyLabel } from "../components/Spinner.jsx";
 import { PRODUCT_NAME, PRODUCT_SHORT_NAME } from "../lib/branding.js";
+import { formatDateTime } from "../lib/formatDate.js";
 
 const SESSION_KEY = "sma_script_portal";
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -30,7 +32,7 @@ function formatWhen(iso) {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return formatDateTime(date);
 }
 
 async function portalFetch(path, { method = "GET", body, token, form } = {}) {
@@ -53,13 +55,14 @@ async function portalFetch(path, { method = "GET", body, token, form } = {}) {
 }
 
 export default function ScriptPortal() {
+  const confirm = useConfirm();
   const linkToken = useMemo(() => takeToken(), []);
   const [tokenInput, setTokenInput] = useState(linkToken);
   const [meta, setMeta] = useState(null);
   const [session, setSession] = useState(() => sessionStorage.getItem(SESSION_KEY) || "");
   const [student, setStudent] = useState(null);
   const [subjects, setSubjects] = useState([]);
-  const [form, setForm] = useState({ className: "", section: "", rollNo: "", admissionNo: "" });
+  const [form, setForm] = useState({ className: "", section: "", rollNo: "", admissionNo: "", dob: "" });
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -187,6 +190,14 @@ export default function ScriptPortal() {
   }
 
   async function submit(subject) {
+    const photos = `${subject.pageCount} photo${subject.pageCount === 1 ? "" : "s"}`;
+    const sure = await confirm({
+      title: `Submit ${photos} for ${subject.name}?`,
+      message: "Check that every page is here and readable. You cannot change them after you submit.",
+      confirmLabel: "Submit",
+      cancelLabel: "Go back",
+    });
+    if (!sure) return;
     setBusy(true);
     setError("");
     try {
@@ -221,15 +232,15 @@ export default function ScriptPortal() {
           <Link to="/" className="font-serif text-lg tracking-tight">
             {PRODUCT_NAME}
           </Link>
-          <Link className="btn-ghost !min-h-0 !px-3 !py-1.5 text-xs" to="/login">
+          <Link className="btn-ghost !px-3 text-xs" to="/login">
             Staff sign in
           </Link>
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <p className="text-xs uppercase tracking-[0.14em] text-ink-700/55">{PRODUCT_SHORT_NAME}</p>
+        <p className="text-xs uppercase tracking-[0.14em] text-ink-700/80">{PRODUCT_SHORT_NAME}</p>
         <h1 className="mt-2 text-2xl font-semibold">Upload answer script</h1>
-        <p className="mt-1 text-sm text-ink-700/70">
+        <p className="mt-1 text-sm text-ink-700/80">
           {meta?.schoolName ? `${meta.schoolName}. ` : ""}
           {meta?.examName ? `${meta.examName}. ` : ""}
           Add a photo of each page for the subject on the exam timetable. Only that subject can be uploaded. PDF files are not accepted.
@@ -249,7 +260,7 @@ export default function ScriptPortal() {
             {notice}
           </p>
         )}
-        {uploading && <p className="mt-3 text-sm text-ink-700/70">{uploading}</p>}
+        {uploading && <p className="mt-3 text-sm text-ink-700/80">{uploading}</p>}
 
         {!session && (
           <form className="mt-6 space-y-3 rounded-2xl border border-ink-900/10 bg-white/80 p-5" onSubmit={onIdentify}>
@@ -332,9 +343,16 @@ export default function ScriptPortal() {
                 />
               </label>
             </div>
-            <p className="text-xs text-ink-700/60">
-              Admission number is required when the school has one on your record.
-            </p>
+            <label className="block text-sm">
+              Date of birth, if you do not have an admission number
+              <input
+                className="field mt-1 w-full"
+                type="date"
+                value={form.dob}
+                onChange={(e) => setForm({ ...form, dob: e.target.value })}
+                disabled={closed}
+              />
+            </label>
             <button className="btn-accent" disabled={busy || closed || !tokenInput.trim()}>
               <BusyLabel busy={busy} idle="Continue" busyText="Checking…" />
             </button>
@@ -354,11 +372,13 @@ export default function ScriptPortal() {
                 Use a different roll number
               </button>
             </div>
-            {subjects.map((subject) => (
+            {subjects.map((subject) => {
+              const locked = subject.state !== "open" || subject.marked || Boolean(subject.submittedAt);
+              return (
               <section key={subject.subjectId} className="rounded-2xl border border-ink-900/10 bg-white/80 p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="text-lg font-medium">{subject.name}</h2>
-                  <p className="text-xs text-ink-700/70">
+                  <p className="text-xs text-ink-700/80">
                     {subject.pageCount} photo{subject.pageCount === 1 ? "" : "s"}
                     {subject.submittedAt ? " · submitted" : ""}
                     {subject.marked ? " · teacher has started marking" : ""}
@@ -369,17 +389,22 @@ export default function ScriptPortal() {
                     {subject.stateError} {subject.opensAt ? `(${formatWhen(subject.opensAt)} – ${formatWhen(subject.closesAt)})` : ""}
                   </p>
                 )}
+                {subject.submittedAt && (
+                  <p className="mt-2 text-sm" role="status">
+                    Submitted {formatWhen(subject.submittedAt)}. To change it, ask the exam co-ordinator to reopen it.
+                  </p>
+                )}
                 <ol className="mt-3 space-y-2">
                   {subject.pages.map((page, index) => (
                     <li key={page.id} className="flex flex-wrap items-center gap-2 text-sm">
                       <span>Page {index + 1}</span>
-                      <button className="btn-ghost !px-2 !py-1 text-xs" type="button" onClick={() => movePage(page.id, "up")} disabled={subject.state !== "open" || subject.marked}>
+                      <button className="btn-ghost min-w-[2.75rem] px-2 text-xs" type="button" onClick={() => movePage(page.id, "up")} disabled={locked}>
                         Up
                       </button>
-                      <button className="btn-ghost !px-2 !py-1 text-xs" type="button" onClick={() => movePage(page.id, "down")} disabled={subject.state !== "open" || subject.marked}>
+                      <button className="btn-ghost min-w-[2.75rem] px-2 text-xs" type="button" onClick={() => movePage(page.id, "down")} disabled={locked}>
                         Down
                       </button>
-                      <button className="btn-ghost !px-2 !py-1 text-xs" type="button" onClick={() => removePage(page.id)} disabled={subject.state !== "open" || subject.marked}>
+                      <button className="btn-ghost min-w-[2.75rem] px-2 text-xs" type="button" onClick={() => removePage(page.id)} disabled={locked}>
                         Remove
                       </button>
                     </li>
@@ -393,7 +418,7 @@ export default function ScriptPortal() {
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
                       multiple
-                      disabled={subject.state !== "open" || subject.marked}
+                      disabled={locked}
                       onChange={(event) => {
                         upload(subject, event.target.files);
                         event.target.value = "";
@@ -403,16 +428,17 @@ export default function ScriptPortal() {
                   <button
                     className="btn-accent text-sm"
                     type="button"
-                    disabled={busy || subject.state !== "open" || subject.marked || subject.pageCount < 1}
+                    disabled={busy || locked || subject.pageCount < 1}
                     onClick={() => submit(subject)}
                   >
                     Submit {subject.name}
                   </button>
                 </div>
               </section>
-            ))}
+              );
+            })}
             {!subjects.length && (
-              <p className="text-sm text-ink-700/70">No subjects are open for you on this exam.</p>
+              <p className="text-sm text-ink-700/80">No subjects are open for you on this exam.</p>
             )}
           </div>
         )}

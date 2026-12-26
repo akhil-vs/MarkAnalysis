@@ -6,6 +6,7 @@ import { PaginatedTable } from "../components/PaginatedTable.jsx";
 import { LoadError } from "../components/LoadError.jsx";
 import { TableToolbar } from "../components/TableToolbar.jsx";
 import { describeAuditValue } from "../lib/markCodes.js";
+import { formatDateTime } from "../lib/formatDate.js";
 import { NAV_TITLES } from "../lib/nav.js";
 import { canViewAllAudits } from "../lib/roles.js";
 import { searchHaystack, useTableSearch } from "../lib/tableSearch.js";
@@ -164,6 +165,7 @@ export default function AuditLog() {
         actions={
           <select
             className="field-filter"
+            aria-label="Filter by exam"
             value={examId}
             onChange={(e) => {
               setPage(1);
@@ -256,17 +258,17 @@ export default function AuditLog() {
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-ink-700/50 shrink-0">
-                    {new Date(r.timestamp).toLocaleString()}
+                  <div className="text-[11px] text-ink-700/80 shrink-0">
+                    {formatDateTime(r.timestamp)}
                   </div>
                 </div>
                 <div className="text-sm font-medium text-ink-800">{r.actionLabel || r.action}</div>
-                <div className="text-sm text-ink-700/70 break-words">
+                <div className="text-sm text-ink-700/80 break-words">
                   {r.source === "mark" ? (
                     <>
                       {r.student ? `${r.student.rollNo} ${r.student.name}` : "—"}
                       {(r.subject?.name || r.exam?.name) && (
-                        <span className="block text-xs text-ink-700/50 mt-0.5">
+                        <span className="block text-xs text-ink-700/80 mt-0.5">
                           {[r.subject?.name, r.exam?.name].filter(Boolean).join(" · ")}
                         </span>
                       )}
@@ -276,7 +278,7 @@ export default function AuditLog() {
                   )}
                 </div>
                 {r.source === "mark" && (r.oldLabel != null || r.newLabel != null) && (
-                  <div className="text-xs text-ink-700/55">
+                  <div className="text-xs text-ink-700/80">
                     {r.oldLabel ?? "—"} → {r.newLabel ?? "—"}
                   </div>
                 )}
@@ -299,7 +301,7 @@ export default function AuditLog() {
               <tbody>
                 {page.map((r) => (
                   <tr key={r.id}>
-                    <td className="whitespace-nowrap text-xs sm:text-sm">{new Date(r.timestamp).toLocaleString()}</td>
+                    <td className="whitespace-nowrap text-xs sm:text-sm">{formatDateTime(r.timestamp)}</td>
                     <td>
                       <div className="font-medium text-ink-900">{r.actor?.name || "—"}</div>
                       {r.actor?.role && (
@@ -315,7 +317,7 @@ export default function AuditLog() {
                           <div className="text-sm">
                             {r.student ? `${r.student.rollNo} ${r.student.name}` : "—"}
                           </div>
-                          <div className="text-xs text-ink-700/55">
+                          <div className="text-xs text-ink-700/80">
                             {[r.subject?.name, r.exam?.name].filter(Boolean).join(" · ")}
                           </div>
                         </div>

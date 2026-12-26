@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 import { FieldError } from "../components/FieldError.jsx";
 import { BusyLabel } from "../components/Spinner.jsx";
 import { firstError, parseEmail, parseJoinCode, parsePassword, requiredText } from "../lib/formValidation.js";
+import { nextFromSearch } from "../lib/loginReturn.js";
 import { preloadDashboardModules } from "../lib/dashboardPrefetch.js";
 import { SHOW_PUBLIC_REGISTRATION } from "../lib/publicAccess.js";
 import {
@@ -15,6 +16,7 @@ import PoweredBy from "../components/PoweredBy.jsx";
 export default function Login() {
   const { user, login, verifyMfa, beginOptimisticLogin, logout } = useAuth();
   const navigate = useNavigate();
+  const returnTo = nextFromSearch(useLocation().search);
   const [mode, setMode] = useState("email");
   const [email, setEmail] = useState("");
   const [schoolId, setSchoolId] = useState("");
@@ -31,14 +33,15 @@ export default function Login() {
     preloadDashboardModules();
   }, []);
 
-  if (user) {
-    const home = user.role === "PLATFORM_ADMIN" ? "/platform" : "/";
-    return <Navigate to={user.mustChangePassword ? "/profile" : home} replace />;
+  function startPage(signedIn) {
+    if (signedIn?.mustChangePassword) return "/profile";
+    return returnTo || (signedIn?.role === "PLATFORM_ADMIN" ? "/platform" : "/");
   }
 
+  if (user) return <Navigate to={startPage(user)} replace />;
+
   function goHome(data) {
-    const home = data?.user?.role === "PLATFORM_ADMIN" ? "/platform" : "/";
-    navigate(data?.user?.mustChangePassword ? "/profile" : home);
+    navigate(startPage(data?.user));
   }
 
   async function signIn(payload) {
@@ -135,8 +138,8 @@ export default function Login() {
       >
         <form onSubmit={onMfaSubmit} className="space-y-4">
           <div>
-            <label className="label">Authenticator code</label>
-            <input
+            <label className="label" htmlFor="field-authenticator-code-1">Authenticator code</label>
+            <input id="field-authenticator-code-1"
               className="field"
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -147,8 +150,8 @@ export default function Login() {
             />
           </div>
           <div>
-            <label className="label">Or recovery code</label>
-            <input
+            <label className="label" htmlFor="field-or-recovery-code-2">Or recovery code</label>
+            <input id="field-or-recovery-code-2"
               className="field"
               value={recoveryCode}
               onChange={(e) => setRecoveryCode(e.target.value)}
@@ -179,12 +182,17 @@ export default function Login() {
   return (
     <AuthShell title="Sign in" subtitle="Sign in with your school email or staff ID.">
       <form onSubmit={onSubmit} className="space-y-4">
+        {returnTo && (
+          <p role="status" className="rounded-md bg-ink-900/5 p-3 text-sm">
+            Sign in to go back to the page you were on.
+          </p>
+        )}
         <div className="flex gap-2 text-xs">
           {["email", "schoolId"].map((m) => (
             <button
               key={m}
               type="button"
-              className={`px-3 py-1 rounded-full ${mode === m ? "bg-ink-900 text-cream" : "bg-white border border-ink-900/15"}`}
+              className={`inline-flex min-h-[2.75rem] items-center px-3 py-1 rounded-full ${mode === m ? "bg-ink-900 text-cream" : "bg-white border border-ink-900/15"}`}
               onClick={() => setMode(m)}
             >
               {m === "email" ? "Email" : "School ID"}
@@ -193,8 +201,8 @@ export default function Login() {
         </div>
         {mode === "email" ? (
           <div>
-            <label className="label">Email</label>
-            <input
+            <label className="label" htmlFor="field-email-3">Email</label>
+            <input id="field-email-3"
               className="field"
               type="email"
               autoComplete="email"
@@ -207,8 +215,8 @@ export default function Login() {
         ) : (
           <>
             <div>
-              <label className="label">School ID</label>
-              <input
+              <label className="label" htmlFor="field-school-id-4">School ID</label>
+              <input id="field-school-id-4"
                 className="field"
                 autoComplete="username"
                 required
@@ -218,8 +226,8 @@ export default function Login() {
               />
             </div>
             <div>
-              <label className="label">School join code (if asked)</label>
-              <input
+              <label className="label" htmlFor="field-school-join-code-if-asked-5">School join code (if asked)</label>
+              <input id="field-school-join-code-if-asked-5"
                 className="field"
                 autoComplete="off"
                 value={joinCode}
@@ -230,8 +238,8 @@ export default function Login() {
           </>
         )}
         <div>
-          <label className="label">Password</label>
-          <input
+          <label className="label" htmlFor="field-password-6">Password</label>
+          <input id="field-password-6"
             className="field"
             type="password"
             autoComplete="current-password"
@@ -241,18 +249,21 @@ export default function Login() {
           />
         </div>
         {error && <FieldError message={error} />}
+        <p className="text-sm text-ink-700/80">
+          <Link className="underline" to="/forgot-password">Forgot password?</Link>
+        </p>
         <button className="btn-primary w-full" disabled={Boolean(busy)}>
           <BusyLabel busy={busy === "form"} idle="Sign in" busyText="Signing in…" />
         </button>
         {SHOW_PUBLIC_REGISTRATION && (
-          <p className="text-sm text-ink-700/70">
+          <p className="text-sm text-ink-700/80">
             New staff? <Link className="underline" to="/signup">Request an account</Link>
             {" · "}
             New school? <Link className="underline" to="/register-school">Register your school</Link>
           </p>
         )}
       </form>
-        <p className="mt-4 text-center text-sm text-ink-700/70">
+        <p className="mt-4 text-center text-sm text-ink-700/80">
           <a className="underline" href="/portal">Parent / student portal</a>
         </p>
     </AuthShell>
@@ -283,10 +294,10 @@ export function AuthShell({ title, subtitle, children }) {
             <Link to="/" className="font-serif text-2xl text-ink-900">
               {PRODUCT_SHORT_NAME}
             </Link>
-            <p className="mt-1 text-sm text-ink-700/65">{PRODUCT_TAGLINE}</p>
+            <p className="mt-1 text-sm text-ink-700/80">{PRODUCT_TAGLINE}</p>
           </div>
           <h1 className="font-serif text-2xl sm:text-3xl">{title}</h1>
-          <p className="mt-1 mb-6 text-sm text-ink-700/70">{subtitle}</p>
+          <p className="mt-1 mb-6 text-sm text-ink-700/80">{subtitle}</p>
           {children}
           <div className="mt-8 lg:hidden">
             <PoweredBy />

@@ -41,7 +41,7 @@ function ChevronIcon({ open }) {
       fill="none"
       stroke="currentColor"
       strokeWidth="1.9"
-      className={`shrink-0 text-ink-700/45 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+      className={`shrink-0 text-ink-700/80 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
       aria-hidden="true"
     >
       <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -79,7 +79,7 @@ function ClassGradeAccordion({ group, open, onToggle, busy, onEdit, onDelete }) 
           <span className="min-w-0 flex-1 text-left">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="font-medium text-ink-900">Grade {group.className}</span>
-              <span className="text-xs text-ink-700/50">{classTierLabel(group.className)}</span>
+              <span className="text-xs text-ink-700/80">{classTierLabel(group.className)}</span>
             </span>
             <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {group.sections.map((s) => (
@@ -96,7 +96,7 @@ function ClassGradeAccordion({ group, open, onToggle, busy, onEdit, onDelete }) 
             <span className="text-sm font-medium text-ink-900">
               {group.sections.length} division{group.sections.length === 1 ? "" : "s"}
             </span>
-            <span className="text-xs text-ink-700/50">
+            <span className="text-xs text-ink-700/80">
               {totalStudents} students
               {needsFaculty > 0 ? ` · ${needsFaculty} need faculty` : ""}
             </span>
@@ -140,17 +140,17 @@ function ClassGradeAccordion({ group, open, onToggle, busy, onEdit, onDelete }) 
                         </span>
                         <div className="min-w-0">
                           <div className="text-sm font-medium text-ink-900">{teacher.name}</div>
-                          <div className="text-xs text-ink-700/50">Class teacher / homeroom</div>
+                          <div className="text-xs text-ink-700/80">Class teacher / homeroom</div>
                         </div>
                       </>
                     ) : (
                       <>
-                        <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-900/6 text-xs text-ink-700/35">
+                        <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink-900/6 text-xs text-ink-700/80">
                           —
                         </span>
                         <div>
-                          <div className="text-sm font-medium text-ink-700/55">Unassigned lead</div>
-                          <div className="text-xs text-ink-700/45">Pending assignment</div>
+                          <div className="text-sm font-medium text-ink-700/80">Unassigned lead</div>
+                          <div className="text-xs text-ink-700/80">Pending assignment</div>
                         </div>
                       </>
                     )}
@@ -160,7 +160,7 @@ function ClassGradeAccordion({ group, open, onToggle, busy, onEdit, onDelete }) 
                       <span className="font-medium text-ink-900">
                         {students} / {cap} students
                       </span>
-                      <span className="text-xs text-ink-700/50">{pct}%</span>
+                      <span className="text-xs text-ink-700/80">{pct}%</span>
                     </div>
                     <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-ink-900/8">
                       <div
@@ -172,23 +172,23 @@ function ClassGradeAccordion({ group, open, onToggle, busy, onEdit, onDelete }) 
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
                   {teacher ? (
-                    <button type="button" className="btn-ghost !px-2 !py-1 text-xs" onClick={() => onEdit(row)} disabled={busy}>
+                    <button type="button" className="btn-ghost min-w-[2.75rem] px-2 text-xs" onClick={() => onEdit(row)} disabled={busy}>
                       Edit
                     </button>
                   ) : (
-                    <button type="button" className="btn-primary !px-2 !py-1 text-xs" onClick={() => onEdit(row)} disabled={busy}>
+                    <button type="button" className="btn-primary min-w-[2.75rem] px-2 text-xs" onClick={() => onEdit(row)} disabled={busy}>
                       Assign lead
                     </button>
                   )}
                   <Link
-                    className="btn-ghost !px-2 !py-1 text-xs inline-flex"
+                    className="btn-ghost min-w-[2.75rem] px-2 text-xs inline-flex"
                     to={`/manage?tab=Students&classSectionId=${encodeURIComponent(row.id)}`}
                   >
                     Roster
                   </Link>
                   <button
                     type="button"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-700/55 hover:bg-clay-500/10 hover:text-clay-600 disabled:opacity-40"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-md text-ink-700/80 hover:bg-clay-500/10 hover:text-clay-600 disabled:opacity-40"
                     aria-label={`Delete class ${row.className}-${row.section}`}
                     onClick={() => onDelete(row)}
                     disabled={busy}
@@ -233,15 +233,15 @@ export default function ClassRecordsTable({
       <div className="flex flex-wrap items-center justify-between gap-3 px-3 sm:px-4 py-3 border-b border-ink-900/10 bg-white/50">
         <div>
           <h3 className="font-serif text-lg text-ink-900">Registered class sections</h3>
-          <p className="text-xs text-ink-700/55 mt-0.5">Expand a grade to manage its divisions and class teachers.</p>
+          <p className="text-xs text-ink-700/80 mt-0.5">Expand a grade to manage its divisions and class teachers.</p>
         </div>
         <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
           <div>
-            <dt className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45">Class levels</dt>
+            <dt className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80">Class levels</dt>
             <dd className="font-medium text-ink-900">{gradeLevelCount} active</dd>
           </div>
           <div>
-            <dt className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/45">Total divisions</dt>
+            <dt className="text-[10px] font-semibold uppercase tracking-wide text-ink-700/80">Total divisions</dt>
             <dd className="font-medium text-ink-900">{allRows.length} sections</dd>
           </div>
         </dl>
@@ -249,7 +249,7 @@ export default function ClassRecordsTable({
       <div className="p-3 sm:p-4 border-b border-ink-900/10 bg-paper/40">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative grow basis-full sm:basis-auto sm:grow sm:max-w-md min-w-0">
-            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-ink-700/45">
+            <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-2.5 text-ink-700/80">
               <SearchIcon />
             </span>
             <input

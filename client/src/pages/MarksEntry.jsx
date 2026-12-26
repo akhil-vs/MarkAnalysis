@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { api } from "../api.js";
+import { Link, useBlocker, useSearchParams } from "react-router-dom";
+import { api, isSessionEnding } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
 import { EntryAccessNotice } from "../components/MarkEntryAccess.jsx";
@@ -12,9 +12,11 @@ import { FilterBar, FilterField, TableToolbar } from "../components/TableToolbar
 import { canEnterMarks, isLeadership } from "../lib/roles.js";
 import { defaultExamId, examLabel } from "../lib/exams.js";
 import { formatMarkCell, markInputIssue, parseMarkInput } from "../lib/markCodes.js";
+import { forgetMarkDraft, restoreMarkDraft, storeMarkDraft } from "../lib/markDrafts.js";
 import { rejectNegativeKey } from "../lib/formValidation.js";
 import { apiErrorMessage } from "../lib/apiErrorMessage.js";
 import { NAV_TITLES } from "../lib/nav.js";
+import { registerActionLabel } from "../lib/registerActions.js";
 import { searchHaystack, useTableSearch } from "../lib/tableSearch.js";
 import { useMediaQuery } from "../lib/useMediaQuery.js";
 import { useWorkspaceOptional } from "../workspace.jsx";
@@ -22,6 +24,25 @@ import { useWorkspaceOptional } from "../workspace.jsx";
 function markStudentSearchText(s) {
   return searchHaystack(s.name, s.rollNo);
 }
+
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+/** Saved value of every cell in a register, in the form the inputs use. */
+function savedCellValues(data) {
+  const marks = new Map((data.marks || []).map((m) => [`${m.studentId}:${m.subjectId}`, m]));
+  const cells = {};
+  for (const student of data.students || []) {
+    for (const subject of data.subjects || []) {
+      const key = `${student.id}:${subject.id}`;
+      const mark = marks.get(key);
+      cells[key] = mark ? formatMarkCell(mark) : "";
+      cells[`${key}:p`] = mark?.practicalMarks == null ? "" : String(mark.practicalMarks);
+    }
+  }
+  return cells;
+}
+
+const cellsOf = (entries) => entries.flatMap((e) => [`${e.studentId}:${e.subjectId}`, `${e.studentId}:${e.subjectId}:p`]);
 
 function StatusChip({ status, dirty }) {
   if (dirty) return <span className="mark-chip mark-chip-dirty">Unsaved</span>;
@@ -34,7 +55,7 @@ function StatusChip({ status, dirty }) {
 function StatPill({ label, value, tone }) {
   return (
     <div className={`rounded-xl border px-3 py-2 min-w-[5.5rem] ${tone || "border-ink-900/10 bg-white/70"}`}>
-      <div className="text-[10px] uppercase tracking-wide text-ink-700/55">{label}</div>
+      <div className="text-[10px] uppercase tracking-wide text-ink-700/80">{label}</div>
       <div className="mt-0.5 font-serif text-xl leading-tight">{value}</div>
     </div>
   );
@@ -62,12 +83,12 @@ function ModerateReasonModal({ count, onClose, onConfirm, busy }) {
         onSubmit={submit}
       >
         <h3 className="font-serif text-xl">Moderate marks</h3>
-        <p className="text-sm text-ink-700/65">
+        <p className="text-sm text-ink-700/80">
           Apply grace or correction to {count} cell{count === 1 ? "" : "s"} while keeping approved
           status. The reason is stored in the audit log.
         </p>
         <label className="block space-y-1.5">
-          <span className="text-xs font-medium text-ink-700/70">Reason</span>
+          <span className="text-xs font-medium text-ink-700/80">Reason</span>
           <textarea
             className="field min-h-[5.5rem] resize-y"
             value={reason}
@@ -286,7 +307,10 @@ export default function MarksEntry() {
       return null;
     }
 
-    setGrid(data);
+    const saved = savedCellValues(data);
+    const register = { userId: user.id, examId, classSectionId };
+    const { restored, stale } = restoreMarkDraft(register, { saved, visible: Object.keys(saved) });
+    setGrid({ ...data, saved, register, subjectId });
 
     if (!subjectId) {
       subjectOptionsRef.current = data.subjects || [];
@@ -302,17 +326,15 @@ export default function MarksEntry() {
       setSubjectsReady(true);
     }
 
-    const next = {};
-    for (const m of data.marks || []) {
-      const key = `${m.studentId}:${m.subjectId}`;
-      next[key] = formatMarkCell(m);
-      if (m.practicalMarks != null && m.practicalMarks !== "") {
-        next[`${key}:p`] = String(m.practicalMarks);
-      } else {
-        next[`${key}:p`] = "";
-      }
+    setDraft({ ...saved, ...restored });
+    const restoredCount = Object.keys(restored).length;
+    if (restoredCount && !keepMessage) {
+      toast.info(`${plural(restoredCount, "unsaved mark")} put back. Save progress to keep them.`);
     }
-    setDraft(next);
+    if (stale) {
+      toast.info(`${plural(stale, "unsaved mark")} left out because the saved mark has changed since you typed it.`);
+      forgetMarkDraft(register, Object.keys(saved).filter((cell) => !(cell in restored)));
+    }
     setErrors([]);
     return data;
   }
@@ -348,22 +370,7 @@ export default function MarksEntry() {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
-    if (key === "classSectionId") {
-      next.delete("subjectId");
-      subjectOptionsRef.current = [];
-      subjectCatalogClassRef.current = "";
-      setSubjectOptions([]);
-      setSubjectsReady(false);
-      setLoading(true);
-    }
-    if (key === "examId") {
-      next.delete("subjectId");
-      setSubjectsReady(false);
-      setLoading(true);
-    }
-    if (key === "subjectId") {
-      setLoading(true);
-    }
+    if (key === "classSectionId" || key === "examId") next.delete("subjectId");
     setParams(next);
   }
   const markMeta = useMemo(() => {
@@ -484,21 +491,47 @@ export default function MarksEntry() {
     };
   }, [grid, draft, markMeta, dirtyKeys, electiveEnrollmentSets]);
 
-  const hasUnsavedMarks = dirtyKeys.size > 0;
+  // While another register loads, the grid still holds the one being left.
+  const gridIsCurrent =
+    grid?.register.classSectionId === classSectionId &&
+    grid?.register.examId === examId &&
+    grid?.subjectId === subjectId;
+  const hasUnsavedMarks = gridIsCurrent && dirtyKeys.size > 0;
+
+  useEffect(() => {
+    if (!grid) return;
+    storeMarkDraft(grid.register, { draft, saved: grid.saved, visible: Object.keys(grid.saved), dirty: dirtyKeys });
+  }, [grid, draft, dirtyKeys]);
+
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      hasUnsavedMarks &&
+      nextLocation.pathname !== "/login" &&
+      `${currentLocation.pathname}${currentLocation.search}` !== `${nextLocation.pathname}${nextLocation.search}`
+  );
+
+  useEffect(() => {
+    if (blocker.state !== "blocked") return;
+    confirm({
+      title: `Leave with ${plural(dirtyKeys.size, "unsaved mark")}?`,
+      message:
+        "Nobody else can see them until you save. They stay in this browser tab and come back when you reopen this register.",
+      confirmLabel: "Leave without saving",
+      cancelLabel: "Stay here",
+      tone: "danger",
+    }).then((leave) => (leave ? blocker.proceed() : blocker.reset()));
+  }, [blocker.state]);
 
   useEffect(() => {
     if (!hasUnsavedMarks) return undefined;
     function onBeforeUnload(event) {
+      if (isSessionEnding()) return;
       event.preventDefault();
       event.returnValue = "";
     }
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [hasUnsavedMarks]);
-
-  // useBlocker requires a data router (createBrowserRouter). This app uses
-  // BrowserRouter, so in-router blocking is not available — beforeunload above
-  // still warns on tab close / refresh when marks are dirty.
 
   function collectChangedEntries({ subjectFilter } = {}) {
     if (!grid) return [];
@@ -638,8 +671,11 @@ export default function MarksEntry() {
     try {
       const res = await api("/api/marks", { method: "PUT", body: { examId, entries } });
       const failed = (res.results || []).filter((r) => r.error);
-      setErrors(failed);
+      const failedCells = new Set(cellsOf(failed));
+      forgetMarkDraft(grid.register, cellsOf(entries).filter((cell) => !failedCells.has(cell)));
       if (failed.length) {
+        if (failed.length < entries.length) await loadGrid({ keepMessage: true });
+        setErrors(failed);
         if (!silent) {
           toast.error(`${failed.length} cell${failed.length === 1 ? "" : "s"} failed validation`);
         }
@@ -650,7 +686,9 @@ export default function MarksEntry() {
           `Saved ${entries.length} mark${entries.length === 1 ? "" : "s"} as draft`
         );
       }
-      await loadGrid({ keepMessage: true });
+      await loadGrid({ keepMessage: true }).catch(() => {
+        toast.info("Marks saved. Reload the page if the register looks out of date.");
+      });
       return { ok: true, count: entries.length };
     } catch (err) {
       if (!silent) toast.error(err.message || "Could not save marks");
@@ -821,6 +859,7 @@ export default function MarksEntry() {
               studentId: entry.studentId,
               subjectId: entry.subjectId,
               marksObtained: entry.marksObtained,
+              practicalMarks: entry.practicalMarks,
               reason,
             },
           }).then(
@@ -830,6 +869,7 @@ export default function MarksEntry() {
         )
       );
       const failed = results.filter((r) => !r.ok);
+      forgetMarkDraft(grid.register, cellsOf(entries.filter((_, i) => results[i].ok)));
       if (failed.length) {
         toast.error(
           failed.length === 1
@@ -1167,71 +1207,6 @@ export default function MarksEntry() {
           )}
         </div>
       </div>
-      {!subjectId && !leadership && Array.isArray(paperList) && paperList.length > 0 && (
-        <div className="card mb-4 p-4 space-y-3">
-          <div>
-            <h2 className="font-serif text-xl">My papers</h2>
-            <p className="text-sm text-ink-700/60 mt-1">
-              Open a register to enter or submit marks for the working exam.
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 gap-3">
-            {paperList.map((r) => (
-              <Link
-                key={r.key}
-                to={r.marksPath}
-                className="rounded-xl border border-ink-900/10 bg-white/50 px-4 py-3 hover:border-clay-500/40"
-              >
-                <div className="font-serif text-xl">{r.classLabel}</div>
-                <div className="text-xs text-ink-700/55">{r.subject}</div>
-                <div className="mt-2 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-ink-700/60">{r.statusLabel}</span>
-                  <span className="mark-chip mark-chip-dirty">{r.nextAction}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {leadership && (draftTeachers.length > 1 || approvedTeachers.length > 1) && (
-        <div className="card mb-4 p-4 space-y-3">
-          <div className="text-sm text-ink-700/75">
-            Approve or unapprove one teacher at a time so submitted registers stay separate.
-          </div>
-          {draftTeachers.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {draftTeachers.map((t) => (
-                <button
-                  key={`draft-${t.teacherId}`}
-                  type="button"
-                  className="btn-accent"
-                  disabled={tableBusy}
-                  onClick={() => approve(t)}
-                >
-                  <BusyLabel busy={approving} idle={`Approve submitted · ${t.name} (${t.count})`} busyText="Approving…" />
-                </button>
-              ))}
-            </div>
-          )}
-          {approvedTeachers.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {approvedTeachers.map((t) => (
-                <button
-                  key={`approved-${t.teacherId}`}
-                  type="button"
-                  className="btn-ghost"
-                  disabled={tableBusy}
-                  onClick={() => unapprove(t)}
-                >
-                  <BusyLabel busy={approving} idle={`Unapprove · ${t.name} (${t.count})`} busyText="Updating…" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
       <div className="card px-3.5 py-3 mb-4">
         <FilterBar>
           <FilterField label="Class">
@@ -1290,7 +1265,7 @@ export default function MarksEntry() {
             </select>
           </FilterField>
         </FilterBar>
-        <div className="mt-2.5 text-xs text-ink-700/60">
+        <div className="mt-2.5 min-h-[2.5rem] text-xs text-ink-700/80">
           {(selectedClass || selectedExam) ? (
             [
               selectedClass ? `${selectedClass.className}-${selectedClass.section}` : null,
@@ -1321,8 +1296,13 @@ export default function MarksEntry() {
         />
       )}
 
-      {grid?.subjects?.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-4">
+      {(loading || grid?.subjects?.length > 0) && (
+        <div className="flex flex-wrap gap-2 mb-4 min-h-[3.75rem]">
+          {!(grid?.subjects?.length > 0) && (
+            <div className="h-[3.75rem] w-full rounded-xl border border-ink-900/10 bg-white/40" aria-hidden="true" />
+          )}
+          {grid?.subjects?.length > 0 && (
+          <>
           <StatPill label="Students" value={grid.students.length} />
           <StatPill label="Entered" value={`${stats.entered}/${stats.cells}`} />
           <StatPill
@@ -1344,11 +1324,13 @@ export default function MarksEntry() {
           {stats.dirty > 0 && (
             <StatPill label="Unsaved" value={stats.dirty} tone="border-clay-500/40 bg-[#fbf4ec]" />
           )}
+          </>
+          )}
         </div>
       )}
 
       {!effectiveSubjectId && grid?.subjects?.length > 1 && !leadership && (
-        <p className="mb-3 text-sm text-ink-700/65 rounded-lg border border-ink-900/10 bg-white/70 px-3 py-2">
+        <p className="mb-3 text-sm text-ink-700/80 rounded-lg border border-ink-900/10 bg-white/70 px-3 py-2">
           Select a subject to submit marks or request edit access.
         </p>
       )}
@@ -1363,14 +1345,14 @@ export default function MarksEntry() {
       )}
 
       {!classes.length && !loading && (
-        <div className="card p-5 text-ink-700/70">
+        <div className="card p-5 text-ink-700/80">
           {leadership
             ? "No classes yet. Add a class section first."
             : "No classes assigned. Ask the principal to assign your subjects."}
         </div>
       )}
       {loading && !grid && (
-        <div className="card relative overflow-hidden min-h-[12rem]">
+        <div className="card relative overflow-hidden min-h-[32rem]">
           <div
             className="absolute inset-0 z-10 flex items-center justify-center bg-cream/55 backdrop-blur-[1px]"
             role="status"
@@ -1385,7 +1367,7 @@ export default function MarksEntry() {
         </div>
       )}
       {grid && !grid.subjects?.length && !loading && (
-        <div className="card p-5 text-ink-700/70">No assigned subjects in this class for your account.</div>
+        <div className="card p-5 text-ink-700/80">No assigned subjects in this class for your account.</div>
       )}
 
       {grid && grid.subjects?.length > 0 && singleSubject && (
@@ -1393,7 +1375,7 @@ export default function MarksEntry() {
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-ink-900/10 bg-white/50">
             <div>
               <div className="font-serif text-lg">{singleSubject.name}</div>
-              <div className="text-xs text-ink-700/55">
+              <div className="text-xs text-ink-700/80">
                 {singleSubject.practicalMaxMarks
                   ? `Theory max ${singleSubject.maxMarks} · Practical max ${singleSubject.practicalMaxMarks} · AB / EX / WH on theory only`
                   : `Max ${singleSubject.maxMarks} · Enter moves to the next student · AB / EX / WH for absent, exempt, withheld`}
@@ -1439,7 +1421,7 @@ export default function MarksEntry() {
                         }`}
                       >
                         <div className="flex items-baseline justify-between gap-3 sm:contents">
-                          <div className="w-12 text-xs font-medium tabular-nums text-ink-700/55">
+                          <div className="w-12 text-xs font-medium tabular-nums text-ink-700/80">
                             {student.rollNo}
                           </div>
                           <div className="min-w-0 flex-1 font-medium">{student.name}</div>
@@ -1449,7 +1431,7 @@ export default function MarksEntry() {
                           {takesSubject ? (
                             <>
                               <div className="flex items-center gap-1">
-                                <span className="text-[10px] uppercase tracking-wide text-ink-700/45">
+                                <span className="text-[10px] uppercase tracking-wide text-ink-700/80">
                                   {singleSubject.practicalMaxMarks ? "Th" : ""}
                                 </span>
                                 <MarkCellInput
@@ -1466,11 +1448,11 @@ export default function MarksEntry() {
                                   onChange={setMarkDraft}
                                   onKeyDown={(e) => onMarkKeyDown(e, studentIndex, 0)}
                                 />
-                                <span className="text-[11px] text-ink-700/40">/ {singleSubject.maxMarks}</span>
+                                <span className="text-[11px] text-ink-700/80">/ {singleSubject.maxMarks}</span>
                               </div>
                               {singleSubject.practicalMaxMarks != null && Number(singleSubject.practicalMaxMarks) > 0 ? (
                                 <div className="flex items-center gap-1">
-                                  <span className="text-[10px] uppercase tracking-wide text-ink-700/45">Pr</span>
+                                  <span className="text-[10px] uppercase tracking-wide text-ink-700/80">Pr</span>
                                   <MarkCellInput
                                     cellKey={`${key}:p`}
                                     student={student}
@@ -1485,13 +1467,13 @@ export default function MarksEntry() {
                                     onChange={setMarkDraft}
                                     onKeyDown={(e) => onMarkKeyDown(e, studentIndex, 0)}
                                   />
-                                  <span className="text-[11px] text-ink-700/40">/ {singleSubject.practicalMaxMarks}</span>
+                                  <span className="text-[11px] text-ink-700/80">/ {singleSubject.practicalMaxMarks}</span>
                                 </div>
                               ) : null}
                               <StatusChip status={meta?.status} dirty={dirty || dirtyKeys.has(`${key}:p`)} />
                             </>
                           ) : (
-                            <span className="w-24 text-center text-ink-700/40 tabular-nums" title="Not enrolled">
+                            <span className="w-24 text-center text-ink-700/80 tabular-nums" title="Not enrolled">
                               —
                             </span>
                           )}
@@ -1514,7 +1496,7 @@ export default function MarksEntry() {
 
       {grid && grid.subjects?.length > 1 && (
         <div className="card overflow-hidden">
-          <div className="px-4 py-3 border-b border-ink-900/10 bg-white/50 text-xs text-ink-700/60">
+          <div className="px-4 py-3 border-b border-ink-900/10 bg-white/50 text-xs text-ink-700/80">
             <span className="hidden md:inline">
               Multi-subject grid · Ctrl/⌘ + ←/→ moves across subjects · Enter moves down · Type AB, EX, or WH instead of a score
             </span>
@@ -1548,7 +1530,7 @@ export default function MarksEntry() {
                       <div key={student.id} className="px-4 py-3 space-y-2">
                         <div className="flex items-baseline justify-between gap-2">
                           <div className="font-medium min-w-0 truncate">{student.name}</div>
-                          <div className="text-xs tabular-nums text-ink-700/55 shrink-0">Roll {student.rollNo}</div>
+                          <div className="text-xs tabular-nums text-ink-700/80 shrink-0">Roll {student.rollNo}</div>
                         </div>
                         <div className="grid grid-cols-1 gap-2">
                           {grid.subjects.map((subject, subjectIndex) => {
@@ -1566,7 +1548,7 @@ export default function MarksEntry() {
                               >
                                 <div className="min-w-0 flex-1">
                                   <div className="text-sm font-medium truncate">{subject.name}</div>
-                                  <div className="text-[10px] text-ink-700/45">max {subject.maxMarks}</div>
+                                  <div className="text-[10px] text-ink-700/80">max {subject.maxMarks}</div>
                                 </div>
                                 <div className="flex flex-col items-end gap-0.5">
                                   <div className="flex items-center gap-2">
@@ -1589,7 +1571,7 @@ export default function MarksEntry() {
                                       <StatusChip status={meta?.status} dirty={dirty} />
                                     </>
                                   ) : (
-                                    <span className="w-[4.75rem] text-center text-ink-700/40" title="Not enrolled">
+                                    <span className="w-[4.75rem] text-center text-ink-700/80" title="Not enrolled">
                                       —
                                     </span>
                                   )}
@@ -1610,7 +1592,12 @@ export default function MarksEntry() {
                 );
               }
               return (
-                <div className="overflow-x-auto">
+                <div
+                  className="overflow-x-auto"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Mark register"
+                >
                   <table className="table mark-grid">
                     <thead>
                       <tr>
@@ -1627,7 +1614,7 @@ export default function MarksEntry() {
                     <tbody>
                       {page.map((student, rowIdx) => (
                         <tr key={student.id}>
-                          <td className="sticky left-0 z-[1] w-14 min-w-[3.5rem] bg-cream tabular-nums text-ink-700/60">
+                          <td className="sticky left-0 z-[1] w-14 min-w-[3.5rem] bg-cream tabular-nums text-ink-700/80">
                             {student.rollNo}
                           </td>
                           <td className="sticky left-14 z-[1] whitespace-nowrap bg-cream font-medium">
@@ -1661,7 +1648,7 @@ export default function MarksEntry() {
                                       <StatusChip status={meta?.status} dirty={dirty} />
                                     </>
                                   ) : (
-                                    <span className="w-20 text-center text-ink-700/40 py-2" title="Not enrolled">
+                                    <span className="w-20 text-center text-ink-700/80 py-2" title="Not enrolled">
                                       —
                                     </span>
                                   )}
@@ -1677,6 +1664,71 @@ export default function MarksEntry() {
               );
             }}
           </PaginatedTable>
+        </div>
+      )}
+
+      {!subjectId && !leadership && Array.isArray(paperList) && paperList.length > 0 && (
+        <div className="card mt-4 p-4 space-y-3">
+          <div>
+            <h2 className="font-serif text-xl">My papers</h2>
+            <p className="text-sm text-ink-700/80 mt-1">
+              Open a register to enter or submit marks for the working exam.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            {paperList.map((r) => (
+              <Link
+                key={r.key}
+                to={r.marksPath}
+                className="rounded-xl border border-ink-900/10 bg-white/50 px-4 py-3 hover:border-clay-500/40"
+              >
+                <div className="font-serif text-xl">{r.classLabel}</div>
+                <div className="text-xs text-ink-700/80">{r.subject}</div>
+                <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-ink-700/80">{r.statusLabel}</span>
+                  <span className="mark-chip mark-chip-dirty">{registerActionLabel(r.nextAction)}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {leadership && (draftTeachers.length > 1 || approvedTeachers.length > 1) && (
+        <div className="card mt-4 p-4 space-y-3">
+          <div className="text-sm text-ink-700/80">
+            Approve or unapprove one teacher at a time so submitted registers stay separate.
+          </div>
+          {draftTeachers.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {draftTeachers.map((t) => (
+                <button
+                  key={`draft-${t.teacherId}`}
+                  type="button"
+                  className="btn-accent"
+                  disabled={tableBusy}
+                  onClick={() => approve(t)}
+                >
+                  <BusyLabel busy={approving} idle={`Approve submitted · ${t.name} (${t.count})`} busyText="Approving…" />
+                </button>
+              ))}
+            </div>
+          )}
+          {approvedTeachers.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {approvedTeachers.map((t) => (
+                <button
+                  key={`approved-${t.teacherId}`}
+                  type="button"
+                  className="btn-ghost"
+                  disabled={tableBusy}
+                  onClick={() => unapprove(t)}
+                >
+                  <BusyLabel busy={approving} idle={`Unapprove · ${t.name} (${t.count})`} busyText="Updating…" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

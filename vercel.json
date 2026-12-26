@@ -6,7 +6,61 @@
   "framework": null,
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/forgot-password", "destination": "/index.html" },
+    { "source": "/reset-password", "destination": "/index.html" },
+    { "source": "/portal", "destination": "/index.html" },
+    { "source": "/script-portal", "destination": "/index.html" },
+    { "source": "/signup", "destination": "/index.html" },
+    { "source": "/register-school", "destination": "/index.html" },
+    { "source": "/request-pilot", "destination": "/index.html" },
+    { "source": "/privacy", "destination": "/index.html" },
+    { "source": "/pending", "destination": "/index.html" },
+    { "source": "/users", "destination": "/index.html" },
+    { "source": "/manage", "destination": "/index.html" },
+    { "source": "/exams", "destination": "/index.html" },
+    { "source": "/answer-scripts", "destination": "/index.html" },
+    { "source": "/marks", "destination": "/index.html" },
+    { "source": "/upload", "destination": "/index.html" },
+    { "source": "/audit", "destination": "/index.html" },
+    { "source": "/analysis", "destination": "/index.html" },
+    { "source": "/analysis/school", "destination": "/index.html" },
+    { "source": "/analysis/classes", "destination": "/index.html" },
+    { "source": "/analysis/classes/group/:className", "destination": "/index.html" },
+    { "source": "/analysis/classes/:id", "destination": "/index.html" },
+    { "source": "/analysis/subjects", "destination": "/index.html" },
+    { "source": "/analysis/subjects/name/:name", "destination": "/index.html" },
+    { "source": "/analysis/subjects/:id", "destination": "/index.html" },
+    { "source": "/analysis/teachers", "destination": "/index.html" },
+    { "source": "/analysis/teachers/:id", "destination": "/index.html" },
+    { "source": "/analysis/compare", "destination": "/index.html" },
+    { "source": "/analysis/deep", "destination": "/index.html" },
+    { "source": "/analysis/students", "destination": "/index.html" },
+    { "source": "/analysis/students/:id", "destination": "/index.html" },
+    { "source": "/consolidated", "destination": "/index.html" },
+    { "source": "/hall-tickets", "destination": "/index.html" },
+    { "source": "/student-photos", "destination": "/index.html" },
+    { "source": "/exam-queue", "destination": "/index.html" },
+    { "source": "/pending-uploads", "destination": "/index.html" },
+    { "source": "/class-inbox", "destination": "/index.html" },
+    { "source": "/approvals", "destination": "/index.html" },
+    { "source": "/late-entry", "destination": "/index.html" },
+    { "source": "/access-requests", "destination": "/index.html" },
+    { "source": "/timetables", "destination": "/index.html" },
+    { "source": "/timetables/teachers/:id", "destination": "/index.html" },
+    { "source": "/profile", "destination": "/index.html" },
+    { "source": "/help", "destination": "/index.html" },
+    { "source": "/school", "destination": "/index.html" },
+    { "source": "/board", "destination": "/index.html" },
+    { "source": "/cpd", "destination": "/index.html" },
+    { "source": "/platform", "destination": "/index.html" },
+    { "source": "/platform/schools", "destination": "/index.html" },
+    { "source": "/platform/schools/new", "destination": "/index.html" },
+    { "source": "/platform/schools/:id", "destination": "/index.html" },
+    { "source": "/platform/pilot-requests", "destination": "/index.html" },
+    { "source": "/students/:id", "destination": "/index.html" },
+    { "source": "/classes/:id", "destination": "/index.html" }
   ],
   "headers": [
     {
@@ -63,7 +117,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": "server/src/prisma/**"
+      "includeFiles": "server/src/prisma/**,server/sql/**"
     }
   }
 }

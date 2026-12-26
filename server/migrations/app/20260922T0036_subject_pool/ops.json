@@ -40,43 +40,30 @@
   },
   {
     "id": "unique.SubjectPoolItem.SubjectPoolItem_tenantId_name_key",
-    "label": "Add unique constraint on \"SubjectPoolItem\" (tenantId, name)",
-    "operationClass": "additive",
+    "label": "Add unique constraint \"SubjectPoolItem_tenantId_name_key\" on \"SubjectPoolItem\"",
+    "operationClass": "widening",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "unique",
-        "name": "SubjectPoolItem_tenantId_name_key",
-        "table": "SubjectPoolItem"
-      }
+      "id": "postgres"
     },
-    "precheck": [
-      {
-        "description": "ensure constraint \"SubjectPoolItem_tenantId_name_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "SubjectPoolItem_tenantId_name_key",
-          "public",
-          "\"public\".\"SubjectPoolItem\""
-        ]
-      }
-    ],
+    "precheck": [],
     "execute": [
       {
-        "description": "add unique constraint \"SubjectPoolItem_tenantId_name_key\"",
+        "description": "drop constraint \"SubjectPoolItem_tenantId_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"SubjectPoolItem\" DROP CONSTRAINT IF EXISTS \"SubjectPoolItem_tenantId_name_key\""
+      },
+      {
+        "description": "drop index \"SubjectPoolItem_tenantId_name_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"SubjectPoolItem_tenantId_name_key\""
+      },
+      {
+        "description": "add constraint \"SubjectPoolItem_tenantId_name_key\"",
         "sql": "ALTER TABLE \"public\".\"SubjectPoolItem\" ADD CONSTRAINT \"SubjectPoolItem_tenantId_name_key\" UNIQUE (\"tenantId\", \"name\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"SubjectPoolItem_tenantId_name_key\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "SubjectPoolItem_tenantId_name_key",
-          "public",
-          "\"public\".\"SubjectPoolItem\""
-        ]
+        "description": "verify constraint \"SubjectPoolItem_tenantId_name_key\" covers 2 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"SubjectPoolItem\"'::regclass AND conname = 'SubjectPoolItem_tenantId_name_key' AND contype = 'u' AND cardinality(conkey) = 2) AS \"result\""
       }
     ]
   },

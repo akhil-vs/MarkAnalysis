@@ -18,8 +18,19 @@ export function parseEmail(value, { required = false, label = "Email" } = {}) {
   return { value: text };
 }
 
-/** Keep aligned with server `validatePasswordPolicy` (min 10, letter + number). */
-export const PASSWORD_MIN_LENGTH = 10;
+function productionPasswordUi() {
+  return Boolean(import.meta.env?.PROD);
+}
+
+/** Local builds accept 10 characters. A production build asks for 12. */
+export const PASSWORD_MIN_LENGTH = productionPasswordUi() ? 12 : 10;
+
+export function passwordGuidance() {
+  if (productionPasswordUi()) {
+    return "At least 12 characters with upper and lower case letters and a number.";
+  }
+  return "At least 10 characters with a letter and a number.";
+}
 
 export function parsePassword(value, { label = "Password", minLength = PASSWORD_MIN_LENGTH } = {}) {
   const text = String(value ?? "");
@@ -27,7 +38,11 @@ export function parsePassword(value, { label = "Password", minLength = PASSWORD_
   if (text.length < minLength) {
     return { error: `${label} must be at least ${minLength} characters` };
   }
-  if (!/[A-Za-z]/.test(text)) {
+  if (productionPasswordUi() && minLength >= PASSWORD_MIN_LENGTH) {
+    if (!/[a-z]/.test(text) || !/[A-Z]/.test(text)) {
+      return { error: `${label} must include upper and lower case letters` };
+    }
+  } else if (!/[A-Za-z]/.test(text)) {
     return { error: `${label} must include at least one letter` };
   }
   if (!/[0-9]/.test(text)) {

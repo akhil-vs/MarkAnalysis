@@ -81,7 +81,7 @@ usersRouter.get("/", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), async (req, r
   const status = req.query.status;
   const role = req.query.role;
   const where = {
-    ...(status ? { status } : {}),
+    status: status || { not: "DEACTIVATED" },
     ...(role ? { role } : {}),
   };
   const paging = parsePageQuery(req.query);
@@ -119,7 +119,7 @@ usersRouter.get("/", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), async (req, r
       take: paging.take,
     }),
     Promise.all([
-      prisma.user.count(),
+      prisma.user.count({ where: { status: { not: "DEACTIVATED" } } }),
       prisma.user.count({ where: { status: "ACTIVE" } }),
       prisma.user.count({ where: { status: "PENDING" } }),
     ]).then(([all, active, pending]) => ({ total: all, active, pending })),
@@ -507,12 +507,15 @@ usersRouter.patch("/:id", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), async (r
   ) {
     return res.status(403).json({ error: "Only the principal can change leadership roles" });
   }
-  if (existing.role === "PRINCIPAL" && resolvedRole && resolvedRole.role !== "PRINCIPAL") {
+  const losesPrincipal =
+    existing.role === "PRINCIPAL" &&
+    ((resolvedRole && resolvedRole.role !== "PRINCIPAL") || (status && status !== "ACTIVE"));
+  if (losesPrincipal) {
     const otherPrincipals = await prisma.user.count({
       where: { role: "PRINCIPAL", status: "ACTIVE", id: { not: existing.id } },
     });
     if (otherPrincipals === 0) {
-      return res.status(400).json({ error: "Cannot demote the only active principal" });
+      return res.status(400).json({ error: "The school needs at least one active principal" });
     }
   }
 
@@ -653,20 +656,20 @@ usersRouter.delete("/:id", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), async (
   const existing = await prisma.user.findUnique({ where: { id: req.params.id } });
   if (!existing) return res.status(404).json({ error: "Not found" });
   if (existing.id === req.user.userId) {
-    return res.status(400).json({ error: "You cannot delete your own account" });
+    return res.status(400).json({ error: "You cannot remove your own account" });
   }
   if (existing.role === "PLATFORM_ADMIN") {
     return res.status(403).json({ error: "Platform admin accounts cannot be deleted here" });
   }
   if (req.user.role === "EXAM_COORDINATOR" && existing.role !== "TEACHER") {
-    return res.status(403).json({ error: "Only the principal can delete leadership accounts" });
+    return res.status(403).json({ error: "Only the principal can remove leadership accounts" });
   }
   if (existing.role === "PRINCIPAL") {
     const otherPrincipals = await prisma.user.count({
       where: { role: "PRINCIPAL", status: "ACTIVE", id: { not: existing.id } },
     });
     if (otherPrincipals === 0) {
-      return res.status(400).json({ error: "Cannot delete the only active principal" });
+      return res.status(400).json({ error: "Cannot remove the only active principal" });
     }
   }
 
@@ -674,61 +677,51 @@ usersRouter.delete("/:id", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), async (
     const assignmentCount = await prisma.teacherAssignment.count({ where: { userId: existing.id } });
     if (assignmentCount > 0) {
       return res.status(409).json({
-        error: "Transfer or remove classroom assignments before deleting this staff account",
+        error: "Transfer or remove classroom assignments before removing this staff account",
         code: "HAS_ASSIGNMENTS",
         assignmentCount,
       });
     }
   }
 
-  const actorId = req.user.userId;
-  try {
-    await prisma.$transaction(async (tx) => {
+  // Only a sign-up that was never approved can be deleted outright. Anyone who has worked
+  // here is deactivated, so pupils' records and the audit log keep the person's name.
+  const deactivated = existing.status !== "PENDING";
+  if (deactivated) {
+    const hadTimetable = await prisma.$transaction(async (tx) => {
       await tx.classSection.updateMany({
         where: { classTeacherId: existing.id },
         data: { classTeacherId: null },
       });
-      await tx.exam.updateMany({
-        where: { consolidationLockedById: existing.id },
-        data: { consolidationLockedById: null },
-      });
+      const slots = await tx.timetableEntry.deleteMany({ where: { teacherId: existing.id } });
       await tx.markEntryAccessRequest.updateMany({
-        where: { reviewedById: existing.id },
-        data: { reviewedById: null },
+        where: { teacherId: existing.id, status: "PENDING" },
+        data: { status: "REJECTED", reviewedById: req.user.userId, reviewedAt: new Date() },
       });
-      await tx.mark.updateMany({
-        where: { enteredById: existing.id },
-        data: { enteredById: actorId },
-      });
-      await tx.markAudit.updateMany({
-        where: { changedById: existing.id },
-        data: { changedById: actorId },
-      });
-      await tx.activityAudit.updateMany({
-        where: { actorId: existing.id },
-        data: { actorId },
-      });
-      await tx.user.delete({ where: { id: existing.id } });
+      await tx.user.update({ where: { id: existing.id }, data: { status: "DEACTIVATED" } });
+      return Boolean(slots?.count);
     });
-  } catch (err) {
-    console.error("Failed to delete staff user", err);
-    return res.status(409).json({
-      error: "Could not delete this staff account because related records still reference it",
-    });
+    if (hadTimetable) invalidatePeriodsCache();
+    await runWithoutTenant(() => revokeAllRefreshSessions(existing.id));
+  } else {
+    await prisma.user.delete({ where: { id: existing.id } });
   }
+  invalidateLiveStaffUserCache(existing.id);
 
   await logActivity({
-    actorId,
-    action: "USER_DELETED",
-    summary: `Deleted staff account for ${existing.name}`,
+    actorId: req.user.userId,
+    action: deactivated ? "USER_STATUS_CHANGED" : "USER_DELETED",
+    summary: deactivated
+      ? `Deactivated staff account for ${existing.name}`
+      : `Deleted the unapproved staff account for ${existing.name}`,
     meta: {
       userId: existing.id,
       userName: existing.name,
       role: existing.role,
-      status: existing.status,
+      ...(deactivated ? { from: existing.status, to: "DEACTIVATED" } : { status: existing.status }),
     },
   });
-  res.json({ ok: true });
+  res.json({ ok: true, deactivated });
 });
 
 usersRouter.post("/:id/clear-classes", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), async (req, res) => {

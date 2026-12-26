@@ -111,7 +111,7 @@ export function classSectionStatus(row) {
       key: "needs_faculty",
       label: "Needs faculty",
       dotClass: "bg-[#4a7fc1]",
-      className: "bg-ink-900/8 text-ink-700/65 border border-ink-900/10",
+      className: "bg-ink-900/8 text-ink-700/80 border border-ink-900/10",
     };
   }
   if (students === 0) {

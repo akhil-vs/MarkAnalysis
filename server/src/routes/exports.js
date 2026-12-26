@@ -2,8 +2,10 @@ import { Router } from "express";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
 import { prisma } from "../lib/prisma.js";
-import { gradeFromPercent, mean, percentOf, round1 } from "../lib/grades.js";
-import { formatMarkCell, isScoredMark } from "../lib/markCodes.js";
+import { getGradingConfig, gradingHelpers } from "../lib/gradingConfig.js";
+import { formatMarkCell } from "../lib/markCodes.js";
+import { toPercent } from "../lib/stats.js";
+import { markObtainedTotal, subjectEntryMax } from "../lib/subjectMarks.js";
 import { PRODUCT_NAME } from "../lib/branding.js";
 import { getSchoolLetterhead } from "../lib/school.js";
 import { studentWhereForExam } from "../lib/studentScope.js";
@@ -11,6 +13,7 @@ import { auth, isLeadership, requireFeature, requireRole, teacherIsClassTeacher,
 import {
   buildClassConsolidated,
   buildConsolidatedStatus,
+  loadApprovedResults,
   fileStem,
 } from "../lib/consolidated.js";
 import { contentDispositionAttachment } from "../lib/downloadName.js";
@@ -30,16 +33,12 @@ exportsRouter.use(requireSchoolTenant);
 exportsRouter.use(requireFeature("consolidated", "analysis", "analysisStudents", "marks"));
 
 const exportLimit = rateLimit({
+  name: "export",
   windowMs: 15 * 60 * 1000,
   max: 60,
   message: "Too many export downloads. Try again in a few minutes.",
 });
 exportsRouter.use(exportLimit);
-
-function pct(mark) {
-  if (!isScoredMark(mark)) return null;
-  return percentOf(mark.marksObtained, mark.subject.maxMarks);
-}
 
 exportsRouter.get("/report-card/:studentId", async (req, res) => {
   const student = await prisma.student.findUnique({
@@ -58,12 +57,12 @@ exportsRouter.get("/report-card/:studentId", async (req, res) => {
     : await prisma.exam.findFirst({ orderBy: { date: "desc" } });
   if (!exam) return res.status(404).json({ error: "No exam" });
 
-  const marks = await prisma.mark.findMany({
-    where: { studentId: student.id, examId: exam.id, status: "APPROVED" },
-    include: { subject: true },
-    orderBy: { subject: { name: "asc" } },
+  const { byStudent } = await loadApprovedResults({
+    students: [student],
+    className: student.classSection.className,
+    exam,
   });
-  const avg = mean(marks.map(pct).filter((p) => p != null));
+  const result = byStudent.get(student.id);
   const letterhead = await getSchoolLetterhead();
 
   res.setHeader("Content-Type", "application/pdf");
@@ -92,15 +91,14 @@ exportsRouter.get("/report-card/:studentId", async (req, res) => {
   doc.font("Helvetica");
   let y = startY + 22;
   doc.moveTo(margins.left, y - 6).lineTo(545, y - 6).stroke();
-  for (const mark of marks) {
-    const p = pct(mark);
-    const row = [mark.subject.name, formatMarkCell(mark) || "—", String(mark.subject.maxMarks), String(p ?? "—"), gradeFromPercent(p) || "—"];
+  for (const paper of result.subjects) {
+    const row = [paper.subjectName, paper.display, paper.maxLabel, String(paper.percent ?? "—"), paper.grade || "—"];
     row.forEach((v, i) => doc.text(v, cols[i], y));
     y += 20;
   }
   doc.moveDown();
   doc.y = y + 16;
-  doc.font("Helvetica-Bold").text(`Overall: ${round1(avg) ?? "—"}%  Grade ${gradeFromPercent(avg) || "—"}`);
+  doc.font("Helvetica-Bold").text(`Overall: ${result.percent ?? "—"}%  Grade ${result.grade || "—"}`);
   doc.end();
 });
 
@@ -123,14 +121,7 @@ exportsRouter.get("/class-summary/:classId", async (req, res) => {
     where: await studentWhereForExam(cls.id, exam),
     orderBy: { rollNo: "asc" },
   });
-  const subjects = await prisma.subject.findMany({
-    where: { className: cls.className },
-    orderBy: { name: "asc" },
-  });
-  const marks = await prisma.mark.findMany({
-    where: { examId: exam.id, studentId: { in: students.map((s) => s.id) }, status: "APPROVED" },
-    include: { subject: true },
-  });
+  const { subjects, byStudent } = await loadApprovedResults({ students, className: cls.className, exam });
 
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader(
@@ -151,7 +142,7 @@ exportsRouter.get("/class-summary/:classId", async (req, res) => {
   let x = margins.left;
   let y = doc.y;
   doc.fontSize(8).font("Helvetica-Bold");
-  ["Roll", "Name", ...subjects.map((s) => s.name), "Avg"].forEach((h) => {
+  ["Roll", "Name", ...subjects.map((s) => s.name), "%"].forEach((h) => {
     doc.text(h, x, y, { width: colW });
     x += colW;
   });
@@ -159,16 +150,13 @@ exportsRouter.get("/class-summary/:classId", async (req, res) => {
   doc.font("Helvetica");
   for (const student of students) {
     x = margins.left;
-    const sMarks = marks.filter((m) => m.studentId === student.id);
-    const avg = mean(sMarks.map(pct).filter((p) => p != null));
+    const result = byStudent.get(student.id);
+    const displays = new Map(result.subjects.map((paper) => [paper.subjectId, paper.display]));
     const vals = [
       student.rollNo,
       student.name,
-      ...subjects.map((sub) => {
-        const m = sMarks.find((x) => x.subjectId === sub.id);
-        return m ? formatMarkCell(m) || "—" : "—";
-      }),
-      avg == null ? "—" : String(round1(avg)),
+      ...subjects.map((sub) => displays.get(sub.id) ?? "—"),
+      result.percent == null ? "—" : String(result.percent),
     ];
     vals.forEach((v) => {
       doc.text(v, x, y, { width: colW });
@@ -295,6 +283,7 @@ exportsRouter.get("/table.xlsx", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), a
   const workbook = new ExcelJS.Workbook();
   workbook.creator = letterhead.name;
   const sheet = workbook.addWorksheet("Marks");
+  const { gradeFn } = gradingHelpers(await getGradingConfig());
   const headers = ["Roll No", "Name", "Class", "Exam", "Subject", "Marks", "Max", "Percent", "Grade"];
   const dataStart = writeExcelLetterhead(workbook, sheet, letterhead, headers.length);
   sheet.mergeCells(dataStart, 1, dataStart, headers.length);
@@ -305,17 +294,17 @@ exportsRouter.get("/table.xlsx", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), a
   const headerRow = sheet.addRow(headers);
   headerRow.font = { bold: true };
   for (const mark of marks) {
-    const p = pct(mark);
+    const p = toPercent(mark);
     sheet.addRow([
       mark.student.rollNo,
       mark.student.name,
       `${mark.student.classSection.className}-${mark.student.classSection.section}`,
       mark.exam.name,
       mark.subject.name,
-      mark.marksObtained,
-      mark.subject.maxMarks,
+      markObtainedTotal(mark) ?? formatMarkCell(mark),
+      subjectEntryMax(mark.subject),
       p,
-      gradeFromPercent(p),
+      gradeFn(p),
     ]);
   }
   sheet.columns.forEach((c) => {

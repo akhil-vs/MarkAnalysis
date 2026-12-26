@@ -92,6 +92,10 @@
       "model": "Notification",
       "namespace": "public"
     },
+    "PasswordResetToken": {
+      "model": "PasswordResetToken",
+      "namespace": "public"
+    },
     "Period": {
       "model": "Period",
       "namespace": "public"
@@ -1856,10 +1860,12 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "id"
+                    "id",
+                    "tenantId"
                   ],
                   "targetFields": [
-                    "classSectionId"
+                    "classSectionId",
+                    "tenantId"
                   ]
                 },
                 "to": {
@@ -3010,6 +3016,21 @@
                   "namespace": "public"
                 }
               },
+              "markAudits": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "examId"
+                  ]
+                },
+                "to": {
+                  "model": "MarkAudit",
+                  "namespace": "public"
+                }
+              },
               "markEntryRequests": {
                 "cardinality": "1:N",
                 "on": {
@@ -3807,6 +3828,13 @@
                   "kind": "scalar"
                 }
               },
+              "examId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -3815,14 +3843,28 @@
                 }
               },
               "markId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
+              "newPractical": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
               "newValue": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "oldPractical": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/float8@1",
                   "kind": "scalar"
@@ -3836,6 +3878,20 @@
                 }
               },
               "reason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "studentId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "subjectId": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -3874,9 +3930,25 @@
                   "namespace": "public"
                 }
               },
+              "exam": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "examId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Exam",
+                  "namespace": "public"
+                }
+              },
               "mark": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "markId"
@@ -3887,6 +3959,38 @@
                 },
                 "to": {
                   "model": "Mark",
+                  "namespace": "public"
+                }
+              },
+              "student": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "studentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Student",
+                  "namespace": "public"
+                }
+              },
+              "subject": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "subjectId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Subject",
                   "namespace": "public"
                 }
               },
@@ -3912,20 +4016,35 @@
                 "changedById": {
                   "column": "changedById"
                 },
+                "examId": {
+                  "column": "examId"
+                },
                 "id": {
                   "column": "id"
                 },
                 "markId": {
                   "column": "markId"
                 },
+                "newPractical": {
+                  "column": "newPractical"
+                },
                 "newValue": {
                   "column": "newValue"
+                },
+                "oldPractical": {
+                  "column": "oldPractical"
                 },
                 "oldValue": {
                   "column": "oldValue"
                 },
                 "reason": {
                   "column": "reason"
+                },
+                "studentId": {
+                  "column": "studentId"
+                },
+                "subjectId": {
+                  "column": "subjectId"
                 },
                 "tenantId": {
                   "column": "tenantId"
@@ -4317,6 +4436,94 @@
               },
               "namespaceId": "public",
               "table": "Notification"
+            }
+          },
+          "PasswordResetToken": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tokenHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "usedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "expiresAt": {
+                  "column": "expiresAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "tokenHash": {
+                  "column": "tokenHash"
+                },
+                "usedAt": {
+                  "column": "usedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PasswordResetToken"
             }
           },
           "Period": {
@@ -5687,6 +5894,13 @@
                   }
                 }
               },
+              "timeZone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "udiseCode": {
                 "nullable": true,
                 "type": {
@@ -6371,6 +6585,9 @@
                 "status": {
                   "column": "status"
                 },
+                "timeZone": {
+                  "column": "timeZone"
+                },
                 "udiseCode": {
                   "column": "udiseCode"
                 },
@@ -6527,14 +6744,31 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
-                    "classSectionId"
+                    "classSectionId",
+                    "tenantId"
                   ],
                   "targetFields": [
-                    "id"
+                    "id",
+                    "tenantId"
                   ]
                 },
                 "to": {
                   "model": "ClassSection",
+                  "namespace": "public"
+                }
+              },
+              "markAudits": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "studentId"
+                  ]
+                },
+                "to": {
+                  "model": "MarkAudit",
                   "namespace": "public"
                 }
               },
@@ -6913,6 +7147,21 @@
                 },
                 "to": {
                   "model": "StudentSubjectEnrollment",
+                  "namespace": "public"
+                }
+              },
+              "markAudits": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "subjectId"
+                  ]
+                },
+                "to": {
+                  "model": "MarkAudit",
                   "namespace": "public"
                 }
               },
@@ -8405,6 +8654,21 @@
                   "namespace": "public"
                 }
               },
+              "passwordResetTokens": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "PasswordResetToken",
+                  "namespace": "public"
+                }
+              },
               "pilotRequestsReviewed": {
                 "cardinality": "1:N",
                 "on": {
@@ -8874,7 +9138,8 @@
               "members": [
                 "PENDING",
                 "ACTIVE",
-                "REJECTED"
+                "REJECTED",
+                "DEACTIVATED"
               ],
               "typeName": "UserStatus"
             }
@@ -9365,7 +9630,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "markedById"
@@ -10135,7 +10399,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "createdById"
@@ -10294,7 +10557,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "createdById"
@@ -10446,6 +10708,12 @@
                     "className",
                     "section"
                   ]
+                },
+                {
+                  "columns": [
+                    "id",
+                    "tenantId"
+                  ]
                 }
               ]
             },
@@ -10557,7 +10825,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "appraiserId"
@@ -10889,7 +11156,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "observerId"
@@ -11068,7 +11334,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "createdById"
@@ -11721,7 +11986,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "createdById"
@@ -12141,6 +12405,11 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "examId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -12149,12 +12418,22 @@
                 "markId": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
-                  "nullable": false
+                  "nullable": true
+                },
+                "newPractical": {
+                  "codecId": "pg/float8@1",
+                  "nativeType": "float8",
+                  "nullable": true
                 },
                 "newValue": {
                   "codecId": "pg/float8@1",
                   "nativeType": "float8",
                   "nullable": false
+                },
+                "oldPractical": {
+                  "codecId": "pg/float8@1",
+                  "nativeType": "float8",
+                  "nullable": true
                 },
                 "oldValue": {
                   "codecId": "pg/float8@1",
@@ -12162,6 +12441,16 @@
                   "nullable": true
                 },
                 "reason": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "studentId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "subjectId": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
@@ -12200,7 +12489,7 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
+                  "onDelete": "setNull",
                   "source": {
                     "columns": [
                       "markId"
@@ -12214,6 +12503,57 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "Mark"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "studentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MarkAudit"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Student"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "subjectId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MarkAudit"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Subject"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "examId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MarkAudit"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Exam"
                   }
                 },
                 {
@@ -12253,10 +12593,34 @@
                 },
                 {
                   "columns": [
+                    "examId"
+                  ],
+                  "name": "MarkAudit_examId_idx_a57bdadd",
+                  "prefix": "MarkAudit_examId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "markId"
                   ],
                   "name": "MarkAudit_markId_idx_683904f6",
                   "prefix": "MarkAudit_markId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "studentId"
+                  ],
+                  "name": "MarkAudit_studentId_idx_bf255322",
+                  "prefix": "MarkAudit_studentId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "subjectId"
+                  ],
+                  "name": "MarkAudit_subjectId_idx_84df2a1d",
+                  "prefix": "MarkAudit_subjectId_idx",
                   "unique": false
                 },
                 {
@@ -12701,6 +13065,93 @@
               },
               "uniques": []
             },
+            "PasswordResetToken": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "expiresAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "tokenHash": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "usedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PasswordResetToken"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "expiresAt"
+                  ],
+                  "name": "PasswordResetToken_expiresAt_idx_6b6b8c10",
+                  "prefix": "PasswordResetToken_expiresAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "PasswordResetToken_userId_idx_a489d58a",
+                  "prefix": "PasswordResetToken_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tokenHash"
+                  ]
+                }
+              ]
+            },
             "Period": {
               "columns": {
                 "endTime": {
@@ -13069,7 +13520,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "createdById"
@@ -13615,7 +14065,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "requestedById"
@@ -13939,6 +14388,11 @@
                     "plane": "storage"
                   }
                 },
+                "timeZone": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "udiseCode": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -14102,14 +14556,16 @@
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
-                      "classSectionId"
+                      "classSectionId",
+                      "tenantId"
                     ],
                     "namespaceId": "public",
                     "tableName": "Student"
                   },
                   "target": {
                     "columns": [
-                      "id"
+                      "id",
+                      "tenantId"
                     ],
                     "namespaceId": "public",
                     "tableName": "ClassSection"
@@ -14146,19 +14602,20 @@
                 },
                 {
                   "columns": [
-                    "classSectionId"
-                  ],
-                  "name": "Student_classSectionId_idx_095a6e92",
-                  "prefix": "Student_classSectionId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
                     "classSectionId",
                     "status"
                   ],
                   "name": "Student_classSectionId_status_idx_5d63d2bf",
                   "prefix": "Student_classSectionId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "classSectionId",
+                    "tenantId"
+                  ],
+                  "name": "Student_classSectionId_tenantId_idx_cb43c28b",
+                  "prefix": "Student_classSectionId_tenantId_idx",
                   "unique": false
                 },
                 {
@@ -14205,7 +14662,8 @@
                 {
                   "columns": [
                     "rollNo",
-                    "classSectionId"
+                    "classSectionId",
+                    "academicYear"
                   ]
                 }
               ]
@@ -14805,7 +15263,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "createdById"
@@ -15281,7 +15738,6 @@
                   }
                 },
                 {
-                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "assignedById"
@@ -15799,7 +16255,8 @@
               "values": [
                 "PENDING",
                 "ACTIVE",
-                "REJECTED"
+                "REJECTED",
+                "DEACTIVATED"
               ]
             }
           }
@@ -15808,10 +16265,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "dfaca46527915f069479b13093c6742d00af8f05908aac427bdff07f240c4915"
+    "storageHash": "adafe5b0209ccf0d3c5992d196bf21d074c8697e245376439be679d9aa19cd2d"
   },
   "execution": {
-    "executionHash": "b2eea3996a131a6862881a6426070256cdf758d5afcfdb6127045577c24959e4",
+    "executionHash": "13449a9b6b5cb5f48f2125bce69ae503ae567a8b0b08916473ddd97ee4d50570",
     "mutations": {
       "defaults": [
         {
@@ -16174,6 +16631,17 @@
             "column": "id",
             "namespace": "public",
             "table": "Notification"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "column": "id",
+            "namespace": "public",
+            "table": "PasswordResetToken"
           }
         },
         {

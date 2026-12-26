@@ -9,8 +9,8 @@ function ManualCard({ manual }) {
     <article className="card p-5 flex flex-col gap-3 max-w-xl">
       <div>
         <h2 className="font-serif text-2xl text-ink-900">{manual.title}</h2>
-        <p className="mt-1 text-sm text-ink-700/55">{manual.audience}</p>
-        <p className="mt-2 text-sm text-ink-700/75">{manual.body}</p>
+        <p className="mt-1 text-sm text-ink-700/80">{manual.audience}</p>
+        <p className="mt-2 text-sm text-ink-700/80">{manual.body}</p>
       </div>
       <div className="mt-auto flex flex-wrap gap-2">
         <a className="btn-primary" href={manual.href}>
@@ -40,17 +40,17 @@ export default function Help() {
         }
       />
       {platform ? (
-        <p className="mb-5 max-w-2xl text-sm text-ink-700/70">
+        <p className="mb-5 max-w-2xl text-sm text-ink-700/80">
           Open any school-role guide. Staff signed in as principal, exam co-ordinator, or teacher
           only see the manual for their own role.
         </p>
       ) : (
-        <p className="mb-5 max-w-2xl text-sm text-ink-700/70">
+        <p className="mb-5 max-w-2xl text-sm text-ink-700/80">
           This guide matches your signed-in role. Open or download the PDF for step-by-step help.
         </p>
       )}
       {manuals.length === 0 ? (
-        <p className="text-sm text-ink-700/70">No user manual is available for this account.</p>
+        <p className="text-sm text-ink-700/80">No user manual is available for this account.</p>
       ) : (
         <div className={`grid gap-4 ${platform ? "sm:grid-cols-2 xl:grid-cols-3" : ""}`}>
           {manuals.map((manual) => (

@@ -31,15 +31,8 @@ jobs:
           npm run build
       - name: Dependency audit (high+)
         run: |
-          # Client: fail on high/critical (lockfile kept clean of high+).
           (cd client && npm audit --audit-level=high)
-          # Server: still soft — remaining highs are mostly Prisma/exceljs transitive and need upstream bumps.
-          # Set AUDIT_STRICT=1 to fail the server audit too.
-          if [ "${AUDIT_STRICT:-}" = "1" ]; then
-            (cd server && npm audit --audit-level=high)
-          else
-            (cd server && npm audit --audit-level=high) || true
-          fi
+          (cd server && npm audit --audit-level=high)
 
   lint:
     runs-on: ubuntu-latest
@@ -91,10 +84,15 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: server/package-lock.json
-      - name: Prepare database and run API tests
+      - name: Migrate an empty database and check health
         working-directory: server
         run: |
           npm ci
+          npx prisma contract emit
+          npm run db:check-migrate
+      - name: Prepare database and run API tests
+        working-directory: server
+        run: |
           SEED=1 npm run db:prepare
           npm run test:api
       - name: Prove pg_dump restore

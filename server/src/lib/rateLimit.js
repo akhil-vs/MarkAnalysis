@@ -9,6 +9,8 @@ import { prisma } from "./prisma.js";
 import { isProductionLike } from "./ensurePlatformAdmin.js";
 
 const memoryHits = new Map();
+/** Share of requests that also clear expired rows, so the table cannot grow for ever. */
+const EXPIRED_SWEEP_CHANCE = 0.005;
 
 /** Production store failures stay closed. Local and tests fall back to memory. */
 export function rateLimitOnStoreError(env = process.env) {
@@ -59,6 +61,9 @@ async function consumeDatabase(key, windowMs) {
       END
     RETURNING "count", "resetAt"
   `;
+  if (Math.random() < EXPIRED_SWEEP_CHANCE) {
+    await prisma.$executeRaw`DELETE FROM "RateLimitBucket" WHERE "resetAt" <= ${now}`;
+  }
   const row = rows?.[0];
   return {
     count: Number(row?.count) || 1,
@@ -66,30 +71,78 @@ async function consumeDatabase(key, windowMs) {
   };
 }
 
+/** Count one hit. Throws when production has no shared store, because per-process counts reset per instance. */
+async function consume(key, windowMs) {
+  if (!useDatabaseStore()) return consumeMemory(key, windowMs);
+  try {
+    return await consumeDatabase(key, windowMs);
+  } catch (err) {
+    if (rateLimitOnStoreError() === "closed") {
+      console.error("rateLimit database store failed:", err?.message || err);
+      const closed = new Error("Request protection is unavailable. Try again shortly.");
+      closed.status = 503;
+      closed.code = "RATE_LIMIT_UNAVAILABLE";
+      closed.expose = true;
+      throw closed;
+    }
+    console.warn("rateLimit database store failed; using memory:", err?.message || err);
+    return consumeMemory(key, windowMs);
+  }
+}
+
+/** Give hits back: one, or all of them when `all` is set. */
+async function release(key, { all = false } = {}) {
+  const entry = memoryHits.get(key);
+  if (all) memoryHits.delete(key);
+  else if (entry) entry.count = Math.max(0, entry.count - 1);
+  if (!useDatabaseStore()) return;
+  try {
+    if (all) await prisma.$executeRaw`DELETE FROM "RateLimitBucket" WHERE "key" = ${key}`;
+    else await prisma.$executeRaw`UPDATE "RateLimitBucket" SET "count" = GREATEST("count" - 1, 0) WHERE "key" = ${key}`;
+  } catch (err) {
+    // The hit stays counted, which is the safe direction.
+    console.warn("rateLimit release failed:", err?.message || err);
+  }
+}
+
+/**
+ * Limit wrong guesses. Take an attempt before checking the secret, so parallel guesses all count,
+ * then `refund` or `clear` it once the guess turns out to be right.
+ */
+export function attemptLimit({ name, windowMs = 15 * 60 * 1000, max }) {
+  const keyFor = (id) => `${name}|${id}`;
+  return {
+    async take(id) {
+      const entry = await consume(keyFor(id), windowMs);
+      return entry.count <= max;
+    },
+    refund: (id) => release(keyFor(id)),
+    clear: (id) => release(keyFor(id), { all: true }),
+  };
+}
+
+/** One person when signed in. A whole school can share an address, so that is only the fallback. */
+export function callerKey(req) {
+  return req.user?.userId ? `user:${req.user.userId}` : `ip:${clientIp(req) || "unknown"}`;
+}
+
+/** `name` keeps each limit's count apart from every other limit's. */
 export function rateLimit({
+  name,
   windowMs = 15 * 60 * 1000,
   max = 30,
-  keyFn = (req) => clientIp(req),
+  keyFn = callerKey,
   message = "Too many attempts. Try again later.",
-} = {}) {
+}) {
+  if (!name) throw new Error("rateLimit needs a name");
   return async function rateLimitMiddleware(req, res, next) {
-    const key = String(keyFn(req) || "unknown");
+    const key = `${name}|${keyFn(req) || "unknown"}`;
     let entry;
     try {
-      entry = useDatabaseStore()
-        ? await consumeDatabase(key, windowMs)
-        : consumeMemory(key, windowMs);
+      entry = await consume(key, windowMs);
     } catch (err) {
-      // Production must not fall open to a per-process counter that resets on every instance.
-      if (rateLimitOnStoreError() === "closed") {
-        console.error("rateLimit database store failed:", err?.message || err);
-        return res.status(503).json({
-          error: "Request protection is unavailable. Try again shortly.",
-          code: "RATE_LIMIT_UNAVAILABLE",
-        });
-      }
-      console.warn("rateLimit database store failed; using memory:", err?.message || err);
-      entry = consumeMemory(key, windowMs);
+      if (err.code !== "RATE_LIMIT_UNAVAILABLE") throw err;
+      return res.status(err.status).json({ error: err.message, code: err.code });
     }
     const remaining = Math.max(0, max - entry.count);
     res.setHeader("X-RateLimit-Limit", String(max));

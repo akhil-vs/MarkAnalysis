@@ -6,6 +6,7 @@ import { PageHeader } from "../components/Layout.jsx";
 import { BusyLabel, LoadingState } from "../components/Spinner.jsx";
 import { TableToolbar } from "../components/TableToolbar.jsx";
 import { useToast } from "../components/Toast.jsx";
+import { formatDateTime } from "../lib/formatDate.js";
 import { NAV_TITLES } from "../lib/nav.js";
 
 const STATUS_OPTIONS = [
@@ -24,12 +25,7 @@ function statusClass(status) {
 }
 
 function formatWhen(value) {
-  if (!value) return "—";
-  try {
-    return new Date(value).toLocaleString();
-  } catch {
-    return String(value);
-  }
+  return formatDateTime(value) || "—";
 }
 
 export default function PlatformPilotRequests() {
@@ -131,7 +127,7 @@ export default function PlatformPilotRequests() {
         setQ={setQ}
         placeholder="Search school, contact, or email"
       >
-        <label className="flex items-center gap-2 text-sm text-ink-700/70">
+        <label className="flex items-center gap-2 text-sm text-ink-700/80">
           <span className="sr-only">Status</span>
           <select
             className="field-filter"
@@ -175,27 +171,27 @@ export default function PlatformPilotRequests() {
                   >
                     <td>
                       <div className="font-medium">{row.schoolName}</div>
-                      <div className="text-xs text-ink-700/55">{row.board || "—"}</div>
+                      <div className="text-xs text-ink-700/80">{row.board || "—"}</div>
                     </td>
                     <td>
                       <div>{row.contactName}</div>
-                      <div className="text-xs text-ink-700/55">{row.contactEmail}</div>
+                      <div className="text-xs text-ink-700/80">{row.contactEmail}</div>
                     </td>
                     <td className="text-sm">
                       {row.examNameOrType || "—"}
                       {row.targetClasses ? (
-                        <div className="text-xs text-ink-700/55">{row.targetClasses}</div>
+                        <div className="text-xs text-ink-700/80">{row.targetClasses}</div>
                       ) : null}
                     </td>
                     <td>
                       <span className={statusClass(row.status)}>{row.status}</span>
                     </td>
-                    <td className="text-xs text-ink-700/60">{formatWhen(row.createdAt)}</td>
+                    <td className="text-xs text-ink-700/80">{formatWhen(row.createdAt)}</td>
                   </tr>
                 ))}
                 {!items.length && (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-ink-700/60">
+                    <td colSpan={5} className="py-8 text-center text-ink-700/80">
                       No pilot requests yet.
                     </td>
                   </tr>
@@ -207,18 +203,18 @@ export default function PlatformPilotRequests() {
 
         <aside className="card p-4 sm:p-5">
           {!selected ? (
-            <p className="text-sm text-ink-700/65">Select a request to review and provision.</p>
+            <p className="text-sm text-ink-700/80">Select a request to review and provision.</p>
           ) : (
             <div className="space-y-4">
               <div>
                 <h2 className="font-serif text-xl">{selected.schoolName}</h2>
-                <p className="mt-1 text-sm text-ink-700/65">
+                <p className="mt-1 text-sm text-ink-700/80">
                   {selected.roleTitle || "Contact"} · {selected.contactName}
                 </p>
               </div>
               <dl className="space-y-2 text-sm">
                 <div>
-                  <dt className="text-ink-700/50">Email</dt>
+                  <dt className="text-ink-700/80">Email</dt>
                   <dd>
                     <a className="text-clay-600 hover:underline" href={`mailto:${selected.contactEmail}`}>
                       {selected.contactEmail}
@@ -226,15 +222,15 @@ export default function PlatformPilotRequests() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-ink-700/50">Phone</dt>
+                  <dt className="text-ink-700/80">Phone</dt>
                   <dd>{selected.contactPhone || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-ink-700/50">Preferred start</dt>
+                  <dt className="text-ink-700/80">Preferred start</dt>
                   <dd>{selected.preferredStartDate || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-ink-700/50">Notes</dt>
+                  <dt className="text-ink-700/80">Notes</dt>
                   <dd className="whitespace-pre-wrap">{selected.notes || "—"}</dd>
                 </div>
               </dl>

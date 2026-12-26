@@ -1,10 +1,12 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { PRODUCT_NAME } from "../lib/branding.js";
 import { isAnalysisPath, navGroupsForRole } from "../lib/nav.js";
+import { clearMarkDrafts, countMarkDrafts } from "../lib/markDrafts.js";
 import { isLeadership, isPlatformAdmin } from "../lib/roles.js";
+import { useConfirm } from "./ConfirmDialog.jsx";
 import { PageHelpHint } from "./HelpHint.jsx";
 import NotificationBell, { NotificationProvider } from "./NotificationBell.jsx";
 import PoweredBy from "./PoweredBy.jsx";
@@ -259,10 +261,18 @@ export default function Layout() {
   const [missingCount, setMissingCount] = useState(null);
   const [lateEntryCount, setLateEntryCount] = useState(null);
   const [navOpen, setNavOpen] = useState(false);
+  const [desktopNav, setDesktopNav] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 1024px)").matches : false
+  );
   const [school, setSchool] = useState(null);
   const navId = useId();
+  const menuButtonRef = useRef(null);
+  const asideRef = useRef(null);
+  const restoreMenuFocus = useRef(false);
+  const menuModal = navOpen && !desktopNav;
   const leadership = isLeadership(user.role);
   const platform = isPlatformAdmin(user.role);
+  const confirm = useConfirm();
   const analysisOpen = isAnalysisPath(location.pathname);
   const groups = navGroupsForRole(user.role, { classTeacherOf, features, capabilities });
 
@@ -301,22 +311,66 @@ export default function Layout() {
   }, [platform, optimistic]);
 
   useEffect(() => {
-    if (!navOpen) return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    function sync() {
+      setDesktopNav(mq.matches);
+      if (mq.matches) setNavOpen(false);
+    }
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (!menuModal) return undefined;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const aside = asideRef.current;
+
+    function focusables() {
+      if (!aside) return [];
+      return [...aside.querySelectorAll("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")].filter(
+        (el) => !el.hasAttribute("disabled") && el.getClientRects().length > 0
+      );
+    }
+
+    focusables()[0]?.focus();
+
     function onKey(e) {
-      if (e.key === "Escape") setNavOpen(false);
+      if (e.key === "Escape") {
+        e.preventDefault();
+        restoreMenuFocus.current = true;
+        setNavOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!aside.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
     }
-    function onResize() {
-      if (window.matchMedia("(min-width: 1024px)").matches) setNavOpen(false);
-    }
+
     document.addEventListener("keydown", onKey);
-    window.addEventListener("resize", onResize);
     return () => {
       document.body.style.overflow = prev;
       document.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", onResize);
     };
+  }, [menuModal]);
+
+  useEffect(() => {
+    if (navOpen || !restoreMenuFocus.current) return;
+    restoreMenuFocus.current = false;
+    menuButtonRef.current?.focus();
   }, [navOpen]);
 
   useEffect(() => {
@@ -364,8 +418,29 @@ export default function Layout() {
     };
   }, [leadership, optimistic]);
 
-  function closeNav() {
+  async function signOut() {
+    closeNav();
+    const unsaved = countMarkDrafts(user.id);
+    if (
+      unsaved &&
+      !(await confirm({
+        title: `Sign out and lose ${unsaved} unsaved mark${unsaved === 1 ? "" : "s"}?`,
+        message: "Signing out clears marks you typed but did not save. Go back to the mark register to save them.",
+        confirmLabel: "Sign out",
+        cancelLabel: "Stay signed in",
+        tone: "danger",
+      }))
+    ) {
+      return;
+    }
+    clearMarkDrafts(user.id);
+    logout();
+    navigate("/login");
+  }
+
+  function closeNav({ restoreFocus = false } = {}) {
     setNavOpen(false);
+    if (restoreFocus) menuButtonRef.current?.focus();
   }
 
   const sidebar = (
@@ -383,9 +458,9 @@ export default function Layout() {
         </div>
         <button
           type="button"
-          className="lg:hidden -mr-1 rounded-lg p-2 text-cream/70 hover:bg-white/5 hover:text-cream"
+          className="lg:hidden -mr-1 inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-lg p-2 text-cream/70 hover:bg-white/5 hover:text-cream"
           aria-label="Close menu"
-          onClick={closeNav}
+          onClick={() => closeNav({ restoreFocus: true })}
         >
           <MenuIcon open />
         </button>
@@ -394,7 +469,7 @@ export default function Layout() {
         {groups.map((group) => (
           <div key={group.id}>
             {group.label && (
-              <div className="px-3 mb-1.5 text-[10px] font-medium uppercase tracking-wider text-cream/40">
+              <div className="px-3 mb-1.5 text-[10px] font-medium uppercase tracking-wider text-cream/60">
                 {group.label}
               </div>
             )}
@@ -428,20 +503,16 @@ export default function Layout() {
       <div className="px-5 py-4 border-t border-white/10 shrink-0 safe-pb">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <Link to="/profile" onClick={closeNav} className="text-sm font-medium truncate block hover:text-white">
+            <Link to="/profile" onClick={closeNav} className="flex min-h-[2.75rem] items-center text-sm font-medium truncate hover:text-white">
               {user.name}
             </Link>
-            <div className="text-xs text-cream/50">{user.roleTitle || ROLE_LABEL[user.role]}</div>
+            <div className="text-xs text-cream/60">{user.roleTitle || ROLE_LABEL[user.role]}</div>
           </div>
           <div className="hidden lg:block">{!platform && <NotificationBell />}</div>
         </div>
         <button
-          className="mt-3 text-xs text-cream/70 hover:text-white"
-          onClick={() => {
-            closeNav();
-            logout();
-            navigate("/login");
-          }}
+          className="mt-3 inline-flex min-h-[2.75rem] items-center text-xs text-cream/70 hover:text-white"
+          onClick={signOut}
         >
           Sign out
         </button>
@@ -455,12 +526,19 @@ export default function Layout() {
   return (
     <NotificationProvider>
       <div className="h-[100dvh] flex overflow-hidden bg-paper">
-        <header className="lg:hidden fixed top-0 inset-x-0 z-40 border-b border-ink-900/10 bg-ink-950 text-cream">
+        <a className="skip-link" href="#main-content">
+          Skip to main content
+        </a>
+        <header
+          className="lg:hidden fixed top-0 inset-x-0 z-40 border-b border-ink-900/10 bg-ink-950 text-cream"
+          inert={menuModal ? true : undefined}
+        >
           <div className="safe-pt">
             <div className="flex h-14 items-center gap-2 px-3">
               <button
+                ref={menuButtonRef}
                 type="button"
-                className="rounded-lg p-2 text-cream/80 hover:bg-white/5 hover:text-cream"
+                className="inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center rounded-lg p-2 text-cream/80 hover:bg-white/5 hover:text-cream"
                 aria-label={navOpen ? "Close menu" : "Open menu"}
                 aria-expanded={navOpen}
                 aria-controls={navId}
@@ -490,19 +568,28 @@ export default function Layout() {
             type="button"
             className="lg:hidden fixed inset-0 z-40 bg-ink-950/50 backdrop-blur-[1px]"
             aria-label="Close menu overlay"
-            onClick={closeNav}
+            tabIndex={-1}
+            onClick={() => closeNav({ restoreFocus: true })}
           />
         )}
 
         <aside
+          ref={asideRef}
           className={`fixed lg:static inset-y-0 left-0 z-50 flex h-full w-[min(18rem,88vw)] shrink-0 flex-col overflow-hidden bg-ink-950 text-cream shadow-2xl transition-transform duration-200 ease-out lg:w-64 lg:shadow-none lg:translate-x-0 ${
             navOpen ? "translate-x-0" : "-translate-x-full"
           }`}
+          inert={!desktopNav && !navOpen ? true : undefined}
+          aria-hidden={!desktopNav && !navOpen ? true : undefined}
         >
           {sidebar}
         </aside>
 
-        <main className="flex-1 min-w-0 h-full overflow-y-auto overscroll-y-contain overflow-x-clip pt-[calc(3.5rem+env(safe-area-inset-top,0px))] lg:pt-0">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 min-w-0 h-full overflow-y-auto overscroll-y-contain overflow-x-clip pt-[calc(3.5rem+env(safe-area-inset-top,0px))] lg:pt-0"
+          inert={menuModal ? true : undefined}
+        >
           <div className="max-w-7xl mx-auto w-full min-w-0 px-3 py-4 sm:px-6 sm:py-8">
             {!platform && !pageOwnsExamScope && (
               <div className="mb-4 hidden lg:flex lg:justify-end">
@@ -513,7 +600,9 @@ export default function Layout() {
           </div>
           <div className="h-16 lg:hidden" aria-hidden="true" />
         </main>
-        <MobileTaskBar />
+        <div inert={menuModal ? true : undefined}>
+          <MobileTaskBar />
+        </div>
       </div>
     </NotificationProvider>
   );
@@ -531,13 +620,13 @@ function AnalysisNav({ item, analysisOpen, pathname, onNavigate }) {
         type="button"
         aria-expanded={open}
         onClick={() => setManualOpen((v) => !v)}
-        className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-left ${
+        className={`flex min-h-[2.75rem] w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm text-left ${
           open || onHub ? "bg-white/10 text-white" : "text-cream/70 hover:bg-white/5 hover:text-cream"
         }`}
       >
         <NavIcon name={item.icon} />
         <span className="min-w-0 flex-1 truncate">{item.label}</span>
-        <span className="text-[10px] text-cream/40" aria-hidden="true">
+        <span className="text-[10px] text-cream/60" aria-hidden="true">
           {open ? "▾" : "▸"}
         </span>
       </button>
@@ -560,7 +649,7 @@ function SideLink({ to, label, end, badge, icon, onNavigate, showZeroBadge }) {
       end={end}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `flex items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm ${
+        `flex min-h-[2.75rem] items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm ${
           isActive ? "bg-white/10 text-white" : "text-cream/70 hover:bg-white/5 hover:text-cream"
         }`
       }
@@ -592,7 +681,7 @@ export function PageHeader({ title, subtitle, actions, breadcrumb, help }) {
             <span>{title}</span>
             <PageHelpHint help={help} />
           </h1>
-          {subtitle && <p className="mt-1 text-sm text-ink-700/70">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-sm text-ink-700/80">{subtitle}</p>}
         </div>
         {actions && (
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:max-w-none sm:justify-end">{actions}</div>
@@ -605,7 +694,7 @@ export function PageHeader({ title, subtitle, actions, breadcrumb, help }) {
 export function Kpi({ label, value, to, warn }) {
   const inner = (
     <div className={`card p-3.5 sm:p-4 ${to ? "hover:border-clay-500" : ""} ${warn ? "border-clay-500/40" : ""}`}>
-      <div className="text-[10px] sm:text-xs uppercase tracking-wide text-ink-700/60">{label}</div>
+      <div className="text-[10px] sm:text-xs uppercase tracking-wide text-ink-700/80">{label}</div>
       <div className={`mt-1 font-serif text-2xl sm:text-3xl ${warn ? "text-clay-600" : ""}`}>{value ?? "—"}</div>
     </div>
   );

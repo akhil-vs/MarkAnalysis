@@ -66,8 +66,15 @@ function scoredConsolidated(mark, subject) {
  * @param {Array} subjects
  * @param {Array} marks
  * @param {Set|Array|null} enrollmentKeys
+ * @param {(percent: number|null) => string|null} gradeFn the school's own bands
  */
-export function buildConsolidatedStudentRows(students, subjects, marks, enrollmentKeys = null) {
+export function buildConsolidatedStudentRows(
+  students,
+  subjects,
+  marks,
+  enrollmentKeys = null,
+  gradeFn = gradeFromPercent
+) {
   const keys =
     enrollmentKeys instanceof Set
       ? enrollmentKeys
@@ -110,7 +117,7 @@ export function buildConsolidatedStudentRows(students, subjects, marks, enrollme
         outcome: mark?.outcome || null,
         max: ceil,
         percent,
-        grade: gradeFromPercent(percent),
+        grade: gradeFn(percent),
         status: mark ? mark.status : "MISSING",
       };
       if (mark) {
@@ -133,7 +140,7 @@ export function buildConsolidatedStudentRows(students, subjects, marks, enrollme
         ? maxForEntered
         : applicableSubjects.reduce((s, x) => s + (subjectConsolidationMax(x) || 0), 0),
       percent,
-      grade: gradeFromPercent(percent),
+      grade: gradeFn(percent),
       papers,
       approvedPapers,
     };

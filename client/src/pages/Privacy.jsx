@@ -12,6 +12,10 @@ const SECTIONS = [
     body: "Access is role-scoped. Teachers see assigned registers; leadership sees school-wide views; parent portal holders see only approved marks for linked students. Every portal link expires within 90 days. Passwords are stored as bcrypt hashes only.",
   },
   {
+    title: "Question papers and OpenAI",
+    body: "A school can turn on question-paper reading. When it is on, the uploaded question paper is sent to OpenAI so staff can review a draft question list. It is off until the principal turns it on, and staff can still type the questions themselves.",
+  },
+  {
     title: "School control",
     body: "Each campus is a tenant. Principals approve staff, set the school profile and letterhead, erase an individual pupil, and can revoke parent portal links. A retention period erases left and transferred pupils after 31 March of their academic year plus that many years. Platform tools support campus offboarding and category deletes.",
   },
@@ -39,9 +43,9 @@ export default function Privacy() {
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-8 sm:py-14">
-        <p className="text-xs font-medium uppercase tracking-wide text-ink-700/55">Trust</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-ink-700/80">Trust</p>
         <h1 className="mt-2 font-serif text-3xl sm:text-4xl">Privacy & data protection</h1>
-        <p className="mt-3 text-sm leading-relaxed text-ink-700/75 sm:text-base">
+        <p className="mt-3 text-sm leading-relaxed text-ink-700/80 sm:text-base">
           How {PRODUCT_NAME} handles school data during pilots and live terms. This page is a
           product summary, not legal advice — engage counsel for production deployments that
           process minors’ data.
@@ -50,7 +54,7 @@ export default function Privacy() {
           {SECTIONS.map((section) => (
             <li key={section.title}>
               <h2 className="font-serif text-xl text-ink-900">{section.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-700/75 sm:text-base">
+              <p className="mt-2 text-sm leading-relaxed text-ink-700/80 sm:text-base">
                 {section.body}
               </p>
             </li>

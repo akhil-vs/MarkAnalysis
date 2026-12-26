@@ -29,7 +29,7 @@ import { TableToolbar } from "../components/TableToolbar.jsx";
 import { NAV_LABELS, paths } from "../lib/nav.js";
 import { searchHaystack, useTableSearch } from "../lib/tableSearch.js";
 
-const COLORS = ["#1b2437", "#c45c26", "#3d6b4f", "#7a5c3a"];
+const COLORS = ["#1b2437", "#a94b1c", "#3d6b4f", "#7a5c3a"];
 
 function subjectStatSearchText(r) {
   return searchHaystack(r.subject, r.average, r.median, r.highest, r.lowest, r.passRate);
@@ -183,7 +183,7 @@ export default function ClassGroupAnalytics() {
                   <span className="font-medium">{d.label}</span>
                   <span>{d.average ?? "—"}% · {d.passRate ?? "—"}% pass</span>
                 </div>
-                <div className="text-[11px] text-ink-700/55 mt-1">
+                <div className="text-[11px] text-ink-700/80 mt-1">
                   {d.teacher || "No class teacher"}{d.topStudent ? ` · top ${d.topStudent.name}` : ""}
                 </div>
               </Link>
@@ -235,7 +235,7 @@ export default function ClassGroupAnalytics() {
           <Panel
             title="Division gap matrix"
             action={
-              <Link className="text-xs underline text-ink-700/60" to={`/analysis/deep?tab=division`}>
+              <Link className="text-xs underline text-ink-700/80" to={`/analysis/deep?tab=division`}>
                 Full deep view
               </Link>
             }

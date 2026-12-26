@@ -39,15 +39,14 @@ Regenerate the PowerPoint with `npm run docs:pitch-pptx` after editing pitch con
 Requires **Node.js 22.18+** (Node 24 recommended).
 
 ```bash
+export POSTGRES_PASSWORD=a-long-database-password
 docker compose up -d
 cd server
 cp .env.example .env
 npm install
 npx prisma contract emit
-# Apply schema to an empty database the first time, or use ensureSchema on boot:
-# npx prisma db init
-# For existing databases already matching the contract:
-# npx prisma db sign && npx prisma migration ref set db <baseline>
+# Empty database, or one that is already partly migrated:
+npx prisma db migrate --advance-ref db
 npm run seed
 npm test
 npm run dev
@@ -67,12 +66,13 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ```bash
 export JWT_SECRET=a-long-random-string
+export POSTGRES_PASSWORD=a-long-database-password
 docker compose up --build
 ```
 
-`JWT_SECRET` is required (Compose refuses to start the API with the placeholder). API on [http://localhost:4000](http://localhost:4000), web on [http://localhost:8080](http://localhost:8080). The API container runs `prisma db migrate` before listening.
+`JWT_SECRET` and `POSTGRES_PASSWORD` are required. The web app is on [http://localhost:8080](http://localhost:8080). The API stays on the Compose network and is reached through that page. The API container runs `prisma db migrate` before listening. Pass `PLATFORM_ADMIN_PASSWORD`, SMTP, `SENTRY_DSN`, `ALERT_EMAIL`, and `TRUST_PROXY` in the environment when those are set.
 
-The `backup` service runs `scripts/pg-dump-backup.sh` every 24 hours (`BACKUP_INTERVAL_SECONDS`, minimum 60) and keeps 14 dumps (`BACKUP_KEEP`) on the `backups` volume. That volume is a full database copy, including pupil data, and is not published. List dumps with `docker compose exec backup ls -1 /backups`. Rehearse a restore into a scratch database (the live database is not modified):
+The `backup` service runs `scripts/pg-dump-backup.sh` every 24 hours (`BACKUP_INTERVAL_SECONDS`, minimum 60) and keeps 14 dumps (`BACKUP_KEEP`) on the `backups` volume, together with a tar of uploaded files. That volume is a full copy of pupil records and files, and is not published. List dumps with `docker compose exec backup ls -1 /backups`. Rehearse a restore into a scratch database and a scratch file directory (the live database is not modified):
 
 ```bash
 docker compose --profile rehearse run --rm backup-rehearse
@@ -204,7 +204,7 @@ The **working week** (5 or 6 school days) and **bell schedule** (period names, s
 
 Leadership can also add or remove teaching periods on a teacher’s full timetable page. Grant **Leave approval** and **Assign substitutes** under **Staff → Role access** for vice principals, supervisors, and coordinators.
 
-Deployments generate the Prisma client on Vercel build. **Migrations are the source of truth** (GitHub Actions workflow **Migrate database** when `secrets.DATABASE_URL` is set, or Docker/`prisma db migrate` on long-lived hosts).
+Deployments generate the Prisma client on Vercel build. **Migrations are the source of truth** (GitHub Actions workflow **Migrate database** after CI succeeds on `main`, when `secrets.DATABASE_URL` is set, or Docker/`prisma db migrate` on long-lived hosts). Production deploys should wait for those checks; see `docs/ENGINEERING.md`.
 
 On Vercel cold start the API **does not** spawn `prisma migrate deploy` by default (cold-start budget). It runs `ensureAuthSchema` for login, then `ensurePendingSchema` as an embedded catch-up. To force migrate-on-boot set `FORCE_MIGRATE_DEPLOY=true`. To fail closed instead of ensure-only fallback set `ALLOW_ENSURE_SCHEMA_FALLBACK=false`. See `docs/ENGINEERING.md`.
 

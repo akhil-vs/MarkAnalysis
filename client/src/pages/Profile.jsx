@@ -6,7 +6,7 @@ import { PageHeader } from "../components/Layout.jsx";
 import { BusyLabel, LoadingState } from "../components/Spinner.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { FieldError } from "../components/FieldError.jsx";
-import { firstError, parsePassword } from "../lib/formValidation.js";
+import { firstError, parsePassword, PASSWORD_MIN_LENGTH, passwordGuidance } from "../lib/formValidation.js";
 import { NAV_TITLES } from "../lib/nav.js";
 import { isPlatformAdmin } from "../lib/roles.js";
 
@@ -157,30 +157,30 @@ export default function Profile() {
           <h3 className="font-serif text-lg">Account</h3>
           <dl className="space-y-2 text-sm">
             <div>
-              <dt className="text-ink-700/60">Name</dt>
+              <dt className="text-ink-700/80">Name</dt>
               <dd className="font-medium">{user.name}</dd>
             </div>
             <div>
-              <dt className="text-ink-700/60">Role</dt>
+              <dt className="text-ink-700/80">Role</dt>
               <dd>{user.roleTitle || ROLE_LABEL[user.role] || user.role}</dd>
             </div>
             <div>
-              <dt className="text-ink-700/60">Email</dt>
+              <dt className="text-ink-700/80">Email</dt>
               <dd>{user.email || "—"}</dd>
             </div>
             {platform ? (
               <div>
-                <dt className="text-ink-700/60">Admin ID</dt>
+                <dt className="text-ink-700/80">Admin ID</dt>
                 <dd>{user.schoolId || "—"}</dd>
               </div>
             ) : (
               <>
                 <div>
-                  <dt className="text-ink-700/60">Staff ID</dt>
+                  <dt className="text-ink-700/80">Staff ID</dt>
                   <dd>{user.schoolId || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-ink-700/60">School</dt>
+                  <dt className="text-ink-700/80">School</dt>
                   <dd>
                     {user.school?.name
                       ? `${user.school.name}${user.school.slug ? ` · ${user.school.slug}` : ""}`
@@ -191,7 +191,7 @@ export default function Profile() {
             )}
             {platform && (
               <div>
-                <dt className="text-ink-700/60">Scope</dt>
+                <dt className="text-ink-700/80">Scope</dt>
                 <dd>Platform console (all schools)</dd>
               </div>
             )}
@@ -200,8 +200,8 @@ export default function Profile() {
         <form className="card p-5 space-y-3" onSubmit={onSubmit}>
           <h3 className="font-serif text-lg">Change password</h3>
           <div>
-            <label className="label">Current password</label>
-            <input
+            <label className="label" htmlFor="field-current-password-1">Current password</label>
+            <input id="field-current-password-1"
               className="field"
               type="password"
               required
@@ -210,23 +210,24 @@ export default function Profile() {
             />
           </div>
           <div>
-            <label className="label">New password</label>
-            <input
+            <label className="label" htmlFor="field-new-password-2">New password</label>
+            <input id="field-new-password-2"
               className="field"
               type="password"
               required
-              minLength={10}
+              minLength={PASSWORD_MIN_LENGTH}
               value={form.newPassword}
               onChange={(e) => setForm({ ...form, newPassword: e.target.value })}
             />
+            <p className="mt-1 text-xs text-ink-700/80">{passwordGuidance()}</p>
           </div>
           <div>
-            <label className="label">Confirm new password</label>
-            <input
+            <label className="label" htmlFor="field-confirm-new-password-3">Confirm new password</label>
+            <input id="field-confirm-new-password-3"
               className="field"
               type="password"
               required
-              minLength={10}
+              minLength={PASSWORD_MIN_LENGTH}
               value={form.confirmPassword}
               onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
             />
@@ -239,7 +240,7 @@ export default function Profile() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="font-serif text-lg">Two-factor authentication</h3>
-              <p className="mt-1 text-sm text-ink-700/70">
+              <p className="mt-1 text-sm text-ink-700/80">
                 Status:{" "}
                 <span className="font-medium text-ink-900">
                   {user.mfaEnabled ? "Enabled" : "Disabled"}
@@ -264,17 +265,17 @@ export default function Profile() {
                 Add this secret to your authenticator app, then enter a one-time code to finish enabling MFA.
               </p>
               <div>
-                <label className="label">Secret</label>
+                <div className="label">Secret</div>
                 <code className="block break-all rounded-lg border border-ink-900/10 bg-cream px-3 py-2 text-sm">
                   {setup.secret}
                 </code>
               </div>
               {setup.otpauthUrl && (
-                <p className="text-xs text-ink-700/55 break-all">otpauth: {setup.otpauthUrl}</p>
+                <p className="text-xs text-ink-700/80 break-all">otpauth: {setup.otpauthUrl}</p>
               )}
               <div>
-                <label className="label">Authenticator code</label>
-                <input
+                <label className="label" htmlFor="field-authenticator-code-4">Authenticator code</label>
+                <input id="field-authenticator-code-4"
                   className="field max-w-xs"
                   inputMode="numeric"
                   autoComplete="one-time-code"
@@ -304,7 +305,7 @@ export default function Profile() {
           {recoveryCodes?.length > 0 && (
             <div className="rounded-lg border border-clay-500/25 bg-clay-500/10 p-4">
               <h4 className="font-medium text-sm">Recovery codes</h4>
-              <p className="mt-1 text-xs text-ink-700/70">
+              <p className="mt-1 text-xs text-ink-700/80">
                 Save these now — each code can be used once if you lose your authenticator.
               </p>
               <ul className="mt-2 grid sm:grid-cols-2 gap-1 font-mono text-sm">
@@ -322,8 +323,8 @@ export default function Profile() {
             <form className="space-y-3 rounded-lg border border-ink-900/10 bg-white/60 p-4 max-w-lg" onSubmit={disableMfa}>
               <h4 className="font-medium text-sm">Disable MFA</h4>
               <div>
-                <label className="label">Password</label>
-                <input
+                <label className="label" htmlFor="field-password-5">Password</label>
+                <input id="field-password-5"
                   className="field"
                   type="password"
                   required
@@ -332,8 +333,8 @@ export default function Profile() {
                 />
               </div>
               <div>
-                <label className="label">Authenticator code</label>
-                <input
+                <label className="label" htmlFor="field-authenticator-code-6">Authenticator code</label>
+                <input id="field-authenticator-code-6"
                   className="field"
                   inputMode="numeric"
                   autoComplete="one-time-code"

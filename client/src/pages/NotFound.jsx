@@ -7,7 +7,7 @@ export default function NotFound() {
       <div className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-4 py-16">
         <p className="font-serif text-3xl tracking-tight text-ink-900">{PRODUCT_SHORT_NAME}</p>
         <h1 className="mt-4 text-2xl font-semibold">Page not found</h1>
-        <p className="mt-2 text-sm text-ink-700/75">
+        <p className="mt-2 text-sm text-ink-700/80">
           That address is not part of this app. Check the link or return to the home desk.
         </p>
         <div className="mt-6 flex flex-wrap gap-2">

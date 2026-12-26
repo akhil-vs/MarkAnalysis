@@ -22,6 +22,35 @@ export function isStaffAccessPayload(payload) {
   return STAFF_ROLES.has(payload.role);
 }
 
+/** Read a staff access token without answering the request. */
+export function readStaffAccessPayload(req) {
+  const token = readAccessToken(req);
+  if (!token) return null;
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+    if (!isStaffAccessPayload(payload)) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolve a live staff session when one is present.
+ * Missing, expired, or blocked sessions return null instead of 401.
+ */
+export async function resolveOptionalStaffUser(req) {
+  const payload = readStaffAccessPayload(req);
+  if (!payload) return null;
+  const live = await loadLiveStaffUser(payload.userId);
+  if (live.error) return null;
+  if (live.user.role !== "PLATFORM_ADMIN") {
+    const blocked = await schoolSessionBlock(live.user.tenantId);
+    if (blocked) return null;
+  }
+  return live.user;
+}
+
 function verifyAccess(req, res) {
   const token = readAccessToken(req);
   if (!token) {
@@ -74,7 +103,7 @@ export function invalidateLiveStaffUserCache(userId) {
 /** Overlay JWT identity with the live user row so demotions and resets apply immediately. */
 export function applyLiveStaffUser(user) {
   if (!user) return { error: { status: 401, error: "Unauthorized" } };
-  if (user.status === "PENDING" || user.status === "REJECTED") {
+  if (user.status !== "ACTIVE") {
     return { error: { status: 401, error: "Unauthorized" } };
   }
   if (!STAFF_ROLES.has(user.role)) {
@@ -108,6 +137,22 @@ async function loadLiveStaffUser(userId) {
   // Cache successes and auth failures briefly to cut repeat DB hits on bursty UIs.
   liveUserCache.set(userId, { value: result, expires: Date.now() + LIVE_USER_TTL_MS });
   return result;
+}
+
+/** School status is read on every request so a suspension applies immediately. */
+export async function schoolSessionBlock(tenantId) {
+  if (!tenantId) return null;
+  const school = await runWithoutTenant(() =>
+    prisma.school.findUnique({
+      where: { id: tenantId },
+      select: { status: true },
+    })
+  );
+  if (!school) return { status: 401, error: "Unauthorized" };
+  if (school.status === "SUSPENDED") {
+    return { status: 403, error: "This school is suspended" };
+  }
+  return null;
 }
 
 function bindStaffRequest(req, res, next, live, cont) {
@@ -166,7 +211,12 @@ function withLiveStaff(req, res, next, cont) {
       if (result.error) {
         return res.status(result.error.status).json({ error: result.error.error });
       }
-      return bindStaffRequest(req, res, next, result.user, cont);
+      return schoolSessionBlock(result.user.tenantId).then((blocked) => {
+        if (blocked) {
+          return res.status(blocked.status).json({ error: blocked.error });
+        }
+        return bindStaffRequest(req, res, next, result.user, cont);
+      });
     })
     .catch((err) => next(err));
 }

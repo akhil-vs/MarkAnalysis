@@ -120,7 +120,7 @@ export default function Approvals({ embedded = false, forcedTab = null } = {}) {
       ) : !data ? (
         <LoadingState label="Loading approvals…" />
       ) : (data.items || []).length === 0 ? (
-        <div className="card p-5 text-ink-700/70">
+        <div className="card p-5 text-ink-700/80">
           Nothing waiting in this queue.{" "}
           <Link className="underline" to="/exam-queue?tab=missing">
             Chase missing on Mark progress
@@ -137,7 +137,7 @@ export default function Approvals({ embedded = false, forcedTab = null } = {}) {
                 <div className="font-medium text-ink-900">
                   {item.teacherName} · {item.classLabel} · {item.subjectName}
                 </div>
-                <div className="mt-1 text-sm text-ink-700/65">
+                <div className="mt-1 text-sm text-ink-700/80">
                   {item.examName}
                   {item.kind === "register"
                     ? ` · ${item.submittedCount} submitted`

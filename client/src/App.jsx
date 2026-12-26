@@ -2,12 +2,16 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import Layout from "./components/Layout.jsx";
+import PageTitle from "./components/PageTitle.jsx";
 import { LoadingState } from "./components/Spinner.jsx";
 import { guardFeatureForRoute, guardRolesForRoute, paths } from "./lib/nav.js";
 import { hasFeature, hasTimetableAccess } from "./lib/features.js";
+import { loginUrl } from "./lib/loginReturn.js";
 
 const Landing = lazy(() => import("./pages/Landing.jsx"));
 const Login = lazy(() => import("./pages/Login.jsx"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword.jsx"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword.jsx"));
 const Portal = lazy(() => import("./pages/Portal.jsx"));
 const ScriptPortal = lazy(() => import("./pages/ScriptPortal.jsx"));
 const AnswerScripts = lazy(() => import("./pages/AnswerScripts.jsx"));
@@ -149,7 +153,7 @@ function AppHome() {
   if (!user) {
     // Entry marketing page only at `/`. Other app paths still require sign-in.
     if (location.pathname === "/") return <Landing />;
-    return <Navigate to="/login" replace />;
+    return <Navigate to={loginUrl(`${location.pathname}${location.search}`)} replace />;
   }
   return (
     <Guard>
@@ -161,8 +165,11 @@ function AppHome() {
 export default function App() {
   return (
     <Suspense fallback={<PageFallback />}>
+      <PageTitle />
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/portal" element={<Portal />} />
         <Route path="/script-portal" element={<ScriptPortal />} />
         <Route path="/signup" element={<Signup />} />

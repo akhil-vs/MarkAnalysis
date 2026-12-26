@@ -3,7 +3,12 @@
  * Routes persist these results; they do not re-implement the checks.
  */
 
-export const IDENTITY_MISMATCH = "Those details do not match a student for this exam.";
+import { clockInstant } from "./schoolTime.js";
+
+export const IDENTITY_MISMATCH =
+  "Those details do not match a student for this exam. Check them, or ask the exam co-ordinator.";
+export const SCRIPT_SUBMITTED =
+  "This script is already submitted. Ask the exam co-ordinator to reopen it if you need to change it.";
 
 export const STUDENT_IMAGE_ONLY =
   "Students can upload photos only. Take a picture of each page of the answer script.";
@@ -132,7 +137,6 @@ export function paperWindowState(parent, paper, now = new Date()) {
   );
 }
 
-const CLOCK_TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function scheduleClassName(value) {
@@ -140,16 +144,9 @@ function scheduleClassName(value) {
   return String(value);
 }
 
-/** UTC calendar day of a timetable date, plus an optional HH:MM clock time. */
-export function timetableInstant(paperDate, time) {
-  if (!paperDate) return null;
-  const date = new Date(paperDate);
-  if (Number.isNaN(date.getTime())) return null;
-  const match = CLOCK_TIME.exec(String(time || "").trim());
-  const hours = match ? Number(match[1]) : 0;
-  const minutes = match ? Number(match[2]) : 0;
-  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hours, minutes, 0, 0);
-}
+/** Timetable rows carry the school's time zone; their clock times mean nothing without it. */
+const startOf = (row) => clockInstant(row.paperDate, row.startTime, row.timeZone);
+const endOf = (row) => (row.endTime ? clockInstant(row.paperDate, row.endTime, row.timeZone) : null);
 
 /**
  * One slot per subject for a class. A class-specific timetable row wins over a
@@ -167,7 +164,7 @@ export function slotsForClass(schedules, className) {
     const specific = rowClass === wanted;
     const existing = bySubject.get(row.subjectId);
     if (existing?.specific && !specific) continue;
-    const startsAt = timetableInstant(row.paperDate, row.startTime);
+    const startsAt = startOf(row);
     if (startsAt == null) continue;
     bySubject.set(row.subjectId, {
       subjectId: row.subjectId,
@@ -176,6 +173,7 @@ export function slotsForClass(schedules, className) {
       paperDate: row.paperDate,
       startTime: row.startTime || null,
       endTime: row.endTime || null,
+      timeZone: row.timeZone,
       startsAt,
       specific,
     });
@@ -186,7 +184,7 @@ export function slotsForClass(schedules, className) {
 }
 
 function slotClose(slot) {
-  const end = slot.endTime ? timetableInstant(slot.paperDate, slot.endTime) : null;
+  const end = endOf(slot);
   if (end != null && end > slot.startsAt) return end;
   return slot.startsAt + DAY_MS;
 }
@@ -248,9 +246,9 @@ export function activeTimetableSlot(schedules, className, now = new Date()) {
 export function examTimetableBounds(schedules) {
   const instants = [];
   for (const row of schedules || []) {
-    const start = timetableInstant(row.paperDate, row.startTime);
+    const start = startOf(row);
     if (start == null) continue;
-    const endRaw = row.endTime ? timetableInstant(row.paperDate, row.endTime) : null;
+    const endRaw = endOf(row);
     const end = endRaw != null && endRaw > start ? endRaw : start + DAY_MS;
     instants.push({ start, end });
   }
@@ -307,15 +305,24 @@ export function parsePaperWindowInput(body) {
   return parseWindowInput(body);
 }
 
+const calendarDay = (value) => {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : "";
+};
+
+/** A roll number is not a secret, so upload needs something else the school holds about the pupil. */
+export function hasSecondIdentifier(student) {
+  return Boolean(normKey(student.admissionNo) || calendarDay(student.dob));
+}
+
 /**
- * Match class + section + roll, and admission number when the student record has one.
- * Every failure uses the same message.
+ * Match class + section + roll, plus the admission number, or the date of birth for a pupil the
+ * school has no admission number for. Every failure uses the same message.
  */
 export function matchStudentIdentity(candidates, input) {
   const className = normKey(input?.className);
   const section = normKey(input?.section);
   const rollNo = normKey(input?.rollNo);
-  const admissionNo = normKey(input?.admissionNo);
   if (!className || !section || !rollNo) return { error: IDENTITY_MISMATCH };
   const matches = (candidates || []).filter(
     (student) =>
@@ -323,14 +330,12 @@ export function matchStudentIdentity(candidates, input) {
       normKey(student.section) === section &&
       normKey(student.rollNo) === rollNo
   );
-  if (matches.length !== 1) return { error: IDENTITY_MISMATCH };
+  if (matches.length !== 1 || !hasSecondIdentifier(matches[0])) return { error: IDENTITY_MISMATCH };
   const student = matches[0];
-  if (normKey(student.admissionNo)) {
-    if (!admissionNo || admissionNo !== normKey(student.admissionNo)) {
-      return { error: IDENTITY_MISMATCH };
-    }
-  }
-  return { student };
+  const proven = normKey(student.admissionNo)
+    ? normKey(input?.admissionNo) === normKey(student.admissionNo)
+    : calendarDay(input?.dob) === calendarDay(student.dob);
+  return proven ? { student } : { error: IDENTITY_MISMATCH };
 }
 
 export function sniffImage(bytes) {

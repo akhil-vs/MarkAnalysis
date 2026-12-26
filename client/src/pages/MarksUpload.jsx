@@ -173,6 +173,8 @@ export default function MarksUpload() {
           <input
             type="file"
             accept=".csv,.xlsx,.xls"
+            aria-label="Marks file"
+            className="block w-full min-w-0 max-w-full"
             disabled={busy}
             onChange={(e) => {
               setFile(e.target.files?.[0] || null);
@@ -180,7 +182,7 @@ export default function MarksUpload() {
             }}
           />
           {file && (
-            <p className="text-xs text-ink-700/65">
+            <p className="text-xs text-ink-700/80">
               Selected: <span className="font-medium text-ink-800">{file.name}</span>
             </p>
           )}
@@ -222,12 +224,12 @@ export default function MarksUpload() {
                   : `Upload complete · ${resultCount} mark${resultCount === 1 ? "" : "s"} saved as draft`}
             </div>
             {preview.preview && resultCount === 0 && !preview.errors?.length && (
-              <p className="text-ink-700/70">
+              <p className="text-ink-700/80">
                 No marks found in the file. Fill subject cells (or use AB / EX / WH), then preview again.
               </p>
             )}
             {!preview.preview && (
-              <p className="text-ink-700/70">
+              <p className="text-ink-700/80">
                 {preview.status === "APPROVED"
                   ? "Marks are approved. Open Consolidated lists to see totals, averages, grades, and ranks."
                   : "Drafts are on the mark register. Submit there when ready for leadership approval. Consolidated lists show provisional totals until approval."}
@@ -272,7 +274,7 @@ export default function MarksUpload() {
               </div>
             )}
             {resultCount > 0 && !preview.errors?.length && !preview.missingStudents?.length && (
-              <p className="text-ink-700/70">No row errors or missing students.</p>
+              <p className="text-ink-700/80">No row errors or missing students.</p>
             )}
           </div>
         )}

@@ -122,7 +122,7 @@ export default function AnalysisCompare() {
   }, [years]);
 
   const yearKeys = years?.school?.map((s) => s.academicYear) || [];
-  const palette = ["#1b2437", "#c45c26", "#3d6b4f", "#7a5c3a"];
+  const palette = ["#1b2437", "#a94b1c", "#3d6b4f", "#7a5c3a"];
 
   if (error) return <LoadError message={error} />;
   if (!years && !teachers) return <LoadingState label="Loading comparisons…" />;
@@ -152,13 +152,13 @@ export default function AnalysisCompare() {
 
       <div className="mb-5">
         <FilterBar>
-          <select className="field-filter" value={className} onChange={(e) => onClass(e.target.value)}>
+          <select className="field-filter" aria-label="Filter by class" value={className} onChange={(e) => onClass(e.target.value)}>
             <option value="">All classes</option>
             {(years?.classes || teachers?.classes || []).map((c) => (
               <option key={c} value={c}>Class {c}</option>
             ))}
           </select>
-          <select className="field-filter" value={subjectName} onChange={(e) => onSubject(e.target.value)}>
+          <select className="field-filter" aria-label="Filter by subject" value={subjectName} onChange={(e) => onSubject(e.target.value)}>
             <option value="">All subjects</option>
             {(years?.subjects || teachers?.subjects || []).map((s) => (
               <option key={s} value={s}>{s}</option>
@@ -231,7 +231,7 @@ export default function AnalysisCompare() {
           ) : (
             <>
               {teacherCompareMeta?.developmentalFraming && (
-                <div className="rounded-xl border border-ink-900/10 bg-paper/70 px-3 py-2 text-sm text-ink-700/75">
+                <div className="rounded-xl border border-ink-900/10 bg-paper/70 px-3 py-2 text-sm text-ink-700/80">
                   Use this view for coaching and CPD planning — not for public ranking. Prefer pairing gaps
                   with observations under{" "}
                   <Link className="underline" to="/cpd">
@@ -257,13 +257,13 @@ export default function AnalysisCompare() {
                     key={block.name}
                     title={block.name}
                     action={
-                      <Link className="text-xs underline text-ink-700/60" to={paths.subjectByName(block.name)}>
+                      <Link className="text-xs underline text-ink-700/80" to={paths.subjectByName(block.name)}>
                         Full subject view
                       </Link>
                     }
                   >
                     {block.leader && block.trailer && !teacherCompareMeta?.hidePeerDeltas && (
-                      <p className="text-sm text-ink-700/70 mb-3">
+                      <p className="text-sm text-ink-700/80 mb-3">
                         Highest average: {block.leader.teacher} ({block.leader.average}%). Spread across
                         teachers: {block.spread} points — review load and syllabus pace before drawing
                         conclusions.
@@ -294,7 +294,7 @@ function YearMini({ label, years, to }) {
   const inner = (
     <div className="flex items-baseline justify-between py-2 border-t border-ink-900/10 first:border-0 text-sm">
       <span className="font-medium">{label}</span>
-      <span className="tabular-nums text-ink-700/70">
+      <span className="tabular-nums text-ink-700/80">
         {latest?.average ?? "—"}%
         {diff != null && (
           <span className={`ml-2 ${diff > 0 ? "text-moss-600" : diff < 0 ? "text-clay-600" : ""}`}>

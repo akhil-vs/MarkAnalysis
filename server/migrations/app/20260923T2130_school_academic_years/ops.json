@@ -82,5 +82,1502 @@
         ]
       }
     ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.SCHOOL_DATA_DELETED",
+    "label": "Add value \"SCHOOL_DATA_DELETED\" to enum type \"AuditAction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "add value \"SCHOOL_DATA_DELETED\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE IF NOT EXISTS 'SCHOOL_DATA_DELETED' AFTER 'SCHOOL_STATUS_CHANGED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"SCHOOL_DATA_DELETED\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_enum WHERE enumtypid = '\"public\".\"AuditAction\"'::regtype AND enumlabel = 'SCHOOL_DATA_DELETED') AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.SCHOOL_DELETED",
+    "label": "Add value \"SCHOOL_DELETED\" to enum type \"AuditAction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "add value \"SCHOOL_DELETED\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE IF NOT EXISTS 'SCHOOL_DELETED' AFTER 'SCHOOL_DATA_DELETED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"SCHOOL_DELETED\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_enum WHERE enumtypid = '\"public\".\"AuditAction\"'::regtype AND enumlabel = 'SCHOOL_DELETED') AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.TEACHER_LEAVE_CREATED",
+    "label": "Add value \"TEACHER_LEAVE_CREATED\" to enum type \"AuditAction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "add value \"TEACHER_LEAVE_CREATED\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE IF NOT EXISTS 'TEACHER_LEAVE_CREATED' AFTER 'HALL_TICKET_DELETED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"TEACHER_LEAVE_CREATED\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_enum WHERE enumtypid = '\"public\".\"AuditAction\"'::regtype AND enumlabel = 'TEACHER_LEAVE_CREATED') AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.TEACHER_LEAVE_REQUESTED",
+    "label": "Add value \"TEACHER_LEAVE_REQUESTED\" to enum type \"AuditAction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "add value \"TEACHER_LEAVE_REQUESTED\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE IF NOT EXISTS 'TEACHER_LEAVE_REQUESTED' AFTER 'TEACHER_LEAVE_CREATED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"TEACHER_LEAVE_REQUESTED\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_enum WHERE enumtypid = '\"public\".\"AuditAction\"'::regtype AND enumlabel = 'TEACHER_LEAVE_REQUESTED') AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.TEACHER_LEAVE_APPROVED",
+    "label": "Add value \"TEACHER_LEAVE_APPROVED\" to enum type \"AuditAction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "add value \"TEACHER_LEAVE_APPROVED\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE IF NOT EXISTS 'TEACHER_LEAVE_APPROVED' AFTER 'TEACHER_LEAVE_REQUESTED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"TEACHER_LEAVE_APPROVED\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_enum WHERE enumtypid = '\"public\".\"AuditAction\"'::regtype AND enumlabel = 'TEACHER_LEAVE_APPROVED') AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.TEACHER_LEAVE_REJECTED",
+    "label": "Add value \"TEACHER_LEAVE_REJECTED\" to enum type \"AuditAction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "add value \"TEACHER_LEAVE_REJECTED\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE IF NOT EXISTS 'TEACHER_LEAVE_REJECTED' AFTER 'TEACHER_LEAVE_APPROVED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"TEACHER_LEAVE_REJECTED\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_enum WHERE enumtypid = '\"public\".\"AuditAction\"'::regtype AND enumlabel = 'TEACHER_LEAVE_REJECTED') AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.TEACHER_LEAVE_CANCELLED",
+    "label": "Add value \"TEACHER_LEAVE_CANCELLED\" to enum type \"AuditAction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "add value \"TEACHER_LEAVE_CANCELLED\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE IF NOT EXISTS 'TEACHER_LEAVE_CANCELLED' AFTER 'TEACHER_LEAVE_REJECTED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"TEACHER_LEAVE_CANCELLED\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_enum WHERE enumtypid = '\"public\".\"AuditAction\"'::regtype AND enumlabel = 'TEACHER_LEAVE_CANCELLED') AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.SUBSTITUTE_ASSIGNED",
+    "label": "Add value \"SUBSTITUTE_ASSIGNED\" to enum type \"AuditAction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "add value \"SUBSTITUTE_ASSIGNED\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE IF NOT EXISTS 'SUBSTITUTE_ASSIGNED' AFTER 'TEACHER_LEAVE_CANCELLED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"SUBSTITUTE_ASSIGNED\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_enum WHERE enumtypid = '\"public\".\"AuditAction\"'::regtype AND enumlabel = 'SUBSTITUTE_ASSIGNED') AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.AuditAction.SUBSTITUTE_REMOVED",
+    "label": "Add value \"SUBSTITUTE_REMOVED\" to enum type \"AuditAction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "add value \"SUBSTITUTE_REMOVED\"",
+        "sql": "ALTER TYPE \"public\".\"AuditAction\" ADD VALUE IF NOT EXISTS 'SUBSTITUTE_REMOVED' AFTER 'SUBSTITUTE_ASSIGNED'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"SUBSTITUTE_REMOVED\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_enum WHERE enumtypid = '\"public\".\"AuditAction\"'::regtype AND enumlabel = 'SUBSTITUTE_REMOVED') AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "table.TeacherLeave",
+    "label": "Create table \"TeacherLeave\"",
+    "summary": "Creates table \"TeacherLeave\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TeacherLeave"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TeacherLeave\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherLeave\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TeacherLeave\"",
+        "sql": "CREATE TABLE \"public\".\"TeacherLeave\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"createdById\" text NOT NULL,\n  \"endDate\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"leaveType\" text DEFAULT 'FULL_DAY' NOT NULL,\n  \"periodIds\" jsonb,\n  \"reason\" text,\n  \"startDate\" text NOT NULL,\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"teacherId\" text NOT NULL,\n  \"tenantId\" text NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TeacherLeave\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherLeave\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.TimetableSubstitution",
+    "label": "Create table \"TimetableSubstitution\"",
+    "summary": "Creates table \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TimetableSubstitution\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TimetableSubstitution\"",
+        "sql": "CREATE TABLE \"public\".\"TimetableSubstitution\" (\n  \"assignedById\" text NOT NULL,\n  \"classSectionId\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"date\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"leaveId\" text,\n  \"notes\" text,\n  \"originalTeacherId\" text NOT NULL,\n  \"periodId\" text NOT NULL,\n  \"sourceTimetableEntryId\" text,\n  \"subjectId\" text NOT NULL,\n  \"substituteTeacherId\" text NOT NULL,\n  \"tenantId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TimetableSubstitution\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TeacherLeave.TeacherLeave_createdById_idx_8bf640ed",
+    "label": "Create index \"TeacherLeave_createdById_idx_8bf640ed\" on \"TeacherLeave\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TeacherLeave_createdById_idx_8bf640ed",
+        "table": "TeacherLeave"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TeacherLeave_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherLeave_createdById_idx_8bf640ed\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TeacherLeave_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"TeacherLeave_createdById_idx_8bf640ed\" ON \"public\".\"TeacherLeave\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TeacherLeave_createdById_idx_8bf640ed\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherLeave_createdById_idx_8bf640ed\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TeacherLeave.TeacherLeave_teacherId_idx_bc266660",
+    "label": "Create index \"TeacherLeave_teacherId_idx_bc266660\" on \"TeacherLeave\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TeacherLeave_teacherId_idx_bc266660",
+        "table": "TeacherLeave"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TeacherLeave_teacherId_idx_bc266660\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherLeave_teacherId_idx_bc266660\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TeacherLeave_teacherId_idx_bc266660\"",
+        "sql": "CREATE INDEX \"TeacherLeave_teacherId_idx_bc266660\" ON \"public\".\"TeacherLeave\" (\"teacherId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TeacherLeave_teacherId_idx_bc266660\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherLeave_teacherId_idx_bc266660\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TeacherLeave.TeacherLeave_tenantId_idx_c93ed4f1",
+    "label": "Create index \"TeacherLeave_tenantId_idx_c93ed4f1\" on \"TeacherLeave\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TeacherLeave_tenantId_idx_c93ed4f1",
+        "table": "TeacherLeave"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TeacherLeave_tenantId_idx_c93ed4f1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherLeave_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TeacherLeave_tenantId_idx_c93ed4f1\"",
+        "sql": "CREATE INDEX \"TeacherLeave_tenantId_idx_c93ed4f1\" ON \"public\".\"TeacherLeave\" (\"tenantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TeacherLeave_tenantId_idx_c93ed4f1\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherLeave_tenantId_idx_c93ed4f1\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TeacherLeave.TeacherLeave_tenantId_startDate_endDate_idx_2287641b",
+    "label": "Create index \"TeacherLeave_tenantId_startDate_endDate_idx_2287641b\" on \"TeacherLeave\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TeacherLeave_tenantId_startDate_endDate_idx_2287641b",
+        "table": "TeacherLeave"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TeacherLeave_tenantId_startDate_endDate_idx_2287641b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherLeave_tenantId_startDate_endDate_idx_2287641b\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TeacherLeave_tenantId_startDate_endDate_idx_2287641b\"",
+        "sql": "CREATE INDEX \"TeacherLeave_tenantId_startDate_endDate_idx_2287641b\" ON \"public\".\"TeacherLeave\" (\"tenantId\", \"startDate\", \"endDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TeacherLeave_tenantId_startDate_endDate_idx_2287641b\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherLeave_tenantId_startDate_endDate_idx_2287641b\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TeacherLeave.TeacherLeave_tenantId_teacherId_status_idx_da3a2517",
+    "label": "Create index \"TeacherLeave_tenantId_teacherId_status_idx_da3a2517\" on \"TeacherLeave\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TeacherLeave_tenantId_teacherId_status_idx_da3a2517",
+        "table": "TeacherLeave"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TeacherLeave_tenantId_teacherId_status_idx_da3a2517\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherLeave_tenantId_teacherId_status_idx_da3a2517\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TeacherLeave_tenantId_teacherId_status_idx_da3a2517\"",
+        "sql": "CREATE INDEX \"TeacherLeave_tenantId_teacherId_status_idx_da3a2517\" ON \"public\".\"TeacherLeave\" (\"tenantId\", \"teacherId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TeacherLeave_tenantId_teacherId_status_idx_da3a2517\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherLeave_tenantId_teacherId_status_idx_da3a2517\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TeacherLeave.TeacherLeave_tenantId_fkey",
+    "label": "Add foreign key \"TeacherLeave_tenantId_fkey\" on \"TeacherLeave\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TeacherLeave_tenantId_fkey",
+        "table": "TeacherLeave"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TeacherLeave_tenantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TeacherLeave_tenantId_fkey",
+          "public",
+          "\"public\".\"TeacherLeave\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TeacherLeave_tenantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TeacherLeave\"\nADD CONSTRAINT \"TeacherLeave_tenantId_fkey\"\nFOREIGN KEY (\"tenantId\")\nREFERENCES \"public\".\"School\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TeacherLeave_tenantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TeacherLeave_tenantId_fkey",
+          "public",
+          "\"public\".\"TeacherLeave\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TeacherLeave.TeacherLeave_teacherId_fkey",
+    "label": "Add foreign key \"TeacherLeave_teacherId_fkey\" on \"TeacherLeave\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TeacherLeave_teacherId_fkey",
+        "table": "TeacherLeave"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TeacherLeave_teacherId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TeacherLeave_teacherId_fkey",
+          "public",
+          "\"public\".\"TeacherLeave\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TeacherLeave_teacherId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TeacherLeave\"\nADD CONSTRAINT \"TeacherLeave_teacherId_fkey\"\nFOREIGN KEY (\"teacherId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TeacherLeave_teacherId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TeacherLeave_teacherId_fkey",
+          "public",
+          "\"public\".\"TeacherLeave\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TeacherLeave.TeacherLeave_createdById_fkey",
+    "label": "Add foreign key \"TeacherLeave_createdById_fkey\" on \"TeacherLeave\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TeacherLeave_createdById_fkey",
+        "table": "TeacherLeave"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TeacherLeave_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TeacherLeave_createdById_fkey",
+          "public",
+          "\"public\".\"TeacherLeave\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TeacherLeave_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TeacherLeave\"\nADD CONSTRAINT \"TeacherLeave_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TeacherLeave_createdById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TeacherLeave_createdById_fkey",
+          "public",
+          "\"public\".\"TeacherLeave\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.TimetableSubstitution.TimetableSub_slot_key",
+    "label": "Add unique constraint \"TimetableSub_slot_key\" on \"TimetableSubstitution\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "drop constraint \"TimetableSub_slot_key\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT IF EXISTS \"TimetableSub_slot_key\""
+      },
+      {
+        "description": "drop index \"TimetableSub_slot_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"TimetableSub_slot_key\""
+      },
+      {
+        "description": "add constraint \"TimetableSub_slot_key\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\" ADD CONSTRAINT \"TimetableSub_slot_key\" UNIQUE (\"tenantId\", \"date\", \"periodId\", \"classSectionId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"TimetableSub_slot_key\" covers 4 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_slot_key' AND contype = 'u' AND cardinality(conkey) = 4) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "unique.TimetableSubstitution.TimetableSub_teacher_key",
+    "label": "Add unique constraint \"TimetableSub_teacher_key\" on \"TimetableSubstitution\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "drop constraint \"TimetableSub_teacher_key\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT IF EXISTS \"TimetableSub_teacher_key\""
+      },
+      {
+        "description": "drop index \"TimetableSub_teacher_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"TimetableSub_teacher_key\""
+      },
+      {
+        "description": "add constraint \"TimetableSub_teacher_key\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\" ADD CONSTRAINT \"TimetableSub_teacher_key\" UNIQUE (\"tenantId\", \"date\", \"periodId\", \"substituteTeacherId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"TimetableSub_teacher_key\" covers 4 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_teacher_key' AND contype = 'u' AND cardinality(conkey) = 4) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "index.TimetableSubstitution.TimetableSub_date_idx",
+    "label": "Create index \"TimetableSub_date_idx\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TimetableSub_date_idx",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TimetableSub_date_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSub_date_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TimetableSub_date_idx\"",
+        "sql": "CREATE INDEX \"TimetableSub_date_idx\" ON \"public\".\"TimetableSubstitution\" (\"tenantId\", \"date\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TimetableSub_date_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSub_date_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TimetableSubstitution.TimetableSub_orig_idx",
+    "label": "Create index \"TimetableSub_orig_idx\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TimetableSub_orig_idx",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TimetableSub_orig_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSub_orig_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TimetableSub_orig_idx\"",
+        "sql": "CREATE INDEX \"TimetableSub_orig_idx\" ON \"public\".\"TimetableSubstitution\" (\"tenantId\", \"originalTeacherId\", \"date\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TimetableSub_orig_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSub_orig_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TimetableSubstitution.TimetableSub_sub_idx",
+    "label": "Create index \"TimetableSub_sub_idx\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TimetableSub_sub_idx",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TimetableSub_sub_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSub_sub_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TimetableSub_sub_idx\"",
+        "sql": "CREATE INDEX \"TimetableSub_sub_idx\" ON \"public\".\"TimetableSubstitution\" (\"tenantId\", \"substituteTeacherId\", \"date\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TimetableSub_sub_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSub_sub_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TimetableSubstitution.TimetableSub_tenant_idx",
+    "label": "Create index \"TimetableSub_tenant_idx\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TimetableSub_tenant_idx",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TimetableSub_tenant_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSub_tenant_idx\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TimetableSub_tenant_idx\"",
+        "sql": "CREATE INDEX \"TimetableSub_tenant_idx\" ON \"public\".\"TimetableSubstitution\" (\"tenantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TimetableSub_tenant_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSub_tenant_idx\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TimetableSubstitution.TimetableSubstitution_assignedById_idx_f5db02c3",
+    "label": "Create index \"TimetableSubstitution_assignedById_idx_f5db02c3\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TimetableSubstitution_assignedById_idx_f5db02c3",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TimetableSubstitution_assignedById_idx_f5db02c3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_assignedById_idx_f5db02c3\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TimetableSubstitution_assignedById_idx_f5db02c3\"",
+        "sql": "CREATE INDEX \"TimetableSubstitution_assignedById_idx_f5db02c3\" ON \"public\".\"TimetableSubstitution\" (\"assignedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TimetableSubstitution_assignedById_idx_f5db02c3\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_assignedById_idx_f5db02c3\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TimetableSubstitution.TimetableSubstitution_classSectionId_idx_095a6e92",
+    "label": "Create index \"TimetableSubstitution_classSectionId_idx_095a6e92\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TimetableSubstitution_classSectionId_idx_095a6e92",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TimetableSubstitution_classSectionId_idx_095a6e92\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_classSectionId_idx_095a6e92\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TimetableSubstitution_classSectionId_idx_095a6e92\"",
+        "sql": "CREATE INDEX \"TimetableSubstitution_classSectionId_idx_095a6e92\" ON \"public\".\"TimetableSubstitution\" (\"classSectionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TimetableSubstitution_classSectionId_idx_095a6e92\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_classSectionId_idx_095a6e92\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TimetableSubstitution.TimetableSubstitution_leaveId_idx_20b3ea91",
+    "label": "Create index \"TimetableSubstitution_leaveId_idx_20b3ea91\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TimetableSubstitution_leaveId_idx_20b3ea91",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TimetableSubstitution_leaveId_idx_20b3ea91\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_leaveId_idx_20b3ea91\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TimetableSubstitution_leaveId_idx_20b3ea91\"",
+        "sql": "CREATE INDEX \"TimetableSubstitution_leaveId_idx_20b3ea91\" ON \"public\".\"TimetableSubstitution\" (\"leaveId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TimetableSubstitution_leaveId_idx_20b3ea91\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_leaveId_idx_20b3ea91\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TimetableSubstitution.TimetableSubstitution_originalTeacherId_idx_512accfb",
+    "label": "Create index \"TimetableSubstitution_originalTeacherId_idx_512accfb\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TimetableSubstitution_originalTeacherId_idx_512accfb",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TimetableSubstitution_originalTeacherId_idx_512accfb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_originalTeacherId_idx_512accfb\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TimetableSubstitution_originalTeacherId_idx_512accfb\"",
+        "sql": "CREATE INDEX \"TimetableSubstitution_originalTeacherId_idx_512accfb\" ON \"public\".\"TimetableSubstitution\" (\"originalTeacherId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TimetableSubstitution_originalTeacherId_idx_512accfb\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_originalTeacherId_idx_512accfb\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TimetableSubstitution.TimetableSubstitution_periodId_idx_f0176b8a",
+    "label": "Create index \"TimetableSubstitution_periodId_idx_f0176b8a\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TimetableSubstitution_periodId_idx_f0176b8a",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TimetableSubstitution_periodId_idx_f0176b8a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_periodId_idx_f0176b8a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TimetableSubstitution_periodId_idx_f0176b8a\"",
+        "sql": "CREATE INDEX \"TimetableSubstitution_periodId_idx_f0176b8a\" ON \"public\".\"TimetableSubstitution\" (\"periodId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TimetableSubstitution_periodId_idx_f0176b8a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_periodId_idx_f0176b8a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TimetableSubstitution.TimetableSubstitution_subjectId_idx_84df2a1d",
+    "label": "Create index \"TimetableSubstitution_subjectId_idx_84df2a1d\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TimetableSubstitution_subjectId_idx_84df2a1d",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TimetableSubstitution_subjectId_idx_84df2a1d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_subjectId_idx_84df2a1d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TimetableSubstitution_subjectId_idx_84df2a1d\"",
+        "sql": "CREATE INDEX \"TimetableSubstitution_subjectId_idx_84df2a1d\" ON \"public\".\"TimetableSubstitution\" (\"subjectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TimetableSubstitution_subjectId_idx_84df2a1d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_subjectId_idx_84df2a1d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TimetableSubstitution.TimetableSubstitution_substituteTeacherId_idx_fbb6e921",
+    "label": "Create index \"TimetableSubstitution_substituteTeacherId_idx_fbb6e921\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TimetableSubstitution_substituteTeacherId_idx_fbb6e921",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TimetableSubstitution_substituteTeacherId_idx_fbb6e921\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_substituteTeacherId_idx_fbb6e921\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TimetableSubstitution_substituteTeacherId_idx_fbb6e921\"",
+        "sql": "CREATE INDEX \"TimetableSubstitution_substituteTeacherId_idx_fbb6e921\" ON \"public\".\"TimetableSubstitution\" (\"substituteTeacherId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TimetableSubstitution_substituteTeacherId_idx_fbb6e921\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TimetableSubstitution_substituteTeacherId_idx_fbb6e921\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rename.TimetableSubstitution.foreignKeys",
+    "label": "Give the foreign keys of \"TimetableSubstitution\" their full names",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "rename \"TimetableSub_tenantId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_tenantId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_tenantId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_tenantId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_tenantId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_tenantId_fkey\" TO \"TimetableSubstitution_tenantId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_leaveId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_leaveId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_leaveId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_leaveId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_leaveId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_leaveId_fkey\" TO \"TimetableSubstitution_leaveId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_periodId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_periodId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_periodId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_periodId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_periodId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_periodId_fkey\" TO \"TimetableSubstitution_periodId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_classSectionId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_classSectionId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_classSectionId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_classSectionId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_classSectionId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_classSectionId_fkey\" TO \"TimetableSubstitution_classSectionId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_subjectId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_subjectId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_subjectId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_subjectId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_subjectId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_subjectId_fkey\" TO \"TimetableSubstitution_subjectId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_originalTeacherId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_originalTeacherId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_originalTeacherId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_originalTeacherId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_originalTeacherId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_originalTeacherId_fkey\" TO \"TimetableSubstitution_originalTeacherId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_substituteTeacherId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_substituteTeacherId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_substituteTeacherId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_substituteTeacherId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_substituteTeacherId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_substituteTeacherId_fkey\" TO \"TimetableSubstitution_substituteTeacherId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_assignedById_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_assignedById_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_assignedById_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_assignedById_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_assignedById_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_assignedById_fkey\" TO \"TimetableSubstitution_assignedById_fkey\";\n  END IF;\nEND $$"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify no shortened name is left",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname LIKE 'TimetableSub\\_%\\_fkey') AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TimetableSubstitution.TimetableSubstitution_tenantId_fkey",
+    "label": "Add foreign key \"TimetableSubstitution_tenantId_fkey\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TimetableSubstitution_tenantId_fkey",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TimetableSubstitution_tenantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_tenantId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TimetableSubstitution_tenantId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\"\nADD CONSTRAINT \"TimetableSubstitution_tenantId_fkey\"\nFOREIGN KEY (\"tenantId\")\nREFERENCES \"public\".\"School\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TimetableSubstitution_tenantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_tenantId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TimetableSubstitution.TimetableSubstitution_leaveId_fkey",
+    "label": "Add foreign key \"TimetableSubstitution_leaveId_fkey\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TimetableSubstitution_leaveId_fkey",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TimetableSubstitution_leaveId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_leaveId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TimetableSubstitution_leaveId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\"\nADD CONSTRAINT \"TimetableSubstitution_leaveId_fkey\"\nFOREIGN KEY (\"leaveId\")\nREFERENCES \"public\".\"TeacherLeave\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TimetableSubstitution_leaveId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_leaveId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TimetableSubstitution.TimetableSubstitution_periodId_fkey",
+    "label": "Add foreign key \"TimetableSubstitution_periodId_fkey\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TimetableSubstitution_periodId_fkey",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TimetableSubstitution_periodId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_periodId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TimetableSubstitution_periodId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\"\nADD CONSTRAINT \"TimetableSubstitution_periodId_fkey\"\nFOREIGN KEY (\"periodId\")\nREFERENCES \"public\".\"Period\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TimetableSubstitution_periodId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_periodId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TimetableSubstitution.TimetableSubstitution_classSectionId_fkey",
+    "label": "Add foreign key \"TimetableSubstitution_classSectionId_fkey\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TimetableSubstitution_classSectionId_fkey",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TimetableSubstitution_classSectionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_classSectionId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TimetableSubstitution_classSectionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\"\nADD CONSTRAINT \"TimetableSubstitution_classSectionId_fkey\"\nFOREIGN KEY (\"classSectionId\")\nREFERENCES \"public\".\"ClassSection\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TimetableSubstitution_classSectionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_classSectionId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TimetableSubstitution.TimetableSubstitution_subjectId_fkey",
+    "label": "Add foreign key \"TimetableSubstitution_subjectId_fkey\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TimetableSubstitution_subjectId_fkey",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TimetableSubstitution_subjectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_subjectId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TimetableSubstitution_subjectId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\"\nADD CONSTRAINT \"TimetableSubstitution_subjectId_fkey\"\nFOREIGN KEY (\"subjectId\")\nREFERENCES \"public\".\"Subject\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TimetableSubstitution_subjectId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_subjectId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TimetableSubstitution.TimetableSubstitution_originalTeacherId_fkey",
+    "label": "Add foreign key \"TimetableSubstitution_originalTeacherId_fkey\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TimetableSubstitution_originalTeacherId_fkey",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TimetableSubstitution_originalTeacherId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_originalTeacherId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TimetableSubstitution_originalTeacherId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\"\nADD CONSTRAINT \"TimetableSubstitution_originalTeacherId_fkey\"\nFOREIGN KEY (\"originalTeacherId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TimetableSubstitution_originalTeacherId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_originalTeacherId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TimetableSubstitution.TimetableSubstitution_substituteTeacherId_fkey",
+    "label": "Add foreign key \"TimetableSubstitution_substituteTeacherId_fkey\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TimetableSubstitution_substituteTeacherId_fkey",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TimetableSubstitution_substituteTeacherId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_substituteTeacherId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TimetableSubstitution_substituteTeacherId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\"\nADD CONSTRAINT \"TimetableSubstitution_substituteTeacherId_fkey\"\nFOREIGN KEY (\"substituteTeacherId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TimetableSubstitution_substituteTeacherId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_substituteTeacherId_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TimetableSubstitution.TimetableSubstitution_assignedById_fkey",
+    "label": "Add foreign key \"TimetableSubstitution_assignedById_fkey\" on \"TimetableSubstitution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TimetableSubstitution_assignedById_fkey",
+        "table": "TimetableSubstitution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TimetableSubstitution_assignedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_assignedById_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TimetableSubstitution_assignedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\"\nADD CONSTRAINT \"TimetableSubstitution_assignedById_fkey\"\nFOREIGN KEY (\"assignedById\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TimetableSubstitution_assignedById_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TimetableSubstitution_assignedById_fkey",
+          "public",
+          "\"public\".\"TimetableSubstitution\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.MarkEntryAccessRequest.MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI",
+    "label": "Add unique constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\" on \"MarkEntryAccessRequest\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "drop constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\"",
+        "sql": "ALTER TABLE \"public\".\"MarkEntryAccessRequest\" DROP CONSTRAINT IF EXISTS \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\""
+      },
+      {
+        "description": "drop index \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\""
+      },
+      {
+        "description": "drop index \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_key\""
+      },
+      {
+        "description": "drop index \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_kin\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_kin\""
+      },
+      {
+        "description": "add constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\"",
+        "sql": "ALTER TABLE \"public\".\"MarkEntryAccessRequest\" ADD CONSTRAINT \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\" UNIQUE (\"examId\", \"teacherId\", \"classSectionId\", \"subjectId\", \"kind\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\" covers 5 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"MarkEntryAccessRequest\"'::regclass AND conname = 'MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI' AND contype = 'u' AND cardinality(conkey) = 5) AS \"result\""
+      }
+    ]
   }
 ]

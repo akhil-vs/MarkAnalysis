@@ -26,6 +26,7 @@ export function parsePrivacySettings(raw) {
     retentionYears,
     contactEmail: EMAIL_RE.test(contact) ? contact.slice(0, 200) : null,
     processingAcknowledgedAt: acknowledged && !Number.isNaN(Date.parse(acknowledged)) ? acknowledged : null,
+    questionPaperAi: src.questionPaperAi === true,
   };
 }
 
@@ -55,6 +56,12 @@ export function parsePrivacyPatch(body = {}, existing = null, now = new Date()) 
   }
   if (body.acknowledgeProcessing === true) {
     next.processingAcknowledgedAt = now.toISOString();
+  }
+  if (body.questionPaperAi !== undefined) {
+    if (typeof body.questionPaperAi !== "boolean") {
+      return { error: "Question-paper reading must be on or off" };
+    }
+    next.questionPaperAi = body.questionPaperAi;
   }
   return { settings: next };
 }
@@ -120,9 +127,16 @@ export async function erasePupil(studentId, { actorId } = {}) {
     err.status = 404;
     throw err;
   }
-  if (student.photoStorageKey) {
+  const pages = await prisma.answerScriptPage.findMany({
+    where: { script: { studentId: student.id } },
+    select: { storageKey: true },
+  });
+  const keys = [student.photoStorageKey, ...pages.map((page) => page.storageKey)].filter(Boolean);
+  let filesRemoved = 0;
+  for (const key of keys) {
     try {
-      await deleteBlob(student.photoStorageKey);
+      await deleteBlob(key);
+      filesRemoved += 1;
     } catch {
       // The row delete still removes database bytes.
     }
@@ -133,13 +147,13 @@ export async function erasePupil(studentId, { actorId } = {}) {
     await logActivity({
       actorId,
       action: "SCHOOL_DATA_DELETED",
-      summary: "Erased one pupil record, including marks, photo, and portal links",
-      meta: { kind: "pupil", portalLinks },
+      summary: "Erased one pupil record, including marks, photo, answer scripts, and portal links",
+      meta: { kind: "pupil", portalLinks, filesRemoved },
     });
   } catch {
     // Erasure already committed; a missing audit row must not restore the pupil.
   }
-  return { erased: true, portalLinks };
+  return { erased: true, portalLinks, filesRemoved };
 }
 
 export async function eraseDuePupils({ retentionYears, now = new Date(), limit = 100, actorId } = {}) {

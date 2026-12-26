@@ -27,10 +27,10 @@ export function SchoolSectionSelect({
             type="button"
             aria-pressed={active}
             title={opt.label}
-            className={`rounded-md px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium transition min-h-[2.25rem] ${
+            className={`rounded-md px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium transition min-h-[2.75rem] ${
               active
                 ? "bg-moss-500 text-white shadow-sm"
-                : "text-ink-700/70 hover:text-ink-900 hover:bg-white/70"
+                : "text-ink-700/80 hover:text-ink-900 hover:bg-white/70"
             }`}
             onClick={() => onChange?.(opt.id)}
           >

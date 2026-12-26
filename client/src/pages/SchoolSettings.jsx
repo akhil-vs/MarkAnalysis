@@ -42,6 +42,7 @@ const EMPTY = {
   alternatePhone: "",
   email: "",
   website: "",
+  timeZone: "",
   digestEmail: "",
   emailDigestsEnabled: false,
 };
@@ -186,9 +187,16 @@ function profileFromApi(s) {
     alternatePhone: s.alternatePhone || "",
     email: s.email || "",
     website: s.website || "",
+    timeZone: s.timeZone || "",
     digestEmail: s.digestEmail || "",
     emailDigestsEnabled: Boolean(s.emailDigestsEnabled),
   };
+}
+
+/** Browsers list some zones under an older name, so the saved one is always added. */
+function timeZoneOptions(saved) {
+  const zones = Intl.supportedValuesOf?.("timeZone") || [];
+  return [...new Set([saved, ...zones].filter(Boolean))].sort();
 }
 
 function optionalModulesFromApi(s) {
@@ -273,21 +281,22 @@ function LogoCard({ hasLogo, nonce, onChange }) {
 
   return (
     <div className="rounded-xl border border-ink-900/10 bg-white/70 p-3 sm:p-4">
-      <label className="label">School logo</label>
+      <label className="label" htmlFor="school-logo">School logo</label>
       <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
         <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-ink-900/20 bg-paper">
           {preview ? (
             <img src={preview} alt="School logo" className="h-full w-full object-contain p-1" />
           ) : (
-            <span className="px-2 text-center text-[11px] text-ink-700/50">PNG or JPEG</span>
+            <span className="px-2 text-center text-[11px] text-ink-700/80">PNG or JPEG</span>
           )}
         </div>
         <div className="min-w-0 space-y-2">
-          <p className="text-sm text-ink-700/70">
+          <p className="text-sm text-ink-700/80">
             Used on report cards, class summaries, consolidated lists, and Excel downloads. Square PNG or JPEG, up to 1 MB.
           </p>
           <input
             ref={inputRef}
+            id="school-logo"
             type="file"
             accept="image/png,image/jpeg"
             className="sr-only"
@@ -535,7 +544,7 @@ export default function SchoolSettings() {
             <>
               <section className="space-y-3" role="tabpanel" aria-labelledby="school-profile-tab-identity">
                 <h3 className="font-serif text-xl">Identity</h3>
-                <p className="text-sm text-ink-700/65">
+                <p className="text-sm text-ink-700/80">
                   Name, crest, and address print as the header on every downloadable PDF and Excel document.
                 </p>
                 <LogoCard
@@ -547,8 +556,8 @@ export default function SchoolSettings() {
                   }}
                 />
                 <div>
-                  <label className="label">School name</label>
-                  <input
+                  <label className="label" htmlFor="field-school-name-1">School name</label>
+                  <input id="field-school-name-1"
                     className={fieldClass(formError && !form.name.trim())}
                     required
                     value={form.name}
@@ -557,17 +566,17 @@ export default function SchoolSettings() {
                 </div>
                 {form.slug && (
                   <div>
-                    <label className="label">School code</label>
-                    <input className="field font-mono bg-ink-900/5" value={form.slug} readOnly />
-                    <p className="mt-1 text-xs text-ink-700/55">
+                    <label className="label" htmlFor="field-school-code-2">School code</label>
+                    <input id="field-school-code-2" className="field font-mono bg-ink-900/5" value={form.slug} readOnly />
+                    <p className="mt-1 text-xs text-ink-700/80">
                       Staff use this code when they request an account. Platform admins can change it.
                     </p>
                   </div>
                 )}
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="label">Short name</label>
-                    <input
+                    <label className="label" htmlFor="field-short-name-3">Short name</label>
+                    <input id="field-short-name-3"
                       className="field"
                       value={form.shortName}
                       onChange={(e) => set("shortName", e.target.value)}
@@ -575,8 +584,8 @@ export default function SchoolSettings() {
                     />
                   </div>
                   <div>
-                    <label className="label">Motto / tagline</label>
-                    <input
+                    <label className="label" htmlFor="field-motto-tagline-4">Motto / tagline</label>
+                    <input id="field-motto-tagline-4"
                       className="field"
                       value={form.motto}
                       onChange={(e) => set("motto", e.target.value)}
@@ -585,8 +594,8 @@ export default function SchoolSettings() {
                   </div>
                 </div>
                 <div>
-                  <label className="label">Principal</label>
-                  <input
+                  <label className="label" htmlFor="field-principal-5">Principal</label>
+                  <input id="field-principal-5"
                     className="field"
                     value={form.principalName}
                     onChange={(e) => set("principalName", e.target.value)}
@@ -598,24 +607,24 @@ export default function SchoolSettings() {
                 <h3 className="font-serif text-xl">Affiliation</h3>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="label">Board</label>
-                    <input className="field" value={form.board} onChange={(e) => set("board", e.target.value)} placeholder="CBSE" />
+                    <label className="label" htmlFor="field-board-6">Board</label>
+                    <input id="field-board-6" className="field" value={form.board} onChange={(e) => set("board", e.target.value)} placeholder="CBSE" />
                   </div>
                   <div>
-                    <label className="label">Affiliation no.</label>
-                    <input className="field" value={form.affiliationNo} onChange={(e) => set("affiliationNo", e.target.value)} />
+                    <label className="label" htmlFor="field-affiliation-no-7">Affiliation no.</label>
+                    <input id="field-affiliation-no-7" className="field" value={form.affiliationNo} onChange={(e) => set("affiliationNo", e.target.value)} />
                   </div>
                   <div>
-                    <label className="label">UDISE code</label>
-                    <input className="field" value={form.udiseCode} onChange={(e) => set("udiseCode", e.target.value)} />
+                    <label className="label" htmlFor="field-udise-code-8">UDISE code</label>
+                    <input id="field-udise-code-8" className="field" value={form.udiseCode} onChange={(e) => set("udiseCode", e.target.value)} />
                   </div>
                   <div>
-                    <label className="label">Recognition no.</label>
-                    <input className="field" value={form.recognitionNo} onChange={(e) => set("recognitionNo", e.target.value)} />
+                    <label className="label" htmlFor="field-recognition-no-9">Recognition no.</label>
+                    <input id="field-recognition-no-9" className="field" value={form.recognitionNo} onChange={(e) => set("recognitionNo", e.target.value)} />
                   </div>
                   <div>
-                    <label className="label">Established year</label>
-                    <input
+                    <label className="label" htmlFor="field-established-year-10">Established year</label>
+                    <input id="field-established-year-10"
                       className="field"
                       type="number"
                       min={1800}
@@ -635,8 +644,8 @@ export default function SchoolSettings() {
               <section className="space-y-3">
                 <h3 className="font-serif text-xl">Address</h3>
                 <div>
-                  <label className="label">Street / campus</label>
-                  <textarea
+                  <label className="label" htmlFor="field-street-campus-11">Street / campus</label>
+                  <textarea id="field-street-campus-11"
                     className="field min-h-[4.5rem] h-auto"
                     rows={2}
                     value={form.address}
@@ -646,20 +655,20 @@ export default function SchoolSettings() {
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="label">City</label>
-                    <input className="field" value={form.city} onChange={(e) => set("city", e.target.value)} />
+                    <label className="label" htmlFor="field-city-12">City</label>
+                    <input id="field-city-12" className="field" value={form.city} onChange={(e) => set("city", e.target.value)} />
                   </div>
                   <div>
-                    <label className="label">District</label>
-                    <input className="field" value={form.district} onChange={(e) => set("district", e.target.value)} />
+                    <label className="label" htmlFor="field-district-13">District</label>
+                    <input id="field-district-13" className="field" value={form.district} onChange={(e) => set("district", e.target.value)} />
                   </div>
                   <div>
-                    <label className="label">State</label>
-                    <input className="field" value={form.state} onChange={(e) => set("state", e.target.value)} />
+                    <label className="label" htmlFor="field-state-14">State</label>
+                    <input id="field-state-14" className="field" value={form.state} onChange={(e) => set("state", e.target.value)} />
                   </div>
                   <div>
-                    <label className="label">PIN / zip</label>
-                    <input className="field" value={form.pincode} onChange={(e) => set("pincode", e.target.value)} />
+                    <label className="label" htmlFor="field-pin-zip-15">PIN / zip</label>
+                    <input id="field-pin-zip-15" className="field" value={form.pincode} onChange={(e) => set("pincode", e.target.value)} />
                   </div>
                 </div>
               </section>
@@ -668,8 +677,8 @@ export default function SchoolSettings() {
                 <h3 className="font-serif text-xl">Contact</h3>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="label">Phone</label>
-                    <input
+                    <label className="label" htmlFor="field-phone-16">Phone</label>
+                    <input id="field-phone-16"
                       className="field"
                       type="tel"
                       inputMode="tel"
@@ -678,8 +687,8 @@ export default function SchoolSettings() {
                     />
                   </div>
                   <div>
-                    <label className="label">Alternate phone</label>
-                    <input
+                    <label className="label" htmlFor="field-alternate-phone-17">Alternate phone</label>
+                    <input id="field-alternate-phone-17"
                       className="field"
                       type="tel"
                       inputMode="tel"
@@ -688,18 +697,34 @@ export default function SchoolSettings() {
                     />
                   </div>
                   <div>
-                    <label className="label">Email</label>
-                    <input className="field" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
+                    <label className="label" htmlFor="field-email-18">Email</label>
+                    <input id="field-email-18" className="field" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
                   </div>
                   <div>
-                    <label className="label">Website</label>
-                    <input
+                    <label className="label" htmlFor="field-website-19">Website</label>
+                    <input id="field-website-19"
                       className="field"
                       type="url"
                       value={form.website}
                       onChange={(e) => set("website", e.target.value)}
                       placeholder="https://school.edu"
                     />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="label" htmlFor="school-time-zone">Time zone for exam times</label>
+                    <select
+                      id="school-time-zone"
+                      className="field"
+                      value={form.timeZone}
+                      onChange={(e) => set("timeZone", e.target.value)}
+                    >
+                      {timeZoneOptions(form.timeZone).map((zone) => (
+                        <option key={zone} value={zone}>{zone.replaceAll("_", " ")}</option>
+                      ))}
+                    </select>
+                    <p className="mt-1 text-xs text-ink-700/80">
+                      Answer-script upload opens at the timetable&apos;s start times in this time zone.
+                    </p>
                   </div>
                   <div className="sm:col-span-2 rounded-xl border border-ink-900/10 bg-paper/60 p-3 space-y-3">
                     <label className="flex items-center gap-2 text-sm">
@@ -711,8 +736,8 @@ export default function SchoolSettings() {
                       Email daily operations digests (pending sign-ups, late entry, deadlines)
                     </label>
                     <div>
-                      <label className="label">Digest override email</label>
-                      <input
+                      <label className="label" htmlFor="field-digest-override-email-20">Digest override email</label>
+                      <input id="field-digest-override-email-20"
                         className="field"
                         type="email"
                         value={form.digestEmail}
@@ -730,14 +755,14 @@ export default function SchoolSettings() {
             <div role="tabpanel" aria-labelledby="school-profile-tab-years" className="space-y-5">
               <section className="space-y-3">
                 <h3 className="font-serif text-xl">Academic years</h3>
-                <p className="text-sm text-ink-700/65">
+                <p className="text-sm text-ink-700/80">
                   Create the years your school uses for students, exams, CPD, and analytics. Saved years
                   appear as selection lists across the app. Mark one as current so new forms default to it.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2 sm:items-end">
                   <div className="flex-1 min-w-0">
-                    <label className="label">Add academic year</label>
-                    <input
+                    <label className="label" htmlFor="field-add-academic-year-21">Add academic year</label>
+                    <input id="field-add-academic-year-21"
                       className="field"
                       placeholder="e.g. 2026-27"
                       value={newAcademicYear}
@@ -757,7 +782,7 @@ export default function SchoolSettings() {
                   </button>
                 </div>
                 {!academicYears.length ? (
-                  <p className="text-sm text-ink-700/55 rounded-lg border border-dashed border-ink-900/15 bg-paper/50 px-3 py-4">
+                  <p className="text-sm text-ink-700/80 rounded-lg border border-dashed border-ink-900/15 bg-paper/50 px-3 py-4">
                     No academic years saved yet. Add at least one so staff can pick years from a list
                     instead of typing them.
                   </p>
@@ -774,7 +799,7 @@ export default function SchoolSettings() {
                           />
                           <span className="font-medium tabular-nums">{y}</span>
                           {currentAcademicYear === y && (
-                            <span className="text-[11px] uppercase tracking-wide text-ink-700/55">
+                            <span className="text-[11px] uppercase tracking-wide text-ink-700/80">
                               Current
                             </span>
                           )}
@@ -790,7 +815,7 @@ export default function SchoolSettings() {
                     ))}
                   </ul>
                 )}
-                <p className="text-xs text-ink-700/55">
+                <p className="text-xs text-ink-700/80">
                   Click Save profile to store the list. Removing a year does not delete existing student or
                   exam records that already use it.
                 </p>
@@ -803,7 +828,7 @@ export default function SchoolSettings() {
               {user?.role === "PRINCIPAL" ? (
                 <section className="space-y-3">
                   <h3 className="font-serif text-xl">Optional modules</h3>
-                  <p className="text-sm text-ink-700/65">
+                  <p className="text-sm text-ink-700/80">
                     CPD is hidden by default. Turn it on when your school is ready. Staff still need
                     the matching permission under Staff → Role access. Day-to-day marks, approvals,
                     consolidated mark lists (CML), and hall tickets always live under{" "}
@@ -819,7 +844,7 @@ export default function SchoolSettings() {
                       />
                       <span>
                         <span className="font-medium text-ink-900">Show CPD</span>
-                        <span className="block text-ink-700/60">
+                        <span className="block text-ink-700/80">
                           Training plans, classroom observations, appraisals, and certificates.
                         </span>
                       </span>
@@ -830,7 +855,7 @@ export default function SchoolSettings() {
 
               {joinCode ? (
                 <div className="rounded-xl border border-ink-900/10 bg-paper p-3">
-                  <div className="text-xs font-medium uppercase tracking-wide text-ink-700/55">Staff join code</div>
+                  <div className="text-xs font-medium uppercase tracking-wide text-ink-700/80">Staff join code</div>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <code className="font-mono text-lg tracking-widest">{joinCode}</code>
                     {user?.role === "PRINCIPAL" && (
@@ -839,12 +864,12 @@ export default function SchoolSettings() {
                       </button>
                     )}
                   </div>
-                  <p className="mt-1 text-xs text-ink-700/60">
+                  <p className="mt-1 text-xs text-ink-700/80">
                     Teachers and coordinators enter this code when they request an account.
                   </p>
                 </div>
               ) : (
-                <p className="text-sm text-ink-700/65">No staff join code is available for this school yet.</p>
+                <p className="text-sm text-ink-700/80">No staff join code is available for this school yet.</p>
               )}
             </div>
           )}
@@ -853,12 +878,12 @@ export default function SchoolSettings() {
             <div role="tabpanel" aria-labelledby="school-profile-tab-grading" className="space-y-5">
               <div>
                 <h3 className="font-serif text-xl mb-2">Grading framework</h3>
-                <p className="text-sm text-ink-700/65 mb-3">
+                <p className="text-sm text-ink-700/80 mb-3">
                   Choose a CBSE or Gulf preset, then fine-tune pass rules. These drive pass rates,
                   distinction lists, letter grades, and Insights. Values cannot be negative.
                 </p>
-                <label className="label">Grading scheme</label>
-                <select
+                <label className="label" htmlFor="field-grading-scheme-22">Grading scheme</label>
+                <select id="field-grading-scheme-22"
                   className="field mb-2"
                   value={assessment.gradingScheme}
                   onChange={(e) => {
@@ -881,7 +906,7 @@ export default function SchoolSettings() {
                     </option>
                   ))}
                 </select>
-                <p className="text-xs text-ink-700/55 mb-3">
+                <p className="text-xs text-ink-700/80 mb-3">
                   Saving with a named scheme (not Custom) applies that scheme’s pass mark, bands, and
                   subject-pass rules. Pick Custom to keep the numbers you edit below.
                 </p>
@@ -889,8 +914,8 @@ export default function SchoolSettings() {
 
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="label">Region</label>
-                  <select
+                  <label className="label" htmlFor="field-region-23">Region</label>
+                  <select id="field-region-23"
                     className="field"
                     value={assessment.region}
                     onChange={(e) =>
@@ -906,8 +931,8 @@ export default function SchoolSettings() {
                   </select>
                 </div>
                 <div>
-                  <label className="label">Student pass rule</label>
-                  <select
+                  <label className="label" htmlFor="field-student-pass-rule-24">Student pass rule</label>
+                  <select id="field-student-pass-rule-24"
                     className="field"
                     value={assessment.studentPassMode}
                     onChange={(e) =>
@@ -923,8 +948,8 @@ export default function SchoolSettings() {
                   </select>
                 </div>
                 <div>
-                  <label className="label">Subject / paper pass rule</label>
-                  <select
+                  <label className="label" htmlFor="field-subject-paper-pass-rule-25">Subject / paper pass rule</label>
+                  <select id="field-subject-paper-pass-rule-25"
                     className="field"
                     value={assessment.subjectPassMode}
                     onChange={(e) =>
@@ -943,8 +968,8 @@ export default function SchoolSettings() {
 
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="label">Pass percent</label>
-                  <input
+                  <label className="label" htmlFor="field-pass-percent-26">Pass percent</label>
+                  <input id="field-pass-percent-26"
                     className="field"
                     type="number"
                     min={0}
@@ -960,8 +985,8 @@ export default function SchoolSettings() {
                   />
                 </div>
                 <div>
-                  <label className="label">Distinction minimum %</label>
-                  <input
+                  <label className="label" htmlFor="field-distinction-minimum-27">Distinction minimum %</label>
+                  <input id="field-distinction-minimum-27"
                     className="field"
                     type="number"
                     min={0}
@@ -977,8 +1002,8 @@ export default function SchoolSettings() {
                   />
                 </div>
                 <div>
-                  <label className="label">Theory pass % (optional)</label>
-                  <input
+                  <label className="label" htmlFor="field-theory-pass-optional-28">Theory pass % (optional)</label>
+                  <input id="field-theory-pass-optional-28"
                     className="field"
                     type="number"
                     min={0}
@@ -997,8 +1022,8 @@ export default function SchoolSettings() {
                   />
                 </div>
                 <div>
-                  <label className="label">Practical pass % (optional)</label>
-                  <input
+                  <label className="label" htmlFor="field-practical-pass-optional-29">Practical pass % (optional)</label>
+                  <input id="field-practical-pass-optional-29"
                     className="field"
                     type="number"
                     min={0}
@@ -1021,7 +1046,7 @@ export default function SchoolSettings() {
               {assessment.region === "GULF" && (
                 <section className="rounded-xl border border-ink-900/10 bg-paper/60 p-3 space-y-3">
                   <h4 className="font-medium text-ink-900">Gulf extras</h4>
-                  <p className="text-sm text-ink-700/65">
+                  <p className="text-sm text-ink-700/80">
                     Host-country subjects suggested in Records → Subjects. Enable what your ministry
                     requires; bilingual report wording is remembered for letterheads and portal copy.
                   </p>
@@ -1047,7 +1072,7 @@ export default function SchoolSettings() {
                     </label>
                   ))}
                   {assessment.gulfSuggestedSubjects?.length > 0 && (
-                    <p className="text-xs text-ink-700/60">
+                    <p className="text-xs text-ink-700/80">
                       Suggested pool subjects:{" "}
                       {assessment.gulfSuggestedSubjects.map((s) => s.name).join(", ")}.
                     </p>
@@ -1057,13 +1082,13 @@ export default function SchoolSettings() {
 
               <section className="rounded-xl border border-ink-900/10 bg-paper/60 p-3 space-y-3">
                 <h4 className="font-medium text-ink-900">Teacher comparison (Insights)</h4>
-                <p className="text-sm text-ink-700/65">
+                <p className="text-sm text-ink-700/80">
                   Same-subject averages are for developmental review, not ranking staff in public. Soften
                   how coordinators see peer gaps.
                 </p>
                 <div>
-                  <label className="label">Who can open teacher comparisons</label>
-                  <select
+                  <label className="label" htmlFor="field-who-can-open-teacher-comparisons-30">Who can open teacher comparisons</label>
+                  <select id="field-who-can-open-teacher-comparisons-30"
                     className="field"
                     value={assessment.teacherCompare.visibility}
                     onChange={(e) =>
@@ -1128,12 +1153,13 @@ export default function SchoolSettings() {
               </section>
 
               <div>
-                <label className="label">Grade bands (high → low)</label>
+                <div className="label">Grade bands (high → low)</div>
                 <div className="space-y-2">
                   {bands.map((b, i) => (
                     <div key={i} className="grid grid-cols-2 gap-2">
                       <input
                         className="field"
+                        aria-label={`Grade for band ${i + 1}`}
                         value={b.grade}
                         onChange={(e) => {
                           updateBand(i, "grade", e.target.value);
@@ -1148,6 +1174,7 @@ export default function SchoolSettings() {
                         min={0}
                         max={100}
                         required
+                        aria-label={`Minimum percent for band ${i + 1}`}
                         value={b.min}
                         onKeyDown={rejectNegativeKey}
                         onChange={(e) => {
@@ -1161,16 +1188,17 @@ export default function SchoolSettings() {
                 </div>
               </div>
               <div>
-                <label className="label">Annual exam weights</label>
+                <div className="label">Annual exam weights</div>
                 <div className="grid sm:grid-cols-3 gap-2">
                   <div>
-                    <div className="text-[11px] text-ink-700/55 mb-1">Unit test</div>
+                    <div className="text-[11px] text-ink-700/80 mb-1">Unit test</div>
                     <input
                       className="field"
                       type="number"
                       min={0}
                       step={0.05}
                       required
+                      aria-label="Unit test weight"
                       value={weights.UNIT_TEST}
                       onKeyDown={rejectNegativeKey}
                       onChange={(e) =>
@@ -1182,13 +1210,14 @@ export default function SchoolSettings() {
                     />
                   </div>
                   <div>
-                    <div className="text-[11px] text-ink-700/55 mb-1">Mid term</div>
+                    <div className="text-[11px] text-ink-700/80 mb-1">Mid term</div>
                     <input
                       className="field"
                       type="number"
                       min={0}
                       step={0.05}
                       required
+                      aria-label="Mid term weight"
                       value={weights.MID_TERM}
                       onKeyDown={rejectNegativeKey}
                       onChange={(e) =>
@@ -1200,13 +1229,14 @@ export default function SchoolSettings() {
                     />
                   </div>
                   <div>
-                    <div className="text-[11px] text-ink-700/55 mb-1">Final</div>
+                    <div className="text-[11px] text-ink-700/80 mb-1">Final</div>
                     <input
                       className="field"
                       type="number"
                       min={0}
                       step={0.05}
                       required
+                      aria-label="Final exam weight"
                       value={weights.FINAL}
                       onKeyDown={rejectNegativeKey}
                       onChange={(e) =>

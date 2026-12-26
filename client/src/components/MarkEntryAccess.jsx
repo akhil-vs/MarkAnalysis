@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api.js";
 import { BusyLabel } from "./Spinner.jsx";
+import { formatDate, formatDateTime } from "../lib/formatDate.js";
 import { useToast } from "./Toast.jsx";
 
 export function formatDeadline(deadline) {
   if (!deadline) return "Not set";
-  return new Date(deadline).toLocaleDateString();
+  return formatDate(deadline);
 }
 
 export function subjectAccessLabel(access) {
   if (!access?.pastDeadline) return null;
-  const when = access.reviewedAt ? ` on ${new Date(access.reviewedAt).toLocaleString()}` : "";
+  const when = access.reviewedAt ? ` on ${formatDateTime(access.reviewedAt)}` : "";
   if (access.canEnter) return `Late entry approved${when}`;
   if (access.requestStatus === "PENDING") return "Requested — waiting for approval";
   if (access.requestStatus === "REJECTED") return `Request rejected${when}`;
@@ -74,7 +75,7 @@ export function EntryAccessNotice({ entryAccess, subjects, examId, classSectionI
   if (!access?.pastDeadline) {
     if (access?.deadline) {
       return (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ink-900/10 bg-white/70 px-4 py-3 text-sm text-ink-700/75">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-ink-900/10 bg-white/70 px-4 py-3 text-sm text-ink-700/80">
           <span>Mark entry deadline</span>
           <span className="rounded-full border border-ink-900/10 bg-cream px-3 py-1 text-xs font-medium text-ink-900">
             {formatDeadline(access.deadline)}
@@ -190,7 +191,7 @@ export function EntryAccessNotice({ entryAccess, subjects, examId, classSectionI
                   {rejected && <span className="mark-chip mark-chip-dirty">Rejected</span>}
                   {!pending && !rejected && <span className="mark-chip mark-chip-empty">Locked</span>}
                 </div>
-                <div className={`mt-1 text-xs ${pending ? "text-clay-600" : "text-ink-700/60"}`}>
+                <div className={`mt-1 text-xs ${pending ? "text-clay-600" : "text-ink-700/80"}`}>
                   {label}
                 </div>
                 {!pending && subjectAccess?.requestStatus !== "APPROVED" && (

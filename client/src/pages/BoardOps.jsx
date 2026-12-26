@@ -7,6 +7,7 @@ import { PageHeader } from "../components/Layout.jsx";
 import { BusyLabel, LoadingState } from "../components/Spinner.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { FieldError } from "../components/FieldError.jsx";
+import { formatDate, formatDateTime } from "../lib/formatDate.js";
 import { NAV_TITLES } from "../lib/nav.js";
 
 const TABS = [
@@ -22,21 +23,11 @@ function subjectLabel(s) {
 }
 
 function fmtDate(value) {
-  if (!value) return "—";
-  try {
-    return new Date(value).toLocaleDateString();
-  } catch {
-    return "—";
-  }
+  return formatDate(value) || "—";
 }
 
 function fmtDateTime(value) {
-  if (!value) return "—";
-  try {
-    return new Date(value).toLocaleString();
-  } catch {
-    return "—";
-  }
+  return formatDateTime(value) || "—";
 }
 
 function TabBar({ tab, onChange }) {
@@ -370,7 +361,7 @@ export default function BoardOps() {
         }
       />
 
-      <div className="rounded-xl border border-ink-900/10 bg-paper/70 px-3 py-2 text-sm text-ink-700/75">
+      <div className="rounded-xl border border-ink-900/10 bg-paper/70 px-3 py-2 text-sm text-ink-700/80">
         <span className="font-medium text-ink-900">Exam office</span> runs the term (registers, approvals, consolidated lists, hall tickets).{" "}
         <span className="font-medium text-ink-900">Board console</span> is for board-facing release and packs after those marks are ready.
       </div>
@@ -426,7 +417,7 @@ export default function BoardOps() {
 
           <form className="card p-4 sm:p-5 space-y-3" onSubmit={savePaper}>
             <h3 className="font-serif text-lg">Schedule a paper</h3>
-            <p className="text-xs text-ink-700/55">
+            <p className="text-xs text-ink-700/80">
               Edits here use the same paper schedule as{" "}
               <Link className="underline underline-offset-2" to="/exams">
                 Exams
@@ -434,8 +425,8 @@ export default function BoardOps() {
               . Use this form for venues and board calendar detail; use Records to set dates for a whole class at once.
             </p>
             <div>
-              <label className="label">Subject</label>
-              <select
+              <label className="label" htmlFor="field-subject-1">Subject</label>
+              <select id="field-subject-1"
                 className="field"
                 required
                 value={paperForm.subjectId}
@@ -450,8 +441,8 @@ export default function BoardOps() {
               </select>
             </div>
             <div>
-              <label className="label">Class name (optional)</label>
-              <input
+              <label className="label" htmlFor="field-class-name-optional-2">Class name (optional)</label>
+              <input id="field-class-name-optional-2"
                 className="field"
                 value={paperForm.className}
                 onChange={(e) => setPaperForm({ ...paperForm, className: e.target.value })}
@@ -460,8 +451,8 @@ export default function BoardOps() {
             </div>
             <div className="grid sm:grid-cols-3 gap-3">
               <div>
-                <label className="label">Date</label>
-                <input
+                <label className="label" htmlFor="field-date-3">Date</label>
+                <input id="field-date-3"
                   type="date"
                   className="field"
                   required
@@ -470,8 +461,8 @@ export default function BoardOps() {
                 />
               </div>
               <div>
-                <label className="label">Start</label>
-                <input
+                <label className="label" htmlFor="field-start-4">Start</label>
+                <input id="field-start-4"
                   type="time"
                   className="field"
                   value={paperForm.startTime}
@@ -479,8 +470,8 @@ export default function BoardOps() {
                 />
               </div>
               <div>
-                <label className="label">End</label>
-                <input
+                <label className="label" htmlFor="field-end-5">End</label>
+                <input id="field-end-5"
                   type="time"
                   className="field"
                   value={paperForm.endTime}
@@ -490,16 +481,16 @@ export default function BoardOps() {
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="label">Venue</label>
-                <input
+                <label className="label" htmlFor="field-venue-6">Venue</label>
+                <input id="field-venue-6"
                   className="field"
                   value={paperForm.venue}
                   onChange={(e) => setPaperForm({ ...paperForm, venue: e.target.value })}
                 />
               </div>
               <div>
-                <label className="label">Max marks</label>
-                <input
+                <label className="label" htmlFor="field-max-marks-7">Max marks</label>
+                <input id="field-max-marks-7"
                   type="number"
                   className="field"
                   min="0"
@@ -509,8 +500,8 @@ export default function BoardOps() {
               </div>
             </div>
             <div>
-              <label className="label">Notes</label>
-              <input
+              <label className="label" htmlFor="field-notes-8">Notes</label>
+              <input id="field-notes-8"
                 className="field"
                 value={paperForm.notes}
                 onChange={(e) => setPaperForm({ ...paperForm, notes: e.target.value })}
@@ -529,6 +520,7 @@ export default function BoardOps() {
               <div className="flex flex-wrap items-center gap-2">
                 <select
                   className="field-filter"
+                  aria-label="Class to publish"
                   value={publishClassId}
                   onChange={(e) => setPublishClassId(e.target.value)}
                 >
@@ -633,16 +625,17 @@ export default function BoardOps() {
                           <div className="font-medium text-sm">
                             {r.student?.rollNo} {r.student?.name}
                           </div>
-                          <div className="text-xs text-ink-700/65">
+                          <div className="text-xs text-ink-700/80">
                             {r.subject?.name} · {r.status}
                             {r.originalMarks != null ? ` · original ${r.originalMarks}` : ""}
                           </div>
-                          {r.reason && <p className="mt-1 text-xs text-ink-700/70">{r.reason}</p>}
+                          {r.reason && <p className="mt-1 text-xs text-ink-700/80">{r.reason}</p>}
                         </div>
                       </div>
                       <div className="grid sm:grid-cols-3 gap-2">
                         <select
                           className="field"
+                          aria-label="Review status"
                           value={draft.status}
                           onChange={(e) =>
                             setReviewDraft({
@@ -698,8 +691,8 @@ export default function BoardOps() {
           <form className="card p-4 sm:p-5 space-y-3" onSubmit={createReval}>
             <h3 className="font-serif text-lg">New request</h3>
             <div>
-              <label className="label">Class</label>
-              <select
+              <label className="label" htmlFor="field-class-9">Class</label>
+              <select id="field-class-9"
                 className="field"
                 required
                 value={revalForm.classSectionId}
@@ -716,8 +709,8 @@ export default function BoardOps() {
               </select>
             </div>
             <div>
-              <label className="label">Student</label>
-              <select
+              <label className="label" htmlFor="field-student-10">Student</label>
+              <select id="field-student-10"
                 className="field"
                 required
                 value={revalForm.studentId}
@@ -732,8 +725,8 @@ export default function BoardOps() {
               </select>
             </div>
             <div>
-              <label className="label">Subject</label>
-              <select
+              <label className="label" htmlFor="field-subject-11">Subject</label>
+              <select id="field-subject-11"
                 className="field"
                 required
                 value={revalForm.subjectId}
@@ -748,8 +741,8 @@ export default function BoardOps() {
               </select>
             </div>
             <div>
-              <label className="label">Reason</label>
-              <textarea
+              <label className="label" htmlFor="field-reason-12">Reason</label>
+              <textarea id="field-reason-12"
                 className="field"
                 rows={3}
                 value={revalForm.reason}
@@ -807,7 +800,7 @@ export default function BoardOps() {
                       <td>{p.label || "—"}</td>
                       <td>{p.status}</td>
                       <td>{p.createdBy?.name || "—"}</td>
-                      <td className="text-ink-700/75 text-xs">
+                      <td className="text-ink-700/80 text-xs">
                         {p.manifest?.subjectPaperScheduleCount ?? "—"} papers ·{" "}
                         {p.manifest?.approvedMarkCount ?? "—"} approved marks
                       </td>

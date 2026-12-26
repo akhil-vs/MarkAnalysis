@@ -51,10 +51,10 @@ function SegmentedControl({ value, onChange, tabs }) {
             type="button"
             role="tab"
             aria-selected={active}
-            className={`rounded-md px-3 py-1.5 text-xs sm:text-sm font-medium transition min-h-[2.25rem] ${
+            className={`rounded-md px-3 py-1.5 text-xs sm:text-sm font-medium transition min-h-[2.75rem] ${
               active
                 ? "bg-moss-500 text-white shadow-sm"
-                : "text-ink-700/70 hover:text-ink-900 hover:bg-white/70"
+                : "text-ink-700/80 hover:text-ink-900 hover:bg-white/70"
             }`}
             onClick={() => onChange(tab.id)}
           >
@@ -163,11 +163,11 @@ export default function CurricularPerformanceHub({
 
   const moreLink =
     tab === "class" ? (
-      <Link className="text-xs underline text-ink-700/60" to="/analysis/classes">
+      <Link className="text-xs underline text-ink-700/80" to="/analysis/classes">
         All classes
       </Link>
     ) : tab === "subject" ? (
-      <Link className="text-xs underline text-ink-700/60" to="/analysis/subjects">
+      <Link className="text-xs underline text-ink-700/80" to="/analysis/subjects">
         All subjects
       </Link>
     ) : null;
@@ -179,7 +179,7 @@ export default function CurricularPerformanceHub({
     <Panel className="mb-4" title="Curricular performance" action={moreLink}>
       <div className="mb-4 flex flex-col gap-3">
         <SegmentedControl value={tab} onChange={setTab} tabs={HUB_TABS} />
-        <p className="max-w-3xl text-xs leading-relaxed text-ink-700/60">{TAB_HELP[tab]}</p>
+        <p className="max-w-3xl text-xs leading-relaxed text-ink-700/80">{TAB_HELP[tab]}</p>
       </div>
 
       <TableToolbar
@@ -190,7 +190,7 @@ export default function CurricularPerformanceHub({
         total={sourceRows.length}
         className="mb-4"
       >
-        <label className="inline-flex items-center gap-1.5 text-xs text-ink-700/60 shrink-0">
+        <label className="inline-flex items-center gap-1.5 text-xs text-ink-700/80 shrink-0">
           <span className="whitespace-nowrap">Sort by</span>
           <select
             className="field-filter !min-w-[9.5rem]"
@@ -236,7 +236,7 @@ export default function CurricularPerformanceHub({
                 {rows.map((row) => {
                   const versus = comparedWithAverage(row.average, schoolAverage);
                   const versusClass =
-                    versus.tone === "up" ? "text-moss-600" : versus.tone === "down" ? "text-clay-600" : "text-ink-700/70";
+                    versus.tone === "up" ? "text-moss-600" : versus.tone === "down" ? "text-clay-600" : "text-ink-700/80";
                   return (
                     <tr key={row.id}>
                       <td data-label={nameHeader} className="align-top">

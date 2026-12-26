@@ -63,6 +63,7 @@ Operators must complete [SECURITY.md](../SECURITY.md) and:
 
 - [ ] `DATABASE_URL` and strong `JWT_SECRET` (≥16 chars); on Vercel also set pooled `POSTGRES_URL` / `POSTGRES_PRISMA_URL`
 - [ ] GitHub Actions repository secret `DATABASE_URL` so **Migrate database** succeeds on main (fail-closed if unset)
+- [ ] Branch protection requires the CI jobs before merge, and Vercel holds the production deployment until **CI** and **Migrate database** succeed
 - [ ] `PLATFORM_ADMIN_PASSWORD` set; then `PLATFORM_ADMIN_PASSWORD_LOCKED=true`
 - [ ] `CLIENT_ORIGIN` includes every real SPA origin (custom domains)
 - [ ] `PILOT_NOTIFY_EMAIL` (preferred) or `VITE_PILOT_CONTACT_EMAIL` so form submissions queue email
@@ -80,6 +81,10 @@ Operators must complete [SECURITY.md](../SECURITY.md) and:
 **Success:** co-ordinator produces an **official** consolidated list without a spreadsheet merge  
 
 Approach via `docs/pitch/` (outreach + leave-behind). Full email-first GTM: [`marketing/email-gtm-plan.md`](./marketing/email-gtm-plan.md).
+
+## Launch interface decision
+
+The first pilot schools use the current light interface in English. Dark mode and languages other than English are not required for this launch. Add either one only when a launch school asks for it.
 
 ## Intentionally deferred for v1 pilots
 

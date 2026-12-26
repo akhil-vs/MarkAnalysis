@@ -50,7 +50,7 @@ export default function AnalysisHub() {
                 className="rounded-xl border border-clay-500/25 bg-[#fbf4ec] p-4 hover:border-clay-500/50"
               >
                 <div className="font-medium text-ink-900">{card.question}</div>
-                <p className="mt-1 text-sm text-ink-700/70">{card.body}</p>
+                <p className="mt-1 text-sm text-ink-700/80">{card.body}</p>
               </Link>
             ))}
           </div>
@@ -63,7 +63,7 @@ export default function AnalysisHub() {
           {cards.map((card) => (
             <Link key={card.to} to={card.to} className="card p-5 hover:border-clay-500">
               <div className="font-serif text-2xl">{card.title}</div>
-              <p className="mt-2 text-sm text-ink-700/70">{card.body}</p>
+              <p className="mt-2 text-sm text-ink-700/80">{card.body}</p>
             </Link>
           ))}
         </div>

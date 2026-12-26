@@ -120,7 +120,7 @@ export default function SubjectSchoolAnalytics() {
           title="Teachers of this subject"
           action={
             data.teacherCompare?.comparable ? (
-              <Link className="text-xs underline text-ink-700/60" to={paths.compareTeachers(data.name)}>
+              <Link className="text-xs underline text-ink-700/80" to={paths.compareTeachers(data.name)}>
                 Open comparison
               </Link>
             ) : null
@@ -129,7 +129,7 @@ export default function SubjectSchoolAnalytics() {
           {comparableNote(data.teacherCompare?.comparable, data.name)}
           <TeacherCompareTable rows={teachers} />
           {data.teacherCompare?.spread != null && data.teacherCompare.comparable && (
-            <p className="text-xs text-ink-700/60 mt-3">
+            <p className="text-xs text-ink-700/80 mt-3">
               Spread between teachers is {data.teacherCompare.spread} points.
               {data.teacherCompare.leader ? ` ${data.teacherCompare.leader.teacher} leads.` : ""}
             </p>

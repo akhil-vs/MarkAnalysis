@@ -1,0 +1,736 @@
+[
+  {
+    "id": "column.public.MarkAudit.studentId",
+    "label": "Add column \"studentId\" to \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "studentId",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"studentId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MarkAudit",
+          "studentId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"studentId\"",
+        "sql": "ALTER TABLE \"public\".\"MarkAudit\" ADD COLUMN \"studentId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"studentId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MarkAudit",
+          "studentId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.MarkAudit.subjectId",
+    "label": "Add column \"subjectId\" to \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "subjectId",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"subjectId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MarkAudit",
+          "subjectId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"subjectId\"",
+        "sql": "ALTER TABLE \"public\".\"MarkAudit\" ADD COLUMN \"subjectId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"subjectId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MarkAudit",
+          "subjectId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.MarkAudit.examId",
+    "label": "Add column \"examId\" to \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "examId",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"examId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MarkAudit",
+          "examId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"examId\"",
+        "sql": "ALTER TABLE \"public\".\"MarkAudit\" ADD COLUMN \"examId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"examId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MarkAudit",
+          "examId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.MarkAudit.oldPractical",
+    "label": "Add column \"oldPractical\" to \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "oldPractical",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"oldPractical\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MarkAudit",
+          "oldPractical"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"oldPractical\"",
+        "sql": "ALTER TABLE \"public\".\"MarkAudit\" ADD COLUMN \"oldPractical\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"oldPractical\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MarkAudit",
+          "oldPractical"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.MarkAudit.newPractical",
+    "label": "Add column \"newPractical\" to \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "newPractical",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"newPractical\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MarkAudit",
+          "newPractical"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"newPractical\"",
+        "sql": "ALTER TABLE \"public\".\"MarkAudit\" ADD COLUMN \"newPractical\" float8"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"newPractical\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MarkAudit",
+          "newPractical"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data.MarkAudit.owner",
+    "label": "Copy the pupil, subject, and exam of each mark onto its audit rows",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "fill studentId, subjectId, and examId from the mark",
+        "sql": "UPDATE \"public\".\"MarkAudit\" a\n              SET \"studentId\" = m.\"studentId\", \"subjectId\" = m.\"subjectId\", \"examId\" = m.\"examId\"\n              FROM \"public\".\"Mark\" m WHERE a.\"studentId\" IS NULL AND m.\"id\" = a.\"markId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "every audit row with a mark has its owner",
+        "sql": "SELECT NOT EXISTS (\n  SELECT 1 FROM \"public\".\"MarkAudit\" WHERE \"markId\" IS NOT NULL AND \"studentId\" IS NULL\n) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "index.MarkAudit.MarkAudit_studentId_idx_bf255322",
+    "label": "Create index \"MarkAudit_studentId_idx_bf255322\" on \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MarkAudit_studentId_idx_bf255322",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MarkAudit_studentId_idx_bf255322\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarkAudit_studentId_idx_bf255322\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MarkAudit_studentId_idx_bf255322\"",
+        "sql": "CREATE INDEX \"MarkAudit_studentId_idx_bf255322\" ON \"public\".\"MarkAudit\" (\"studentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MarkAudit_studentId_idx_bf255322\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarkAudit_studentId_idx_bf255322\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MarkAudit.MarkAudit_studentId_fkey",
+    "label": "Add foreign key \"MarkAudit_studentId_fkey\" on \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MarkAudit_studentId_fkey",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MarkAudit_studentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MarkAudit_studentId_fkey",
+          "public",
+          "\"public\".\"MarkAudit\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MarkAudit_studentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MarkAudit\"\nADD CONSTRAINT \"MarkAudit_studentId_fkey\"\nFOREIGN KEY (\"studentId\")\nREFERENCES \"public\".\"Student\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MarkAudit_studentId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MarkAudit_studentId_fkey",
+          "public",
+          "\"public\".\"MarkAudit\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MarkAudit.MarkAudit_subjectId_idx_84df2a1d",
+    "label": "Create index \"MarkAudit_subjectId_idx_84df2a1d\" on \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MarkAudit_subjectId_idx_84df2a1d",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MarkAudit_subjectId_idx_84df2a1d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarkAudit_subjectId_idx_84df2a1d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MarkAudit_subjectId_idx_84df2a1d\"",
+        "sql": "CREATE INDEX \"MarkAudit_subjectId_idx_84df2a1d\" ON \"public\".\"MarkAudit\" (\"subjectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MarkAudit_subjectId_idx_84df2a1d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarkAudit_subjectId_idx_84df2a1d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MarkAudit.MarkAudit_subjectId_fkey",
+    "label": "Add foreign key \"MarkAudit_subjectId_fkey\" on \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MarkAudit_subjectId_fkey",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MarkAudit_subjectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MarkAudit_subjectId_fkey",
+          "public",
+          "\"public\".\"MarkAudit\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MarkAudit_subjectId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MarkAudit\"\nADD CONSTRAINT \"MarkAudit_subjectId_fkey\"\nFOREIGN KEY (\"subjectId\")\nREFERENCES \"public\".\"Subject\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MarkAudit_subjectId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MarkAudit_subjectId_fkey",
+          "public",
+          "\"public\".\"MarkAudit\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MarkAudit.MarkAudit_examId_idx_a57bdadd",
+    "label": "Create index \"MarkAudit_examId_idx_a57bdadd\" on \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MarkAudit_examId_idx_a57bdadd",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MarkAudit_examId_idx_a57bdadd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarkAudit_examId_idx_a57bdadd\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MarkAudit_examId_idx_a57bdadd\"",
+        "sql": "CREATE INDEX \"MarkAudit_examId_idx_a57bdadd\" ON \"public\".\"MarkAudit\" (\"examId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MarkAudit_examId_idx_a57bdadd\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarkAudit_examId_idx_a57bdadd\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MarkAudit.MarkAudit_examId_fkey",
+    "label": "Add foreign key \"MarkAudit_examId_fkey\" on \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MarkAudit_examId_fkey",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MarkAudit_examId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MarkAudit_examId_fkey",
+          "public",
+          "\"public\".\"MarkAudit\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MarkAudit_examId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MarkAudit\"\nADD CONSTRAINT \"MarkAudit_examId_fkey\"\nFOREIGN KEY (\"examId\")\nREFERENCES \"public\".\"Exam\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MarkAudit_examId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MarkAudit_examId_fkey",
+          "public",
+          "\"public\".\"MarkAudit\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.MarkAudit.markId",
+    "label": "Drop NOT NULL on \"MarkAudit\".\"markId\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "markId",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"markId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "MarkAudit",
+          "markId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"markId\"",
+        "sql": "ALTER TABLE \"public\".\"MarkAudit\" ALTER COLUMN \"markId\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"markId\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "MarkAudit",
+          "markId",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.MarkAudit.MarkAudit_markId_fkey",
+    "label": "Drop constraint \"MarkAudit_markId_fkey\" on \"MarkAudit\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MarkAudit_markId_fkey",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MarkAudit_markId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MarkAudit_markId_fkey",
+          "public",
+          "\"public\".\"MarkAudit\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"MarkAudit_markId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MarkAudit\" DROP CONSTRAINT \"MarkAudit_markId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"MarkAudit_markId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MarkAudit_markId_fkey",
+          "public",
+          "\"public\".\"MarkAudit\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MarkAudit.MarkAudit_markId_fkey",
+    "label": "Add foreign key \"MarkAudit_markId_fkey\" on \"MarkAudit\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MarkAudit_markId_fkey",
+        "table": "MarkAudit"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MarkAudit_markId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MarkAudit_markId_fkey",
+          "public",
+          "\"public\".\"MarkAudit\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MarkAudit_markId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MarkAudit\"\nADD CONSTRAINT \"MarkAudit_markId_fkey\"\nFOREIGN KEY (\"markId\")\nREFERENCES \"public\".\"Mark\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MarkAudit_markId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MarkAudit_markId_fkey",
+          "public",
+          "\"public\".\"MarkAudit\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.MarkEntryAccessRequest.MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI",
+    "label": "Add unique constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\" on \"MarkEntryAccessRequest\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "drop constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\"",
+        "sql": "ALTER TABLE \"public\".\"MarkEntryAccessRequest\" DROP CONSTRAINT IF EXISTS \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\""
+      },
+      {
+        "description": "drop index \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\""
+      },
+      {
+        "description": "drop index \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_key\""
+      },
+      {
+        "description": "drop index \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_kin\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_kin\""
+      },
+      {
+        "description": "add constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\"",
+        "sql": "ALTER TABLE \"public\".\"MarkEntryAccessRequest\" ADD CONSTRAINT \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\" UNIQUE (\"examId\", \"teacherId\", \"classSectionId\", \"subjectId\", \"kind\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\" covers 5 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"MarkEntryAccessRequest\"'::regclass AND conname = 'MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI' AND contype = 'u' AND cardinality(conkey) = 5) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "alterType.TeacherLeave.createdAt",
+    "label": "Store \"TeacherLeave\".\"createdAt\" with a time zone",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "change the type of \"createdAt\"",
+        "sql": "ALTER TABLE \"public\".\"TeacherLeave\" ALTER COLUMN \"createdAt\" TYPE timestamptz USING \"createdAt\" AT TIME ZONE 'UTC'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify the type of \"createdAt\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'TeacherLeave' AND column_name = 'createdAt' AND data_type = 'timestamp with time zone' AND datetime_precision = 6) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "alterType.TeacherLeave.updatedAt",
+    "label": "Store \"TeacherLeave\".\"updatedAt\" with a time zone",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "change the type of \"updatedAt\"",
+        "sql": "ALTER TABLE \"public\".\"TeacherLeave\" ALTER COLUMN \"updatedAt\" TYPE timestamptz USING \"updatedAt\" AT TIME ZONE 'UTC'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify the type of \"updatedAt\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'TeacherLeave' AND column_name = 'updatedAt' AND data_type = 'timestamp with time zone' AND datetime_precision = 6) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "alterType.TimetableSubstitution.createdAt",
+    "label": "Store \"TimetableSubstitution\".\"createdAt\" with a time zone",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "change the type of \"createdAt\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\" ALTER COLUMN \"createdAt\" TYPE timestamptz USING \"createdAt\" AT TIME ZONE 'UTC'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify the type of \"createdAt\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'TimetableSubstitution' AND column_name = 'createdAt' AND data_type = 'timestamp with time zone' AND datetime_precision = 6) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "reorder.AuditAction",
+    "label": "Put the values of enum type \"AuditAction\" in the contract's order",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create the ordered type",
+        "sql": "CREATE TYPE \"public\".\"AuditAction_ordered\" AS ENUM ('MARK_CHANGED', 'MARK_DELETED', 'MARK_SUBMITTED', 'MARK_APPROVED', 'MARK_UNAPPROVED', 'MARK_MODERATED', 'ACCESS_REQUESTED', 'ACCESS_APPROVED', 'ACCESS_REJECTED', 'USER_CREATED', 'USER_STATUS_CHANGED', 'USER_ROLE_CHANGED', 'USER_PASSWORD_RESET', 'EXAM_CREATED', 'EXAM_UPDATED', 'EXAM_DELETED', 'SCHOOL_CREATED', 'SCHOOL_UPDATED', 'SCHOOL_STATUS_CHANGED', 'SCHOOL_DATA_DELETED', 'SCHOOL_DELETED', 'USER_UPDATED', 'USER_DELETED', 'USER_ASSIGNMENTS_TRANSFERRED', 'MFA_ENABLED', 'MFA_DISABLED', 'REPORT_CARD_PUBLISHED', 'REPORT_CARD_SIGNED_OFF', 'REVALUATION_REQUESTED', 'REVALUATION_REVIEWED', 'BOARD_PACK_CREATED', 'PARENT_NOTIFIED', 'BACKUP_CREATED', 'BACKUP_RESTORED', 'CPD_UPDATED', 'HALL_TICKET_CREATED', 'HALL_TICKET_UPDATED', 'HALL_TICKET_DELETED', 'TEACHER_LEAVE_CREATED', 'TEACHER_LEAVE_REQUESTED', 'TEACHER_LEAVE_APPROVED', 'TEACHER_LEAVE_REJECTED', 'TEACHER_LEAVE_CANCELLED', 'SUBSTITUTE_ASSIGNED', 'SUBSTITUTE_REMOVED', 'ANSWER_WINDOW_CREATED', 'ANSWER_WINDOW_UPDATED', 'ANSWER_WINDOW_REVOKED', 'ANSWER_SCHEME_CONFIRMED', 'ANSWER_SCRIPT_SUBMITTED', 'ANSWER_MARKS_SAVED')"
+      },
+      {
+        "description": "move \"ActivityAudit\".\"action\" to it",
+        "sql": "ALTER TABLE \"public\".\"ActivityAudit\" ALTER COLUMN \"action\" TYPE \"public\".\"AuditAction_ordered\" USING \"action\"::text::\"public\".\"AuditAction_ordered\""
+      },
+      {
+        "description": "drop the old type",
+        "sql": "DROP TYPE \"public\".\"AuditAction\""
+      },
+      {
+        "description": "take its name",
+        "sql": "ALTER TYPE \"public\".\"AuditAction_ordered\" RENAME TO \"AuditAction\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify the order",
+        "sql": "SELECT array_agg(enumlabel::text ORDER BY enumsortorder) = ARRAY['MARK_CHANGED', 'MARK_DELETED', 'MARK_SUBMITTED', 'MARK_APPROVED', 'MARK_UNAPPROVED', 'MARK_MODERATED', 'ACCESS_REQUESTED', 'ACCESS_APPROVED', 'ACCESS_REJECTED', 'USER_CREATED', 'USER_STATUS_CHANGED', 'USER_ROLE_CHANGED', 'USER_PASSWORD_RESET', 'EXAM_CREATED', 'EXAM_UPDATED', 'EXAM_DELETED', 'SCHOOL_CREATED', 'SCHOOL_UPDATED', 'SCHOOL_STATUS_CHANGED', 'SCHOOL_DATA_DELETED', 'SCHOOL_DELETED', 'USER_UPDATED', 'USER_DELETED', 'USER_ASSIGNMENTS_TRANSFERRED', 'MFA_ENABLED', 'MFA_DISABLED', 'REPORT_CARD_PUBLISHED', 'REPORT_CARD_SIGNED_OFF', 'REVALUATION_REQUESTED', 'REVALUATION_REVIEWED', 'BOARD_PACK_CREATED', 'PARENT_NOTIFIED', 'BACKUP_CREATED', 'BACKUP_RESTORED', 'CPD_UPDATED', 'HALL_TICKET_CREATED', 'HALL_TICKET_UPDATED', 'HALL_TICKET_DELETED', 'TEACHER_LEAVE_CREATED', 'TEACHER_LEAVE_REQUESTED', 'TEACHER_LEAVE_APPROVED', 'TEACHER_LEAVE_REJECTED', 'TEACHER_LEAVE_CANCELLED', 'SUBSTITUTE_ASSIGNED', 'SUBSTITUTE_REMOVED', 'ANSWER_WINDOW_CREATED', 'ANSWER_WINDOW_UPDATED', 'ANSWER_WINDOW_REVOKED', 'ANSWER_SCHEME_CONFIRMED', 'ANSWER_SCRIPT_SUBMITTED', 'ANSWER_MARKS_SAVED'] AS \"result\" FROM pg_enum WHERE enumtypid = '\"public\".\"AuditAction\"'::regtype"
+      }
+    ]
+  }
+]

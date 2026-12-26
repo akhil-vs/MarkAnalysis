@@ -7,13 +7,13 @@ import { Link } from "react-router-dom";
 export default function Breadcrumb({ items }) {
   if (!items?.length) return null;
   return (
-    <nav aria-label="Breadcrumb" className="mb-3 text-xs text-ink-700/60">
+    <nav aria-label="Breadcrumb" className="mb-3 text-xs text-ink-700/80">
       <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
         {items.map((item, i) => {
           const last = i === items.length - 1;
           return (
             <li key={`${item.label}-${i}`} className="flex items-center gap-1.5 min-w-0">
-              {i > 0 && <span aria-hidden="true" className="text-ink-700/35">/</span>}
+              {i > 0 && <span aria-hidden="true" className="text-ink-700/80">/</span>}
               {item.to && !last ? (
                 <Link to={item.to} className="truncate hover:text-ink-900 hover:underline">
                   {item.label}

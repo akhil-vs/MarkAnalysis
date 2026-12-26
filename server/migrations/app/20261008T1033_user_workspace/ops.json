@@ -4,22 +4,21 @@
     "label": "Create enum type \"PilotRequestStatus\"",
     "operationClass": "additive",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "type",
-        "name": "PilotRequestStatus"
-      }
+      "id": "postgres"
     },
     "precheck": [],
     "execute": [
       {
         "description": "create enum type \"PilotRequestStatus\"",
-        "sql": "CREATE TYPE \"public\".\"PilotRequestStatus\" AS ENUM ('PENDING', 'CONTACTED', 'DECLINED', 'PROVISIONED')",
-        "params": []
+        "sql": "CREATE TYPE \"public\".\"PilotRequestStatus\" AS ENUM ('PENDING', 'CONTACTED', 'DECLINED', 'PROVISIONED')"
       }
     ],
-    "postcheck": []
+    "postcheck": [
+      {
+        "description": "verify enum type \"PilotRequestStatus\" exists",
+        "sql": "SELECT to_regtype('\"public\".\"PilotRequestStatus\"') IS NOT NULL AS \"result\""
+      }
+    ]
   },
   {
     "id": "table.PilotRequest",

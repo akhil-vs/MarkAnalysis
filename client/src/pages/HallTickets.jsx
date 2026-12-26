@@ -7,6 +7,7 @@ import { EmptyNote, Panel } from "../components/DashboardKit.jsx";
 import { PageHeader } from "../components/Layout.jsx";
 import { BusyLabel, Spinner } from "../components/Spinner.jsx";
 import { useToast } from "../components/Toast.jsx";
+import { formatDate, formatDateTime } from "../lib/formatDate.js";
 import { NAV_TITLES } from "../lib/nav.js";
 import { isLeadership } from "../lib/roles.js";
 
@@ -322,7 +323,7 @@ export default function HallTickets() {
                   onClick={() => selectClassGroup(group.className)}
                 >
                   <div className="font-medium">Class {group.className}</div>
-                  <div className={`text-xs ${selectedClassName === group.className ? "text-cream/70" : "text-ink-700/60"}`}>
+                  <div className={`text-xs ${selectedClassName === group.className ? "text-cream/70" : "text-ink-700/80"}`}>
                     {group.divisions.length} division{group.divisions.length === 1 ? "" : "s"} · {group.studentCount} students
                     {group.issuedCount ? ` · ${group.issuedCount} saved` : ""}
                   </div>
@@ -348,7 +349,7 @@ export default function HallTickets() {
                       onClick={() => selectDivision(div.id)}
                     >
                       <span className="font-medium">{div.label}</span>
-                      <span className={`ml-2 text-xs ${selectedId === div.id ? "text-cream/70" : "text-ink-700/60"}`}>
+                      <span className={`ml-2 text-xs ${selectedId === div.id ? "text-cream/70" : "text-ink-700/80"}`}>
                         {div.studentCount} · {div.issue ? "Saved" : "New"}
                       </span>
                     </button>
@@ -408,15 +409,15 @@ export default function HallTickets() {
 
                     <div className="grid gap-3 sm:grid-cols-3">
                       <div className="rounded-lg border border-ink-900/10 bg-cream/40 px-3 py-2">
-                        <div className="text-xs uppercase tracking-wide text-ink-700/50">Students</div>
+                        <div className="text-xs uppercase tracking-wide text-ink-700/80">Students</div>
                         <div className="font-serif text-xl">{preview.studentCount}</div>
                       </div>
                       <div className="rounded-lg border border-ink-900/10 bg-cream/40 px-3 py-2">
-                        <div className="text-xs uppercase tracking-wide text-ink-700/50">With photo</div>
+                        <div className="text-xs uppercase tracking-wide text-ink-700/80">With photo</div>
                         <div className="font-serif text-xl">{preview.photoCount}</div>
                       </div>
                       <div className="rounded-lg border border-ink-900/10 bg-cream/40 px-3 py-2">
-                        <div className="text-xs uppercase tracking-wide text-ink-700/50">Papers</div>
+                        <div className="text-xs uppercase tracking-wide text-ink-700/80">Papers</div>
                         <div className="font-serif text-xl">{preview.paperCount}</div>
                       </div>
                     </div>
@@ -434,14 +435,14 @@ export default function HallTickets() {
                             {preview.issue ? "Modify hall ticket settings" : "Create hall ticket batch"}
                           </h3>
                           {preview.issue && (
-                            <span className="text-xs text-ink-700/50">
-                              Saved · last updated {new Date(preview.issue.updatedAt).toLocaleString()}
+                            <span className="text-xs text-ink-700/80">
+                              Saved · last updated {formatDateTime(preview.issue.updatedAt)}
                             </span>
                           )}
                         </div>
                         <div className="grid gap-3 md:grid-cols-2">
                           <label className="block text-sm">
-                            <span className="mb-1 block text-ink-700/70">Title on ticket</span>
+                            <span className="mb-1 block text-ink-700/80">Title on ticket</span>
                             <input
                               className="field"
                               value={form.title}
@@ -451,7 +452,7 @@ export default function HallTickets() {
                             />
                           </label>
                           <label className="block text-sm">
-                            <span className="mb-1 block text-ink-700/70">Exam centre</span>
+                            <span className="mb-1 block text-ink-700/80">Exam centre</span>
                             <input
                               className="field"
                               value={form.examCentre}
@@ -460,7 +461,7 @@ export default function HallTickets() {
                             />
                           </label>
                           <label className="block text-sm">
-                            <span className="mb-1 block text-ink-700/70">Default venue</span>
+                            <span className="mb-1 block text-ink-700/80">Default venue</span>
                             <input
                               className="field"
                               value={form.defaultVenue}
@@ -480,7 +481,7 @@ export default function HallTickets() {
                           </label>
                         </div>
                         <label className="block text-sm">
-                          <span className="mb-1 block text-ink-700/70">Instructions on ticket</span>
+                          <span className="mb-1 block text-ink-700/80">Instructions on ticket</span>
                           <textarea
                             className="field min-h-[4.5rem]"
                             value={form.instructions}
@@ -489,7 +490,7 @@ export default function HallTickets() {
                           />
                         </label>
                         <label className="block text-sm">
-                          <span className="mb-1 block text-ink-700/70">Internal notes (not printed)</span>
+                          <span className="mb-1 block text-ink-700/80">Internal notes (not printed)</span>
                           <textarea
                             className="field min-h-[3rem]"
                             value={form.internalNotes}
@@ -522,17 +523,17 @@ export default function HallTickets() {
                         <div className="font-medium text-ink-900">
                           {preview.issue?.title || preview.defaults?.title}
                         </div>
-                        <p className="mt-1 text-ink-700/70">
+                        <p className="mt-1 text-ink-700/80">
                           {preview.issue?.instructions || preview.defaults?.instructions}
                         </p>
                         {(preview.issue?.examCentre || preview.issue?.defaultVenue) && (
-                          <p className="mt-2 text-xs text-ink-700/60">
+                          <p className="mt-2 text-xs text-ink-700/80">
                             {preview.issue.examCentre ? `Centre: ${preview.issue.examCentre}` : ""}
                             {preview.issue.examCentre && preview.issue.defaultVenue ? " · " : ""}
                             {preview.issue.defaultVenue ? `Default venue: ${preview.issue.defaultVenue}` : ""}
                           </p>
                         )}
-                        <p className="mt-2 text-xs text-ink-700/50">View only — ask the principal or exam coordinator to change settings.</p>
+                        <p className="mt-2 text-xs text-ink-700/80">View only — ask the principal or exam coordinator to change settings.</p>
                       </div>
                     )}
 
@@ -541,7 +542,7 @@ export default function HallTickets() {
                       {preview.papers?.length ? (
                         <div className="overflow-x-auto rounded-lg border border-ink-900/10">
                           <table className="min-w-full text-left text-sm">
-                            <thead className="bg-cream/60 text-xs uppercase tracking-wide text-ink-700/60">
+                            <thead className="bg-cream/60 text-xs uppercase tracking-wide text-ink-700/80">
                               <tr>
                                 <th className="px-3 py-2">Subject</th>
                                 <th className="px-3 py-2">Date</th>
@@ -555,12 +556,12 @@ export default function HallTickets() {
                                   <td className="px-3 py-2">
                                     {paper.subjectName}
                                     {paper.isElective ? (
-                                      <span className="ml-1 text-xs text-ink-700/50">(elective)</span>
+                                      <span className="ml-1 text-xs text-ink-700/80">(elective)</span>
                                     ) : null}
                                   </td>
                                   <td className={`px-3 py-2 ${paper.paperDate ? "" : "text-amber-800"}`}>
                                     {paper.paperDate
-                                      ? new Date(paper.paperDate).toLocaleDateString()
+                                      ? formatDate(paper.paperDate)
                                       : "—"}
                                   </td>
                                   <td
@@ -570,7 +571,7 @@ export default function HallTickets() {
                                   >
                                     {[paper.startTime, paper.endTime].filter(Boolean).join("–") || "—"}
                                   </td>
-                                  <td className="px-3 py-2 text-ink-700/45">__________</td>
+                                  <td className="px-3 py-2 text-ink-700/80">__________</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -587,7 +588,7 @@ export default function HallTickets() {
                       <h3 className="mb-2 font-serif text-lg">Students on the sheet</h3>
                       <div className="overflow-x-auto rounded-lg border border-ink-900/10">
                         <table className="min-w-full text-left text-sm">
-                          <thead className="bg-cream/60 text-xs uppercase tracking-wide text-ink-700/60">
+                          <thead className="bg-cream/60 text-xs uppercase tracking-wide text-ink-700/80">
                             <tr>
                               <th className="px-3 py-2">Roll</th>
                               <th className="px-3 py-2">Name</th>
@@ -609,7 +610,7 @@ export default function HallTickets() {
                           </tbody>
                         </table>
                       </div>
-                      <p className="mt-2 text-xs text-ink-700/50">
+                      <p className="mt-2 text-xs text-ink-700/80">
                         Upload student photos under Student photos (or Records → Students). Each ticket
                         lists every subject that student sits
                         {preview.ticketsPerPage

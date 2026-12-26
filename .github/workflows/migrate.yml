@@ -2,27 +2,48 @@ name: Migrate database
 
 on:
   workflow_dispatch:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths:
-      - "server/migrations/**"
-      - "server/src/prisma/contract.prisma"
-      - "server/prisma.config.ts"
+
+concurrency:
+  group: migrate-production
+  cancel-in-progress: false
 
 jobs:
   migrate:
+    # A failed CI run must not change the production schema.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: server
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Migrate only the commit CI just checked
+        if: github.event_name == 'workflow_run'
+        working-directory: .
+        env:
+          CHECKED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          tip=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$tip" != "$CHECKED_SHA" ]; then
+            echo "main is now $tip; the later CI run will migrate."
+            exit 0
+          fi
+          echo "checked=$CHECKED_SHA" >> "$GITHUB_OUTPUT"
+        id: tip
       - uses: actions/setup-node@v4
+        if: github.event_name == 'workflow_dispatch' || steps.tip.outputs.checked != ''
         with:
           node-version: "24"
           cache: npm
           cache-dependency-path: server/package-lock.json
       - name: Install and migrate
+        if: github.event_name == 'workflow_dispatch' || steps.tip.outputs.checked != ''
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
@@ -35,3 +56,4 @@ jobs:
           npm ci
           npx prisma contract emit
           npx prisma db migrate --advance-ref db
+          npx prisma db verify

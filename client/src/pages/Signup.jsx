@@ -9,6 +9,7 @@ import {
   parseJoinCode,
   parsePassword,
   PASSWORD_MIN_LENGTH,
+  passwordGuidance,
   requiredText,
 } from "../lib/formValidation.js";
 import { SHOW_PUBLIC_REGISTRATION } from "../lib/publicAccess.js";
@@ -115,7 +116,7 @@ export default function Signup() {
             onChange={(e) => set("joinCode", e.target.value.toUpperCase())}
             placeholder="ABCD-EFGH"
           />
-          <p className="mt-1 text-xs text-ink-700/60">Ask your principal for the code on School profile.</p>
+          <p className="mt-1 text-xs text-ink-700/80">Ask your principal for the code on School profile.</p>
         </div>
         <div>
           <label className="label" htmlFor="signup-school-id">
@@ -143,8 +144,8 @@ export default function Signup() {
             value={form.password}
             onChange={(e) => set("password", e.target.value)}
           />
-          <p className="mt-1 text-xs text-ink-700/60">
-            At least {PASSWORD_MIN_LENGTH} characters with a letter and a number.
+          <p className="mt-1 text-xs text-ink-700/80">
+            {passwordGuidance()}
           </p>
         </div>
         <div>
@@ -160,14 +161,14 @@ export default function Signup() {
             <option value="TEACHER">Teacher</option>
             <option value="EXAM_COORDINATOR">Exam Coordinator</option>
           </select>
-          <p className="mt-1 text-xs text-ink-700/60">Principal accounts are created from the platform console, by registering a school, or by an existing principal.</p>
+          <p className="mt-1 text-xs text-ink-700/80">Principal accounts are created from the platform console, by registering a school, or by an existing principal.</p>
         </div>
         {error && <FieldError message={error} />}
         {message && <p className="text-sm text-moss-600">{message}</p>}
         <button className="btn-primary w-full" disabled={busy}>
           <BusyLabel busy={busy} idle="Create account" busyText="Submitting…" />
         </button>
-        <p className="text-sm text-ink-700/70">
+        <p className="text-sm text-ink-700/80">
           Already approved? <Link className="underline" to="/login">Sign in</Link>
           {SHOW_PUBLIC_REGISTRATION && (
             <>

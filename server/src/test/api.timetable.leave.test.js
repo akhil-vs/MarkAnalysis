@@ -38,8 +38,11 @@ describe("API timetable leave + substitutes", () => {
     delete process.env.VERCEL;
     await runWithoutTenant(async () => {
       await ensureTeacherLeaveSchema();
-      const school = await prisma.school.findFirst({ where: { slug: "greenwood" } });
-      tenantId = school?.id || (await prisma.school.findFirst())?.id;
+      const principal = await prisma.user.findFirst({
+        where: { email: "principal@school.edu" },
+        select: { tenantId: true },
+      });
+      tenantId = principal?.tenantId || null;
     });
     server = await startTestServer();
   });

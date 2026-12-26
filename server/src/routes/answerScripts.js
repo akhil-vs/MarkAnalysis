@@ -7,6 +7,7 @@ import { ensureAnswerScriptsSchema } from "../lib/ensureSchema.js";
 import { hashPortalToken, mintPortalToken } from "../lib/portalToken.js";
 import { deleteBlob, putBlob } from "../lib/blobStore.js";
 import { logActivity } from "../lib/activityAudit.js";
+import { applyMarkPlans, parseMarkEntry, writePlan } from "../lib/markSave.js";
 import { contentDispositionAttachment } from "../lib/downloadName.js";
 import { studentTakesSubject } from "../lib/electiveEnrollment.js";
 import {
@@ -16,6 +17,7 @@ import {
   batchByteError,
   canMarkPaper,
   examTimetableBounds,
+  hasSecondIdentifier,
   normalizeAwards,
   normalizeQuestions,
   parsePaperWindowInput,
@@ -27,6 +29,8 @@ import {
   windowState,
 } from "../lib/answerScripts.js";
 import { readQuestionPaper, sanitizeAiError, QuestionPaperReadError } from "../lib/questionPaperAi.js";
+import { getSchoolProfile } from "../lib/school.js";
+import { parsePrivacySettings } from "../lib/pupilPrivacy.js";
 import {
   ensurePaperRecord,
   loadAnswerScriptExam,
@@ -111,11 +115,17 @@ answerScriptsRouter.get("/", async (req, res) => {
     canSchedule: isScheduler(req.user),
     window: windowPayload(bundle.window, null),
     portal: publicWindow(bundle),
+    timeZone: bundle.timeZone,
     timetable: timetableStatusForClasses(
       bundle.schedules,
       bundle.sections.map((section) => section.className)
     ),
     papers: subjects.map((subject) => paperSummary(bundle, subject, req.user)),
+    cannotSignIn: isScheduler(req.user)
+      ? bundle.students
+          .filter((student) => !hasSecondIdentifier(student))
+          .map(({ id, name, rollNo, className, section }) => ({ id, name, rollNo, className, section }))
+      : [],
     sections: bundle.sections
       .filter((section) =>
         isScheduler(req.user) || section.classTeacherId === req.user.userId
@@ -332,6 +342,12 @@ answerScriptsRouter.get("/paper-files/:fileId", async (req, res) => {
 
 answerScriptsRouter.post("/papers/:subjectId/read", async (req, res) => {
   if (!isScheduler(req.user)) return denyScheduler(res);
+  const privacy = parsePrivacySettings((await getSchoolProfile())?.privacySettings);
+  if (!privacy.questionPaperAi) {
+    return res.status(403).json({
+      error: "This school has not turned on question-paper reading. Enter the questions yourself, or ask the principal to turn it on.",
+    });
+  }
   const bundle = await bundleOr404(req.body?.examId, res);
   if (!bundle) return;
   const subject = bundle.subjectsById.get(req.params.subjectId);
@@ -578,6 +594,7 @@ answerScriptsRouter.get("/scripts/:scriptId", async (req, res) => {
       submittedAt: script.submittedAt,
       total: scriptTotal(questions, awards),
       canMark,
+      canReopen: isScheduler(req.user) && Boolean(script.submittedAt) && !awards.length,
       schemeStatus: bundle.papersBySubject.get(subject.id)?.schemeStatus || "EMPTY",
     },
     student: {
@@ -594,6 +611,30 @@ answerScriptsRouter.get("/scripts/:scriptId", async (req, res) => {
     awards,
     pages,
   });
+});
+
+answerScriptsRouter.post("/scripts/:scriptId/reopen", async (req, res) => {
+  if (!isScheduler(req.user)) {
+    return res.status(403).json({ error: "Only the exam co-ordinator can reopen a submitted script." });
+  }
+  const script = await prisma.answerScript.findUnique({
+    where: { id: req.params.scriptId },
+    select: { id: true, examId: true, submittedAt: true, student: { select: { name: true } }, subject: { select: { name: true } } },
+  });
+  if (!script) return res.status(404).json({ error: "Answer script not found." });
+  if (await prisma.answerScriptMark.count({ where: { scriptId: script.id } })) {
+    return res.status(409).json({ error: "Marking has started, so this script cannot be reopened." });
+  }
+  if (script.submittedAt) {
+    await prisma.answerScript.update({ where: { id: script.id }, data: { submittedAt: null } });
+    await logActivity({
+      actorId: req.user.userId,
+      action: "ANSWER_WINDOW_UPDATED",
+      summary: `Reopened a submitted answer script · ${script.student.name} · ${script.subject.name}`,
+      examId: script.examId,
+    });
+  }
+  res.json({ ok: true });
 });
 
 answerScriptsRouter.get("/pages/:pageId", async (req, res) => {
@@ -696,7 +737,6 @@ async function copyScriptToRegister(bundle, script, student, subject, userId) {
   const total = scriptTotal(questions, awards);
   const existing = await prisma.mark.findFirst({
     where: { studentId: student.id, subjectId: subject.id, examId: bundle.exam.id },
-    select: { id: true, status: true, marksObtained: true },
   });
   const planned = planRegisterCopy({
     total,
@@ -704,40 +744,17 @@ async function copyScriptToRegister(bundle, script, student, subject, userId) {
     existingStatus: existing?.status || null,
   });
   if (planned.error) return { name: student.name, error: planned.error };
-  if (!existing) {
-    const created = await prisma.mark.create({
-      data: {
-        studentId: student.id,
-        subjectId: subject.id,
-        examId: bundle.exam.id,
-        marksObtained: planned.marksObtained,
-        outcome: "SCORED",
-        enteredById: userId,
-        status: "DRAFT",
-      },
-    });
-    await prisma.markAudit.create({
-      data: {
-        markId: created.id,
-        changedById: userId,
-        oldValue: null,
-        newValue: planned.marksObtained,
-        reason: "Copied from the marked answer script",
-      },
-    });
-  } else if (existing.marksObtained !== planned.marksObtained) {
-    await prisma.mark.update({
-      where: { id: existing.id },
-      data: { marksObtained: planned.marksObtained, outcome: "SCORED" },
-    });
-    await prisma.markAudit.create({
-      data: {
-        markId: existing.id,
-        changedById: userId,
-        oldValue: existing.marksObtained,
-        newValue: planned.marksObtained,
-        reason: "Copied from the marked answer script",
-      },
+  const changed = existing?.marksObtained !== planned.marksObtained || existing?.outcome !== "SCORED";
+  if (changed) {
+    const parsed = parseMarkEntry(subject, existing, { marksObtained: planned.marksObtained });
+    if (parsed.error) return { name: student.name, error: parsed.error };
+    await applyMarkPlans(prisma, {
+      examId: bundle.exam.id,
+      userId,
+      plans: [writePlan(student.id, subject.id, existing, parsed)],
+      status: existing?.status || "DRAFT",
+      reason: "Copied from the marked answer script",
+      keepAuthor: true,
     });
   }
   return { name: student.name, marksObtained: planned.marksObtained };

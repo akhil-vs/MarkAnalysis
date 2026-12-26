@@ -7,8 +7,11 @@ assertDeployAuthConfig();
 
 // Warm schema catch-up on cold start. Request handlers also await bootstrapSchema
 // via app middleware so login cannot race ahead of RefreshToken / User columns.
-bootstrapSchema().catch((err) => {
-  console.error("bootstrapSchema failed", err);
-});
+bootstrapSchema()
+  .then(() => import("../server/src/lib/materializedViews.js"))
+  .then(({ initializeMaterializedViews }) => initializeMaterializedViews())
+  .catch((err) => {
+    console.error("bootstrapSchema failed", err);
+  });
 
 export default app;

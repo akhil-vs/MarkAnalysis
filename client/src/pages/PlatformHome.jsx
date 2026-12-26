@@ -126,7 +126,7 @@ export default function PlatformHome() {
         {healthError ? (
           <LoadError message={healthError} fallback="Could not load live ops health." />
         ) : (
-          <p className="text-sm text-ink-700/70">
+          <p className="text-sm text-ink-700/80">
             Health{health ? `: ${health.ok ? "ok" : "degraded"}` : ""}
             {health?.db ? ` · DB ${health.db.ok ? `${health.db.latencyMs}ms` : "down"}` : ""}
             {health ? ` · SMTP ${health.smtpConfigured ? "configured" : "not set"}` : ""}
@@ -183,7 +183,7 @@ export default function PlatformHome() {
               ))}
               {data && !data.recent?.length && (
                 <tr>
-                  <td colSpan={6} className="text-ink-700/60 py-6 text-center">
+                  <td colSpan={6} className="text-ink-700/80 py-6 text-center">
                     No schools yet. Add the first campus to get started.
                   </td>
                 </tr>

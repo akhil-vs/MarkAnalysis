@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-marks}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-marks}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB:-marks}
     # Bind only on localhost by default — override with POSTGRES_PUBLISH=0.0.0.0:5432 if needed.
     ports:
@@ -26,7 +26,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-marks}:${POSTGRES_PASSWORD:-marks}@db:5432/${POSTGRES_DB:-marks}?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-marks}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-marks}?schema=public
       # Required: docker compose fails API boot if this stays at the placeholder.
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET to a strong random value (≥32 chars recommended)}
       MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
@@ -40,10 +40,24 @@ services:
       PORT: "4000"
       NODE_ENV: production
       CRON_SECRET: ${CRON_SECRET:-}
+      PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:-}
+      PLATFORM_ADMIN_PASSWORD_LOCKED: ${PLATFORM_ADMIN_PASSWORD_LOCKED:-}
+      PLATFORM_ADMIN_EMAIL: ${PLATFORM_ADMIN_EMAIL:-}
+      SMTP_URL: ${SMTP_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
     volumes:
       - blobdata:/var/lib/sma-blobs
-    ports:
-      - "4000:4000"
+    expose:
+      - "4000"
     healthcheck:
       test:
         [
@@ -77,13 +91,15 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-marks}:${POSTGRES_PASSWORD:-marks}@db:5432/${POSTGRES_DB:-marks}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-marks}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-marks}
       BACKUP_DIR: /backups
       BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
       BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      BACKUP_FILES_DIR: /var/lib/sma-blobs
     volumes:
       - ./scripts/pg-dump-backup.sh:/opt/sma/pg-dump-backup.sh:ro
       - backups:/backups
+      - blobdata:/var/lib/sma-blobs:ro
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
@@ -114,10 +130,12 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-marks}:${POSTGRES_PASSWORD:-marks}@db:5432/${POSTGRES_DB:-marks}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-marks}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-marks}
       RESTORE_CHECK_DB: ${RESTORE_CHECK_DB:-marks_restore_check}
+      BLOB_STORAGE_PATH: /var/lib/sma-blobs
     volumes:
       - ./scripts/pg-dump-restore-check.sh:/opt/sma/pg-dump-restore-check.sh:ro
+      - blobdata:/var/lib/sma-blobs:ro
     entrypoint: ["/bin/sh", "/opt/sma/pg-dump-restore-check.sh"]
 
 volumes:

@@ -28,6 +28,7 @@ describe("applyLiveStaffUser", () => {
     assert.equal(applyLiveStaffUser(null).error.status, 401);
     assert.equal(applyLiveStaffUser({ id: "u1", status: "PENDING", role: "TEACHER" }).error.status, 401);
     assert.equal(applyLiveStaffUser({ id: "u1", status: "REJECTED", role: "TEACHER" }).error.status, 401);
+    assert.equal(applyLiveStaffUser({ id: "u1", status: "DEACTIVATED", role: "TEACHER" }).error.status, 401);
     assert.equal(applyLiveStaffUser({ id: "u1", status: "ACTIVE", role: "PARENT" }).error.status, 401);
   });
 });

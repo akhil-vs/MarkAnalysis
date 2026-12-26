@@ -1,0 +1,44 @@
+[
+  {
+    "id": "column.public.School.timeZone",
+    "label": "Add column \"timeZone\" to \"School\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "timeZone",
+        "table": "School"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"timeZone\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "School",
+          "timeZone"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"timeZone\"",
+        "sql": "ALTER TABLE \"public\".\"School\" ADD COLUMN \"timeZone\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"timeZone\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "School",
+          "timeZone"
+        ]
+      }
+    ]
+  }
+]

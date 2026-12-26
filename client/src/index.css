@@ -20,6 +20,42 @@ body {
   overflow-x: clip;
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+}
+
+input[type="file"]:not(.sr-only) {
+  min-height: 2.75rem;
+  padding-block: 0.4rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 80;
+  border-radius: 0.5rem;
+  background: #fbf7f0;
+  color: #1b2437;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: none;
+  outline: 2px solid #a94b1c;
+  outline-offset: 2px;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
 /* KPI strips: single column on the narrowest phones, then 2-up, then full. */
 .kpi-grid {
   @apply grid grid-cols-1 min-[380px]:grid-cols-2 xl:grid-cols-4 gap-3;
@@ -76,7 +112,7 @@ body {
 
   .table-cards td::before {
     content: attr(data-label);
-    @apply shrink-0 text-[10px] font-semibold uppercase tracking-wide text-ink-700/50 pt-0.5;
+    @apply shrink-0 text-[10px] font-semibold uppercase tracking-wide text-ink-700/80 pt-0.5;
     max-width: 40%;
   }
 
@@ -102,7 +138,7 @@ body {
 }
 
 .btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 sm:py-2 text-sm font-medium transition min-h-[2.75rem] sm:min-h-0;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium transition min-h-[2.75rem];
 }
 
 .btn-primary {
@@ -121,8 +157,12 @@ body {
   @apply btn border border-ink-900/15 bg-white/60 hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white/60;
 }
 
+.btn-secondary {
+  @apply btn border border-ink-900/15 bg-white/60 hover:bg-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white/60;
+}
+
 .btn-icon {
-  @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ink-900/15 bg-white/60 text-ink-800 transition hover:bg-white hover:text-ink-950 disabled:cursor-not-allowed disabled:opacity-40;
+  @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-ink-900/15 bg-white/60 text-ink-800 transition hover:bg-white hover:text-ink-950 disabled:cursor-not-allowed disabled:opacity-40;
 }
 
 .btn-icon-primary {
@@ -134,7 +174,7 @@ body {
 }
 
 .field {
-  @apply w-full rounded-lg border border-ink-900/15 bg-white px-3 py-2.5 sm:py-2 text-sm outline-none focus:border-clay-500 focus:ring-2 focus:ring-clay-500/20 min-h-[2.75rem] sm:min-h-0;
+  @apply w-full rounded-lg border border-ink-900/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-clay-500 focus:ring-2 focus:ring-clay-500/20 min-h-[2.75rem];
 }
 
 .field-invalid {
@@ -143,7 +183,7 @@ body {
 
 /* Compact selects/inputs for toolbars and filter strips — intrinsic width, not full bleed */
 .field-filter {
-  @apply inline-block w-auto max-w-full min-w-[7.5rem] shrink-0 rounded-lg border border-ink-900/15 bg-white px-2.5 py-2 text-sm outline-none focus:border-clay-500 focus:ring-2 focus:ring-clay-500/20 min-h-[2.5rem] sm:min-h-0 sm:py-1.5;
+  @apply inline-block w-auto max-w-full min-w-[7.5rem] shrink-0 rounded-lg border border-ink-900/15 bg-white px-2.5 py-2 text-sm outline-none focus:border-clay-500 focus:ring-2 focus:ring-clay-500/20 min-h-[2.75rem];
 }
 
 /* Full-width on phones, intrinsic width from `sm` up. Declared after .field-filter so it wins. */
@@ -160,11 +200,11 @@ body {
 }
 
 .field-search {
-  @apply w-full max-w-none min-w-0 rounded-lg border border-ink-900/15 bg-white px-2.5 py-2 text-sm outline-none focus:border-clay-500 focus:ring-2 focus:ring-clay-500/20 min-h-[2.5rem] sm:w-56 sm:max-w-none sm:flex-none sm:min-h-0 sm:py-1.5;
+  @apply w-full max-w-none min-w-0 rounded-lg border border-ink-900/15 bg-white px-2.5 py-2 text-sm outline-none focus:border-clay-500 focus:ring-2 focus:ring-clay-500/20 min-h-[2.75rem] sm:w-56 sm:max-w-none sm:flex-none;
 }
 
 .label {
-  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-ink-700/70;
+  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-ink-700/80;
 }
 
 .table {
@@ -172,7 +212,7 @@ body {
 }
 
 .table th {
-  @apply text-left font-medium text-ink-700/70 pb-2 px-2;
+  @apply text-left font-medium text-ink-700/80 pb-2 px-2;
 }
 
 .table td {
@@ -200,7 +240,7 @@ body {
 }
 
 .pager-btn {
-  @apply min-w-[2.5rem] h-9 sm:min-w-[2rem] sm:h-8 px-2 rounded-md text-sm border border-ink-900/15 bg-white/70 hover:bg-white disabled:opacity-40 disabled:hover:bg-white/70;
+  @apply min-w-[2.75rem] min-h-[2.75rem] px-2 rounded-md text-sm border border-ink-900/15 bg-white/70 hover:bg-white disabled:opacity-40 disabled:hover:bg-white/70;
 }
 
 .pager-btn-active {
@@ -224,7 +264,7 @@ body {
 }
 
 .mark-chip-empty {
-  @apply bg-ink-900/5 text-ink-700/45;
+  @apply bg-ink-900/5 text-ink-700/80;
 }
 
 .mark-chip-pending {
@@ -232,7 +272,7 @@ body {
 }
 
 .mark-chip-submitted {
-  @apply bg-ink-900/10 text-ink-700/70;
+  @apply bg-ink-900/10 text-ink-700/80;
 }
 
 .status-badge {
@@ -248,7 +288,7 @@ body {
 }
 
 .status-badge-rejected {
-  @apply bg-ink-900/10 text-ink-700/55;
+  @apply bg-ink-900/10 text-ink-700/80;
 }
 
 .btn-danger {

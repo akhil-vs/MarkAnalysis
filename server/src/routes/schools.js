@@ -9,6 +9,7 @@ import {
   setRefreshCookie,
 } from "../lib/authCookies.js";
 import { allocateJoinCode, allocateSchoolSlug, findSchoolByJoinCode } from "../lib/school.js";
+import { isTimeZone } from "../lib/schoolTime.js";
 import { DEFAULT_PERIODS } from "../lib/periods.js";
 import { normalizeJoinCode } from "../lib/schoolIdentity.js";
 import { runWithoutTenant, runWithTenant } from "../lib/tenant.js";
@@ -22,6 +23,7 @@ import {
 export const schoolsRouter = Router();
 
 const registerLimit = rateLimit({
+  name: "school-register",
   windowMs: 15 * 60 * 1000,
   max: 10,
   keyFn: authAttemptKey,
@@ -29,6 +31,7 @@ const registerLimit = rateLimit({
 });
 
 const lookupLimit = rateLimit({
+  name: "join-code",
   windowMs: 15 * 60 * 1000,
   max: 30,
   message: "Too many join-code lookups. Try again in a few minutes.",
@@ -84,6 +87,7 @@ schoolsRouter.post("/register", registerLimit, async (req, res) => {
           joinCode,
           name: String(schoolName).trim(),
           board: board ? String(board).trim() : null,
+          timeZone: isTimeZone(req.body.timeZone) ? req.body.timeZone : null,
         },
       });
       const principalRow = await prisma.user.create({

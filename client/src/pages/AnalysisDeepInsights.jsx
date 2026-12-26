@@ -18,6 +18,7 @@ import { HelpHint } from "../components/HelpHint.jsx";
 import { PageHeader } from "../components/Layout.jsx";
 import { PaginatedTable } from "../components/PaginatedTable.jsx";
 import { InlineLoading, LoadingState } from "../components/Spinner.jsx";
+import { formatDateTime } from "../lib/formatDate.js";
 import { NAV_LABELS, NAV_TITLES, paths } from "../lib/nav.js";
 import { DEEP_INSIGHT_HELP, DEEP_INSIGHT_PANEL_HELP as PANEL_HELP } from "../lib/pageHelp.js";
 
@@ -33,7 +34,7 @@ const TABS = [
 
 const STATUS_COLORS = {
   APPROVED: "#3d6b4f",
-  AWAITING_APPROVAL: "#c45c26",
+  AWAITING_APPROVAL: "#a94b1c",
   PARTIAL: "#7a5c3a",
   MISSING: "#8a6a5a",
 };
@@ -91,7 +92,7 @@ function TabBar({ tab, setTab }) {
         return (
           <div
             key={t.id}
-            className={`inline-flex shrink-0 items-center rounded-lg min-h-[2.75rem] sm:min-h-0 ${
+            className={`inline-flex shrink-0 items-center rounded-lg min-h-[2.75rem] ${
               active ? "bg-ink-900 text-cream" : "border border-ink-900/15 bg-white/60 hover:bg-white"
             }`}
           >
@@ -139,7 +140,7 @@ function StudentMiniTable({ rows, empty }) {
                   <Link className="underline" to={paths.student(s.studentId)}>
                     {s.name}
                   </Link>
-                  <div className="text-[11px] text-ink-700/50">{s.rollNo}</div>
+                  <div className="text-[11px] text-ink-700/80">{s.rollNo}</div>
                 </td>
                 <td>{s.classLabel || "—"}</td>
                 <td>
@@ -308,7 +309,7 @@ export default function AnalysisDeepInsights() {
               <ExamSelect exams={meta.exams} value={examId} onChange={setExamId} />
             )}
             {(tab === "division" || tab === "weighted") && (
-              <select className="field-filter" value={className} onChange={(e) => setClassName(e.target.value)}>
+              <select className="field-filter" aria-label="Filter by class" value={className} onChange={(e) => setClassName(e.target.value)}>
                 {tab === "weighted" && <option value="">All classes</option>}
                 {(meta.classNames || []).map((c) => (
                   <option key={c} value={c}>
@@ -319,14 +320,14 @@ export default function AnalysisDeepInsights() {
             )}
             {tab === "promotion" && (
               <>
-                <select className="field-filter" value={fromYear} onChange={(e) => setFromYear(e.target.value)}>
+                <select className="field-filter" aria-label="From year" value={fromYear} onChange={(e) => setFromYear(e.target.value)}>
                   {years.map((y) => (
                     <option key={y} value={y}>
                       From {y}
                     </option>
                   ))}
                 </select>
-                <select className="field-filter" value={toYear} onChange={(e) => setToYear(e.target.value)}>
+                <select className="field-filter" aria-label="To year" value={toYear} onChange={(e) => setToYear(e.target.value)}>
                   {years.map((y) => (
                     <option key={y} value={y}>
                       To {y}
@@ -336,7 +337,7 @@ export default function AnalysisDeepInsights() {
               </>
             )}
             {tab === "weighted" && (
-              <select className="field-filter" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)}>
+              <select className="field-filter" aria-label="Academic year" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)}>
                 {years.map((y) => (
                   <option key={y} value={y}>
                     {y}
@@ -427,7 +428,7 @@ function ReadinessTab({ data }) {
         <Metric label="Late / edit pending" value={`${k.latePending ?? 0} / ${k.editPending ?? 0}`} />
       </div>
       {data.pastDeadline && (
-        <p className="mb-3 text-sm text-clay-700">Marks entry deadline has passed{data.deadline ? ` (${new Date(data.deadline).toLocaleString()})` : ""}.</p>
+        <p className="mb-3 text-sm text-clay-700">Marks entry deadline has passed{data.deadline ? ` (${formatDateTime(data.deadline)})` : ""}.</p>
       )}
       <div className="grid lg:grid-cols-2 gap-4 mb-4">
         <Panel title="Completeness heatmap" help={PANEL_HELP.heatmap}>
@@ -608,7 +609,7 @@ function ImprovementTab({ data }) {
   const s = data.summary || {};
   return (
     <>
-      <p className="text-sm text-ink-700/70 mb-3">
+      <p className="text-sm text-ink-700/80 mb-3">
         Compared with {data.previous?.label} ({data.previous?.academicYear || "—"})
       </p>
       <div className="kpi-grid mb-4">
@@ -773,7 +774,7 @@ function WeightedTab({ data }) {
         <Metric label="Distinction" value={data.summary?.distinction ?? 0} />
         <Metric label="Below pass" value={data.summary?.fail ?? 0} />
       </div>
-      <p className="text-sm text-ink-700/70 mb-3">
+      <p className="text-sm text-ink-700/80 mb-3">
         Weights: Unit {w.UNIT_TEST ?? 0} · Mid {w.MID_TERM ?? 0} · Final {w.FINAL ?? 0}
         {" · "}
         <Link className="underline" to="/school">

@@ -12,6 +12,7 @@ import { FilterBar, FilterField, TableToolbar } from "../components/TableToolbar
 import { searchHaystack, useTableSearch } from "../lib/tableSearch.js";
 import { FieldError, fieldClass } from "../components/FieldError.jsx";
 import { AcademicYearField, AcademicYearFilter } from "../components/AcademicYearField.jsx";
+import { formatDate } from "../lib/formatDate.js";
 import { NAV_TITLES } from "../lib/nav.js";
 import {
   acceptNonNegativeInput,
@@ -276,6 +277,7 @@ function ClassesTab() {
           <h3 className="font-serif text-lg">Edit class section</h3>
           <input
             className="field"
+            aria-label="Class"
             placeholder="Class"
             value={editForm.className}
             onChange={(e) => setEditForm({ ...editForm, className: e.target.value })}
@@ -284,6 +286,7 @@ function ClassesTab() {
           />
           <input
             className="field"
+            aria-label="Section"
             placeholder="Section"
             value={editForm.section}
             onChange={(e) => setEditForm({ ...editForm, section: e.target.value })}
@@ -292,6 +295,7 @@ function ClassesTab() {
           />
           <select
             className="field"
+            aria-label="Class teacher"
             value={editForm.classTeacherId}
             onChange={(e) => setEditForm({ ...editForm, classTeacherId: e.target.value })}
             disabled={busy}
@@ -313,7 +317,7 @@ function ClassesTab() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 className="font-serif text-lg">Add class with divisions</h3>
-              <p className="text-sm text-ink-700/60 mt-0.5">
+              <p className="text-sm text-ink-700/80 mt-0.5">
                 Enter the class once, then add every division and optional class teacher in one step.
                 Teachers already assigned as class teacher are labelled in the list.
               </p>
@@ -323,7 +327,7 @@ function ClassesTab() {
             </button>
           </div>
           <div className="max-w-xs">
-            <label className="block text-xs font-medium text-ink-700/70 mb-1" htmlFor="batch-class-name">
+            <label className="block text-xs font-medium text-ink-700/80 mb-1" htmlFor="batch-class-name">
               Class
             </label>
             <input
@@ -722,7 +726,7 @@ function SubjectsTab() {
       {missingGulfSuggestions.length > 0 && (
         <div className="rounded-xl border border-ink-900/10 bg-paper/70 px-3 py-3 space-y-2">
           <h3 className="font-medium text-ink-900">Gulf host-country subjects</h3>
-          <p className="text-sm text-ink-700/65">
+          <p className="text-sm text-ink-700/80">
             Your school profile has Gulf extras enabled. Add these to the pool, then assign them to
             classes like any other subject.
           </p>
@@ -744,12 +748,12 @@ function SubjectsTab() {
       <div className="grid lg:grid-cols-3 gap-4">
         <form className="card p-4 space-y-3" onSubmit={savePool}>
           <h3 className="font-serif text-lg">{editingPoolId ? "Edit pool subject" : "Add to subject pool"}</h3>
-          <p className="text-xs text-ink-700/55">
+          <p className="text-xs text-ink-700/80">
             Pool subjects are shared across the school. Pick them for each class below — one set covers every division.
           </p>
           <div>
-            <label className="label">Subject name</label>
-            <input
+            <label className="label" htmlFor="field-subject-name-1">Subject name</label>
+            <input id="field-subject-name-1"
               className={fieldClass(!poolForm.name.trim() && formError)}
               placeholder="e.g. Mathematics"
               value={poolForm.name}
@@ -759,8 +763,8 @@ function SubjectsTab() {
             />
           </div>
           <div>
-            <label className="label">Max marks</label>
-            <input
+            <label className="label" htmlFor="field-max-marks-2">Max marks</label>
+            <input id="field-max-marks-2"
               className={fieldClass(formError && parsePositiveInt(poolForm.maxMarks, "Max marks").error)}
               type="number"
               min={1}
@@ -778,13 +782,13 @@ function SubjectsTab() {
               required
               disabled={busy}
             />
-            <p className="mt-1 text-xs text-ink-700/55">
+            <p className="mt-1 text-xs text-ink-700/80">
               Theory ceiling for mark entry. Must be 1 or more.
             </p>
           </div>
           <div>
-            <label className="label">Practical max (optional)</label>
-            <input
+            <label className="label" htmlFor="field-practical-max-optional-3">Practical max (optional)</label>
+            <input id="field-practical-max-optional-3"
               className={fieldClass(
                 formError &&
                   poolForm.practicalMaxMarks !== "" &&
@@ -892,14 +896,14 @@ function SubjectsTab() {
         <div className="flex flex-col sm:flex-row sm:items-end gap-3 justify-between">
           <div className="space-y-1 min-w-0">
             <h3 className="font-serif text-lg">Subjects for a class</h3>
-            <p className="text-xs text-ink-700/55">
+            <p className="text-xs text-ink-700/80">
               Select from the pool. The same subjects apply to every division of this class.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2 sm:items-end">
             <div>
-              <label className="label">Class</label>
-              <select
+              <label className="label" htmlFor="field-class-4">Class</label>
+              <select id="field-class-4"
                 className="field min-w-[10rem]"
                 value={assignClassName}
                 onChange={(e) => setAssignClassName(e.target.value)}
@@ -929,7 +933,7 @@ function SubjectsTab() {
         {classOptions.length === 0 ? (
           <p className="text-sm text-clay-600">Add a class under Classes before selecting subjects.</p>
         ) : pool.length === 0 ? (
-          <p className="text-sm text-ink-700/60">Add subjects to the pool first, then select them for this class.</p>
+          <p className="text-sm text-ink-700/80">Add subjects to the pool first, then select them for this class.</p>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {pool.map((item) => {
@@ -950,7 +954,7 @@ function SubjectsTab() {
                   />
                   <span className="min-w-0">
                     <span className="font-medium text-ink-900 block truncate">{item.name}</span>
-                    <span className="text-xs text-ink-700/55">
+                    <span className="text-xs text-ink-700/80">
                       Max {item.maxMarks}
                       {item.practicalMaxMarks != null ? ` · Prac ${item.practicalMaxMarks}` : ""}
                       {item.isElective ? " · Elective" : ""}
@@ -964,7 +968,7 @@ function SubjectsTab() {
 
         {classSubjects.length > 0 && (
           <div className="border-t border-ink-900/10 pt-3 space-y-2">
-            <p className="text-xs font-medium text-ink-700/70">
+            <p className="text-xs font-medium text-ink-700/80">
               Currently on class {assignClassName}
             </p>
             <div className="overflow-x-auto">
@@ -1018,7 +1022,7 @@ function SubjectsTab() {
               </button>
             </div>
             {enrollmentCandidates.length === 0 ? (
-              <p className="text-xs text-ink-700/55">No students in this class yet.</p>
+              <p className="text-xs text-ink-700/80">No students in this class yet.</p>
             ) : (
               enrollmentCandidates.map((student) => (
                 <label key={student.id} className="flex items-center gap-2 text-sm">
@@ -1028,10 +1032,10 @@ function SubjectsTab() {
                     disabled={busy}
                     onChange={() => toggleEnrollment(student.id)}
                   />
-                  <span className="tabular-nums text-ink-700/55 w-10">{student.rollNo}</span>
+                  <span className="tabular-nums text-ink-700/80 w-10">{student.rollNo}</span>
                   <span>{student.name}</span>
                   {student.classSection?.section ? (
-                    <span className="text-xs text-ink-700/45">§{student.classSection.section}</span>
+                    <span className="text-xs text-ink-700/80">§{student.classSection.section}</span>
                   ) : null}
                 </label>
               ))
@@ -1255,17 +1259,32 @@ function StudentsTab() {
   }
 
   const [uploadMode, setUploadMode] = useState(null);
+  const [importYear, setImportYear] = useState("");
 
-  async function send(commit) {
+  async function confirmRenames(renames) {
+    const shown = renames.slice(0, 5).map((r) => `${r.classLabel} roll ${r.roll}: ${r.from} becomes ${r.to}`);
+    if (renames.length > shown.length) shown.push(`and ${renames.length - shown.length} more`);
+    return confirm({
+      title: `Change ${renames.length} pupil name${renames.length === 1 ? "" : "s"}?`,
+      message: `These pupils keep their existing marks under the new name. ${shown.join("; ")}. Only continue if this corrects the spelling of the same pupil.`,
+      confirmLabel: "Change names and import",
+      tone: "danger",
+    });
+  }
+
+  async function send(commit, { renamesConfirmed = false } = {}) {
     if (!file) return toast.error("Choose a CSV or Excel file");
     if (busy) return;
     const body = new FormData();
+    if (importYear) body.append("academicYear", importYear);
+    if (renamesConfirmed) body.append("confirmRenames", "true");
     body.append("file", file);
     if (classSectionId) body.append("classSectionId", classSectionId);
     body.append("commit", commit ? "true" : "false");
     setBusy(true);
     setUploadMode(commit ? "commit" : "preview");
     toast.info(commit ? "Uploading students…" : "Checking file…");
+    let pendingRenames = null;
     try {
       const data = await api("/api/students/upload", { method: "POST", body });
       setPreview(data);
@@ -1276,10 +1295,17 @@ function StudentsTab() {
       );
       if (commit) await load();
     } catch (err) {
-      toast.error(err.message);
+      if (err.code === "RENAMES_NEED_CONFIRMATION" && err.data?.renames?.length) {
+        pendingRenames = err.data.renames;
+      } else {
+        toast.error(err.message);
+      }
     } finally {
       setBusy(false);
       setUploadMode(null);
+    }
+    if (pendingRenames && (await confirmRenames(pendingRenames))) {
+      await send(true, { renamesConfirmed: true });
     }
   }
 
@@ -1287,17 +1313,28 @@ function StudentsTab() {
     <div className="space-y-4">
       <div className="card p-5 space-y-3" aria-busy={Boolean(uploadMode)}>
         <h3 className="font-serif text-lg">Bulk upload students</h3>
-        <p className="text-sm text-ink-700/60">
+        <p className="text-sm text-ink-700/80">
           Spreadsheet columns: Class, Section, Roll No, Name, Admission No, Date of Birth, Guardian Name, Guardian Phone.
           If you pick a class below, Class/Section can be left blank in the file.
         </p>
         <div className="flex flex-wrap gap-2">
-          <select className="field-filter max-w-full" value={classSectionId} onChange={(e) => setClassSectionId(e.target.value)} disabled={busy}>
+          <select className="field-filter max-w-full" aria-label="Class for the upload" value={classSectionId} onChange={(e) => setClassSectionId(e.target.value)} disabled={busy}>
             <option value="">All classes (file must include Class + Section)</option>
             {classes.map((c) => (
               <option key={c.id} value={c.id}>{c.className}-{c.section}</option>
             ))}
           </select>
+          <AcademicYearField
+            className="field-filter max-w-full"
+            value={importYear}
+            onChange={(year) => {
+              setImportYear(year);
+              setPreview(null);
+            }}
+            extraOptions={yearOptions}
+            disabled={busy}
+            required
+          />
           <button
             type="button"
             className="btn-ghost"
@@ -1316,6 +1353,7 @@ function StudentsTab() {
           <input
             type="file"
             accept=".csv,.xlsx,.xls"
+            aria-label="Student list file"
             disabled={busy}
             onChange={(e) => {
               setFile(e.target.files?.[0] || null);
@@ -1323,7 +1361,7 @@ function StudentsTab() {
             }}
           />
           {file && (
-            <p className="text-xs text-ink-700/65">
+            <p className="text-xs text-ink-700/80">
               Selected: <span className="font-medium text-ink-800">{file.name}</span>
             </p>
           )}
@@ -1349,6 +1387,25 @@ function StudentsTab() {
                 : `Import complete · ${preview.created ?? 0} added` +
                   (preview.updated ? `, ${preview.updated} updated` : "")}
             </div>
+            {preview.preview && (preview.validCount ?? 0) > 0 && (
+              <p className="text-ink-700/80">
+                {preview.createCount ?? 0} new, {preview.updateCount ?? 0} already on record for {preview.academicYear}.
+              </p>
+            )}
+            {preview.preview && preview.renames?.length > 0 && (
+              <div className="rounded-lg border border-clay-500/40 bg-clay-500/10 p-2.5 text-clay-600">
+                <div className="font-medium">
+                  {preview.renames.length} pupil name{preview.renames.length === 1 ? "" : "s"} will change. Existing marks stay with the record.
+                </div>
+                <ul className="list-disc pl-5">
+                  {preview.renames.map((r) => (
+                    <li key={r.row}>
+                      Row {r.row}: {r.classLabel} roll {r.roll}, {r.from} becomes {r.to}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {preview.preview && preview.sample?.length > 0 && (
               <div>
                 <div className="font-medium text-ink-800">Sample rows</div>
@@ -1363,7 +1420,7 @@ function StudentsTab() {
               </div>
             )}
             {preview.preview && (preview.validCount ?? 0) === 0 && !preview.errors?.length && (
-              <p className="text-ink-700/70">
+              <p className="text-ink-700/80">
                 No student rows found. Fill Roll No and Name (and Class/Section if needed), then preview again.
               </p>
             )}
@@ -1374,7 +1431,7 @@ function StudentsTab() {
                 ))}
               </ul>
             ) : (preview.validCount ?? preview.created ?? 0) > 0 ? (
-              <p className="text-ink-700/70">No row errors.</p>
+              <p className="text-ink-700/80">No row errors.</p>
             ) : null}
           </div>
         )}
@@ -1383,21 +1440,22 @@ function StudentsTab() {
       <div className="grid lg:grid-cols-3 gap-4">
         <form className="card p-4 space-y-3" onSubmit={save}>
           <h3 className="font-serif text-lg">{editingId ? "Edit student" : "Add one student"}</h3>
-          <input className="field" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required disabled={busy} />
-          <input className="field" placeholder="Roll no" value={form.rollNo} onChange={(e) => setForm({ ...form, rollNo: e.target.value })} required disabled={busy} />
-          <input className="field" placeholder="Admission no" value={form.admissionNo} onChange={(e) => setForm({ ...form, admissionNo: e.target.value })} disabled={busy} />
-          <select className="field" value={form.classSectionId} onChange={(e) => setForm({ ...form, classSectionId: e.target.value })} required disabled={busy}>
+          <input className="field" aria-label="Name" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required disabled={busy} />
+          <input className="field" aria-label="Roll no" placeholder="Roll no" value={form.rollNo} onChange={(e) => setForm({ ...form, rollNo: e.target.value })} required disabled={busy} />
+          <input className="field" aria-label="Admission no" placeholder="Admission no" value={form.admissionNo} onChange={(e) => setForm({ ...form, admissionNo: e.target.value })} disabled={busy} />
+          <select className="field" aria-label="Class and section" value={form.classSectionId} onChange={(e) => setForm({ ...form, classSectionId: e.target.value })} required disabled={busy}>
             {classes.map((c) => <option key={c.id} value={c.id}>{c.className}-{c.section}</option>)}
           </select>
           <div>
-            <label className="label">Date of birth</label>
-            <input className="field" type="date" value={form.dob} onChange={(e) => setForm({ ...form, dob: e.target.value })} disabled={busy} />
+            <label className="label" htmlFor="field-date-of-birth-5">Date of birth</label>
+            <input id="field-date-of-birth-5" className="field" type="date" value={form.dob} onChange={(e) => setForm({ ...form, dob: e.target.value })} disabled={busy} />
           </div>
-          <input className="field" placeholder="Guardian name" value={form.guardianName} onChange={(e) => setForm({ ...form, guardianName: e.target.value })} disabled={busy} />
-          <input className="field" type="tel" inputMode="tel" placeholder="Guardian phone" value={form.guardianPhone} onChange={(e) => setForm({ ...form, guardianPhone: e.target.value })} disabled={busy} />
+          <input className="field" aria-label="Guardian name" placeholder="Guardian name" value={form.guardianName} onChange={(e) => setForm({ ...form, guardianName: e.target.value })} disabled={busy} />
+          <input className="field" aria-label="Guardian phone" type="tel" inputMode="tel" placeholder="Guardian phone" value={form.guardianPhone} onChange={(e) => setForm({ ...form, guardianPhone: e.target.value })} disabled={busy} />
           <div>
-            <label className="label">Academic year</label>
+            <label className="label" htmlFor="student-academic-year">Academic year</label>
             <AcademicYearField
+              id="student-academic-year"
               value={form.academicYear}
               onChange={(v) => setForm({ ...form, academicYear: v })}
               extraOptions={yearOptions}
@@ -1414,7 +1472,7 @@ function StudentsTab() {
         </form>
         <div className="lg:col-span-2 card">
           {canManagePhotos && (
-            <p className="px-3 pt-3 text-sm text-ink-700/70">
+            <p className="px-3 pt-3 text-sm text-ink-700/80">
               Upload or clear passport photos on{" "}
               <Link className="underline underline-offset-2" to="/student-photos">
                 Student photos
@@ -1480,22 +1538,22 @@ function StudentsTab() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-medium text-ink-900">{r.name}</div>
-                      <div className="text-xs text-ink-700/55 mt-0.5">
+                      <div className="text-xs text-ink-700/80 mt-0.5">
                         Roll {r.rollNo}
                         {r.admissionNo ? ` · Adm ${r.admissionNo}` : ""}
                       </div>
                     </div>
-                    <span className="shrink-0 text-xs font-medium text-ink-700/70">
+                    <span className="shrink-0 text-xs font-medium text-ink-700/80">
                       {r.classSection.className}-{r.classSection.section}
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-700/55">
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-700/80">
                     <span>{r.academicYear || "—"}</span>
-                    <span>{r.dob ? new Date(r.dob).toLocaleDateString() : "No DOB"}</span>
+                    <span>{r.dob ? formatDate(r.dob) : "No DOB"}</span>
                     <span>{r.hasPhoto ? "Photo on file" : "No photo"}</span>
                   </div>
                   {(r.guardianName || r.guardianPhone) && (
-                    <div className="text-xs text-ink-700/60 break-words">
+                    <div className="text-xs text-ink-700/80 break-words">
                       {[r.guardianName, r.guardianPhone].filter(Boolean).join(" · ")}
                     </div>
                   )}
@@ -1541,7 +1599,7 @@ function StudentsTab() {
                       <td className="hidden xl:table-cell">{r.hasPhoto ? "Yes" : "—"}</td>
                       <td>{r.classSection.className}-{r.classSection.section}</td>
                       <td className="hidden md:table-cell">{r.academicYear || "—"}</td>
-                      <td className="hidden xl:table-cell">{r.dob ? new Date(r.dob).toLocaleDateString() : "—"}</td>
+                      <td className="hidden xl:table-cell">{r.dob ? formatDate(r.dob) : "—"}</td>
                       <td className="hidden lg:table-cell">{r.guardianName || "—"}</td>
                       <td className="hidden xl:table-cell">{r.guardianPhone || "—"}</td>
                       <td className="whitespace-nowrap space-x-2">
@@ -1585,6 +1643,7 @@ function PromoteTab() {
   const [rolls, setRolls] = useState({});
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const [problems, setProblems] = useState([]);
   const promoteFilters = useMemo(
     () => [
       {
@@ -1623,6 +1682,7 @@ function PromoteTab() {
     loadClasses().catch((err) => toast.error(err.message || "Could not load classes"));
   }, []);
   useEffect(() => {
+    setProblems([]);
     loadStudents(fromId).catch((err) => toast.error(err.message || "Could not load students"));
   }, [fromId]);
 
@@ -1638,6 +1698,7 @@ function PromoteTab() {
       confirmLabel: "Promote",
     }))) return;
     setBusy(true);
+    setProblems([]);
     try {
       const data = await api("/api/students/promote", {
         method: "POST",
@@ -1651,7 +1712,9 @@ function PromoteTab() {
       toast.success(`Promoted ${data.promoted} students to ${data.toClass} (${data.toYear}).`);
       await loadStudents(fromId);
     } catch (err) {
-      toast.error(err.message);
+      const found = err.data?.problems || [];
+      setProblems(found);
+      toast.error(found.length ? "No students were promoted. Fix the rolls listed and try again." : err.message);
     } finally {
       setBusy(false);
     }
@@ -1661,7 +1724,7 @@ function PromoteTab() {
     <div className="space-y-4">
       <div className="card p-5 space-y-3">
         <h3 className="font-serif text-lg">Promote a class</h3>
-        <p className="text-sm text-ink-700/65">
+        <p className="text-sm text-ink-700/80">
           Creates a new enrollment in the destination class for the next academic year and keeps this year’s
           marks on the previous record. Year-on-year analysis follows the promotion chain.
         </p>
@@ -1698,6 +1761,16 @@ function PromoteTab() {
             busyText="Promoting…"
           />
         </button>
+        {problems.length > 0 && (
+          <div role="alert" className="rounded-md border border-clay-500/40 bg-clay-500/5 p-3 text-sm">
+            <p className="font-medium">No students were promoted. Fix these first:</p>
+            <ul className="mt-1 list-disc pl-5">
+              {problems.map((problem) => (
+                <li key={problem}>{problem}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
       <div className="card">
         <div className="p-3 border-b border-ink-900/10">
