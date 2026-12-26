@@ -5,6 +5,7 @@ import { logActivity, classLabel } from "../lib/activityAudit.js";
 import { queueEmail } from "../lib/mailer.js";
 import { requireSchoolTenant } from "../lib/tenant.js";
 import { invalidateExamCatalog } from "../lib/examCatalog.js";
+import { parseMarkEntry, writeMarkPlans, writePlan } from "../lib/markSave.js";
 import {
   deleteExamPaper,
   listExamPapers,
@@ -423,22 +424,18 @@ boardRouter.patch("/revaluations/:id", async (req, res) => {
     }
   }
 
-  const data = {
-    ...(nextStatus && { status: nextStatus }),
-    ...(reviewNotes !== undefined && { reviewNotes: reviewNotes == null ? null : String(reviewNotes) }),
-    ...(revised !== undefined && { revisedMarks: revised }),
-    reviewedById: req.user.userId,
-    reviewedAt: new Date(),
-  };
-
-  const updated = await prisma.revaluationRequest.update({
-    where: { id: existing.id },
-    data,
-    include: REVAL_INCLUDE,
+  const subject = await prisma.subject.findUnique({
+    where: { id: existing.subjectId },
+    select: { id: true, maxMarks: true, practicalMaxMarks: true },
   });
+  if (!subject) return res.status(404).json({ error: "Subject not found" });
 
-  if (updated.status === "COMPLETED" && updated.revisedMarks != null) {
-    const mark = await prisma.mark.findUnique({
+  const marksToApply = revised !== undefined ? revised : existing.revisedMarks;
+  const completing = (nextStatus || existing.status) === "COMPLETED" && marksToApply != null;
+  let parsed = null;
+  let mark = null;
+  if (completing) {
+    mark = await prisma.mark.findUnique({
       where: {
         studentId_subjectId_examId: {
           studentId: existing.studentId,
@@ -447,17 +444,39 @@ boardRouter.patch("/revaluations/:id", async (req, res) => {
         },
       },
     });
-    if (mark) {
-      await prisma.mark.update({
-        where: { id: mark.id },
-        data: {
-          marksObtained: updated.revisedMarks,
-          status: "APPROVED",
-          enteredById: req.user.userId,
-        },
+    parsed = parseMarkEntry(subject, mark, { marksObtained: marksToApply });
+    if (parsed.error) return res.status(400).json({ error: parsed.error });
+    if (parsed.empty) return res.status(400).json({ error: "revisedMarks must be a number" });
+  } else if (revised !== undefined) {
+    const checked = parseMarkEntry(subject, null, { marksObtained: revised });
+    if (checked.error) return res.status(400).json({ error: checked.error });
+  }
+
+  const data = {
+    ...(nextStatus && { status: nextStatus }),
+    ...(reviewNotes !== undefined && { reviewNotes: reviewNotes == null ? null : String(reviewNotes) }),
+    ...(revised !== undefined && { revisedMarks: revised }),
+    reviewedById: req.user.userId,
+    reviewedAt: new Date(),
+  };
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const row = await tx.revaluationRequest.update({
+      where: { id: existing.id },
+      data,
+      include: REVAL_INCLUDE,
+    });
+    if (row.status === "COMPLETED" && mark && parsed) {
+      await writeMarkPlans(tx, {
+        examId: existing.examId,
+        userId: req.user.userId,
+        plans: [writePlan(existing.studentId, existing.subjectId, mark, parsed)],
+        status: "APPROVED",
+        reason: "Revaluation",
       });
     }
-  }
+    return row;
+  });
 
   await logActivity({
     actorId: req.user.userId,
