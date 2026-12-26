@@ -1,4 +1,4 @@
-import { isScoredMark } from "./markCodes.js";
+import { formatMarkCell, isScoredMark } from "./markCodes.js";
 
 /** Theory + optional practical ceiling for entry and percentages. */
 export function subjectEntryMax(subject) {
@@ -24,6 +24,13 @@ export function markObtainedTotal(mark) {
   const t = Number.isFinite(theory) ? theory : 0;
   const p = Number.isFinite(practical) ? practical : 0;
   return t + p;
+}
+
+/** A mark as it was entered: "62", "62+18" for a split paper, or AB / EX / WH. */
+export function formatEnteredMark(mark, subject = mark?.subject) {
+  const theory = formatMarkCell(mark);
+  if (!isScoredMark(mark) || !subjectHasPractical(subject)) return theory;
+  return `${theory || "—"}+${mark.practicalMarks ?? "—"}`;
 }
 
 export function formatSubjectMaxLabel(subject) {

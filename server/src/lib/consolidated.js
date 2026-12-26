@@ -8,9 +8,11 @@ import {
   summarizeClassStatus,
 } from "./consolidatedStatus.js";
 import { enrollmentKeySet } from "./electiveEnrollment.js";
-import { listExamsBasic } from "./examCatalog.js";
+import { listExamsWith } from "./examCatalog.js";
 import { safeDownloadName } from "./downloadName.js";
 import { cachedTenantLoad } from "./tenantCache.js";
+import { getGradingConfig, gradingHelpers } from "./gradingConfig.js";
+import { formatEnteredMark, formatSubjectMaxLabel } from "./subjectMarks.js";
 
 const CONSOLIDATED_STATUS_TTL_MS = 45_000;
 
@@ -22,10 +24,9 @@ export {
 } from "./consolidatedStatus.js";
 
 export async function pickExam(examId) {
-  const exams = await listExamsBasic();
-  if (!exams.length) return { exams, exam: null };
-  const exam = examId ? exams.find((e) => e.id === examId) || exams[exams.length - 1] : exams[exams.length - 1];
-  return { exams, exam };
+  const exams = await listExamsWith(examId);
+  const exam = examId ? exams.find((e) => e.id === examId) : exams.at(-1);
+  return { exams, exam: exam || null };
 }
 
 async function loadEnrollmentKeys(subjects, studentIds) {
@@ -41,6 +42,51 @@ async function loadEnrollmentKeys(subjects, studentIds) {
   return enrollmentKeySet(rows);
 }
 
+/**
+ * Approved results for some students of one class, exactly as the consolidated list works them out.
+ * Everything that publishes a result (portal, report card, class summary) reads it from here.
+ */
+export async function loadApprovedResults({ students, className, exam }) {
+  const studentIds = students.map((s) => s.id);
+  const [subjects, marks, grading] = await Promise.all([
+    prisma.subject.findMany({ where: { className }, orderBy: { name: "asc" } }),
+    prisma.mark.findMany({
+      where: { examId: exam.id, studentId: { in: studentIds }, status: "APPROVED" },
+    }),
+    getGradingConfig(),
+  ]);
+  const papers = applyExamConsolidationMax(subjects, exam);
+  const enrollmentKeys = await loadEnrollmentKeys(papers, studentIds);
+  const { gradeFn } = gradingHelpers(grading);
+  const rows = buildConsolidatedStudentRows(students, papers, marks, enrollmentKeys, gradeFn);
+  const markByKey = new Map(marks.map((m) => [`${m.studentId}:${m.subjectId}`, m]));
+
+  const byStudent = new Map(
+    rows.map((row) => [
+      row.studentId,
+      {
+        percent: row.percent,
+        grade: row.grade,
+        subjects: papers
+          .filter((subject) => row.bySubject[subject.id].status === "APPROVED")
+          .map((subject) => {
+            const mark = markByKey.get(`${row.studentId}:${subject.id}`);
+            return {
+              subjectId: subject.id,
+              subjectName: subject.name,
+              display: formatEnteredMark(mark, subject) || "—",
+              maxLabel: formatSubjectMaxLabel(subject),
+              outcome: mark.outcome,
+              percent: row.bySubject[subject.id].percent,
+              grade: row.bySubject[subject.id].grade,
+            };
+          }),
+      },
+    ])
+  );
+  return { subjects: papers, byStudent };
+}
+
 export async function buildClassConsolidated(classSectionId, examId) {
   const cls = await prisma.classSection.findUnique({
     where: { id: classSectionId },
@@ -51,7 +97,7 @@ export async function buildClassConsolidated(classSectionId, examId) {
   const { exams, exam } = await pickExam(examId);
   if (!exam) return { empty: true, classSection: cls, exams };
 
-  const [students, subjects, assignments] = await Promise.all([
+  const [students, subjects, assignments, grading] = await Promise.all([
     prisma.student.findMany({
       where: await studentWhereForExam(cls.id, exam),
       orderBy: { rollNo: "asc" },
@@ -64,6 +110,7 @@ export async function buildClassConsolidated(classSectionId, examId) {
       where: { classSectionId: cls.id },
       include: { user: true, subject: true },
     }),
+    getGradingConfig(),
   ]);
 
   const papers = applyExamConsolidationMax(subjects, exam);
@@ -85,7 +132,13 @@ export async function buildClassConsolidated(classSectionId, examId) {
     teacherBySubject,
     enrollmentKeys
   );
-  const rows = buildConsolidatedStudentRows(students, papers, marks, enrollmentKeys);
+  const rows = buildConsolidatedStudentRows(
+    students,
+    papers,
+    marks,
+    enrollmentKeys,
+    gradingHelpers(grading).gradeFn
+  );
 
   const complete = subjectCols.length > 0 && subjectCols.every((s) => s.complete);
   const draftCount = marks.filter((m) => m.status === "DRAFT").length;

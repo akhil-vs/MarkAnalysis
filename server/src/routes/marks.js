@@ -12,11 +12,13 @@ import {
   LATE_ENTRY_BLOCKED,
   mutateBlockFromAccess,
 } from "../lib/markAccess.js";
-import { auditValueFor, describeAuditValue, formatMarkCell, parseMarkInput } from "../lib/markCodes.js";
+import { auditValueFor, describeAuditValue } from "../lib/markCodes.js";
+import { formatEnteredMark, subjectHasPractical } from "../lib/subjectMarks.js";
 import {
   applyMarkPlans,
   mapInChunks,
   normalizeMarkEntries,
+  parseMarkEntry,
   planMarkMutations,
   resultFromPlan,
 } from "../lib/markSave.js";
@@ -385,7 +387,11 @@ marksRouter.get("/template", requireFeature("marks", "upload"), async (req, res)
   const letterhead = await getSchoolLetterhead();
   workbook.creator = letterhead.name;
   const sheet = workbook.addWorksheet("Marks");
-  const headers = ["Roll No", "Name", ...subjects.map((s) => `${s.name} (max ${s.maxMarks})`)];
+  const markColumns = subjects.flatMap((s) => [
+    `${s.name} (max ${s.maxMarks})`,
+    ...(subjectHasPractical(s) ? [`${s.name} practical (max ${s.practicalMaxMarks})`] : []),
+  ]);
+  const headers = ["Roll No", "Name", ...markColumns];
   writeExcelLetterhead(workbook, sheet, letterhead, headers.length);
   const headerRow = sheet.addRow(headers);
   headerRow.font = { bold: true };
@@ -393,7 +399,7 @@ marksRouter.get("/template", requireFeature("marks", "upload"), async (req, res)
   // Keep roll numbers as text so Excel does not strip leading zeros (01 → 1).
   sheet.getColumn(1).numFmt = "@";
   for (const student of students) {
-    const row = sheet.addRow([String(student.rollNo), student.name, ...subjects.map(() => "")]);
+    const row = sheet.addRow([String(student.rollNo), student.name, ...markColumns.map(() => "")]);
     row.getCell(1).numFmt = "@";
   }
   sheet.columns.forEach((col) => {
@@ -409,7 +415,12 @@ marksRouter.get("/template", requireFeature("marks", "upload"), async (req, res)
 
 function subjectFromHeader(header, subjects) {
   const clean = String(header).replace(/\s*\(max\s*\d+\)\s*$/i, "").trim();
-  return subjects.find((s) => s.name.toLowerCase() === clean.toLowerCase());
+  const named = (name) => subjects.find((s) => s.name.toLowerCase() === name.toLowerCase());
+  const whole = named(clean);
+  if (whole) return { subject: whole, part: "marksObtained" };
+  const practical = clean.match(/^(.+?)\s+practical$/i);
+  const split = practical && named(practical[1]);
+  return split && subjectHasPractical(split) ? { subject: split, part: "practicalMarks" } : null;
 }
 
 function markSampleRows(valid) {
@@ -417,7 +428,7 @@ function markSampleRows(valid) {
     rollNo: item.student.rollNo,
     name: item.student.name,
     subject: item.subject.name,
-    value: formatMarkCell(item),
+    value: formatEnteredMark(item),
   }));
 }
 
@@ -460,6 +471,15 @@ marksRouter.post("/upload", uploadLimit, requireFeature("upload"), upload.single
     return res.status(err.status || 400).json({ error: err.message || "Could not parse file" });
   }
 
+  const existingMarks = await prisma.mark.findMany({
+    where: {
+      examId,
+      studentId: { in: students.map((s) => s.id) },
+      subjectId: { in: subjects.map((s) => s.id) },
+    },
+  });
+  const existingByKey = new Map(existingMarks.map((m) => [`${m.studentId}:${m.subjectId}`, m]));
+
   const errors = [];
   const valid = [];
   const seen = new Set();
@@ -484,20 +504,18 @@ marksRouter.post("/upload", uploadLimit, requireFeature("upload"), upload.single
     seen.add(canonicalRoll);
     presentRolls.add(canonicalRoll);
 
+    const cells = new Map();
     for (const [header, raw] of Object.entries(row)) {
       if (["Roll No", "rollNo", "Roll", "Name", "name"].includes(header)) continue;
-      const subject = subjectFromHeader(header, subjects);
-      if (!subject) continue;
-      if (raw === "" || raw == null) continue;
-      const parsed = parseMarkInput(raw, subject.maxMarks);
-      if (parsed.empty) continue;
-      if (parsed.error) {
-        errors.push({
-          row: index + 2,
-          roll: canonicalRoll,
-          subject: subject.name,
-          error: parsed.error,
-        });
+      const column = subjectFromHeader(header, subjects);
+      if (!column || raw == null || String(raw).trim() === "") continue;
+      cells.set(column.subject, { ...cells.get(column.subject), [column.part]: raw });
+    }
+    for (const [subject, cell] of cells) {
+      const parsed = parseMarkEntry(subject, existingByKey.get(`${student.id}:${subject.id}`), cell);
+      const error = parsed.empty ? "Enter the theory mark as well as the practical mark" : parsed.error;
+      if (error) {
+        errors.push({ row: index + 2, roll: canonicalRoll, subject: subject.name, error });
         continue;
       }
       valid.push({ student, subject, ...parsed });
@@ -518,21 +536,7 @@ marksRouter.post("/upload", uploadLimit, requireFeature("upload"), upload.single
     });
   }
 
-  const validStudentIds = [...new Set(valid.map((v) => v.student.id))];
   const validSubjectIds = [...new Set(valid.map((v) => v.subject.id))];
-  const existingMarks =
-    valid.length === 0
-      ? []
-      : await prisma.mark.findMany({
-          where: {
-            examId,
-            studentId: { in: validStudentIds },
-            subjectId: { in: validSubjectIds },
-          },
-        });
-  const existingByKey = new Map(
-    existingMarks.map((m) => [`${m.studentId}:${m.subjectId}`, m])
-  );
 
   if (req.user.role === "TEACHER") {
     const entryAccess = await getMarkEntryAccessMap(req.user, examId, classSectionId, validSubjectIds, {
@@ -578,12 +582,14 @@ marksRouter.post("/upload", uploadLimit, requireFeature("upload"), upload.single
         subjectId: item.subject.id,
         examId,
         marksObtained: item.marksObtained,
+        practicalMarks: item.practicalMarks,
         outcome: item.outcome,
         enteredById: req.user.userId,
         status: markStatus,
       },
       update: {
         marksObtained: item.marksObtained,
+        practicalMarks: item.practicalMarks,
         outcome: item.outcome,
         enteredById: req.user.userId,
         status: markStatus,
@@ -803,7 +809,7 @@ marksRouter.post("/unapprove", writeLimit, requireRole("PRINCIPAL", "EXAM_COORDI
  */
 marksRouter.post("/moderate", writeLimit, requireRole("PRINCIPAL", "EXAM_COORDINATOR"), async (req, res) => {
   await ensureActivityAuditSchema();
-  const { examId, studentId, subjectId, marksObtained, reason } = req.body || {};
+  const { examId, studentId, subjectId, marksObtained, practicalMarks, reason } = req.body || {};
   if (!examId || !studentId || !subjectId) {
     return res.status(400).json({ error: "examId, studentId, and subjectId are required" });
   }
@@ -824,7 +830,7 @@ marksRouter.post("/moderate", writeLimit, requireRole("PRINCIPAL", "EXAM_COORDIN
     return res.status(404).json({ error: "Student, subject, or exam not found" });
   }
 
-  const parsed = parseMarkInput(marksObtained, subject.maxMarks);
+  const parsed = parseMarkEntry(subject, existing, { marksObtained, practicalMarks });
   if (parsed.empty) {
     return res.status(400).json({ error: "Enter a mark or AB, EX, or WH" });
   }
@@ -847,6 +853,7 @@ marksRouter.post("/moderate", writeLimit, requireRole("PRINCIPAL", "EXAM_COORDIN
         where: { id: existing.id },
         data: {
           marksObtained: parsed.marksObtained,
+          practicalMarks: parsed.practicalMarks,
           outcome: parsed.outcome,
           status: nextStatus,
           enteredById: existing.enteredById || req.user.userId,
@@ -858,6 +865,7 @@ marksRouter.post("/moderate", writeLimit, requireRole("PRINCIPAL", "EXAM_COORDIN
           subjectId,
           examId,
           marksObtained: parsed.marksObtained,
+          practicalMarks: parsed.practicalMarks,
           outcome: parsed.outcome,
           status: "APPROVED",
           enteredById: req.user.userId,

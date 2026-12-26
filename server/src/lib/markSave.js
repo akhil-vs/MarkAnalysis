@@ -1,6 +1,7 @@
 import { auditValueFor, parseMarkInput } from "./markCodes.js";
 import { mutateBlockFromAccess } from "./markAccess.js";
 import { studentTakesSubject } from "./electiveEnrollment.js";
+import { subjectHasPractical } from "./subjectMarks.js";
 
 /**
  * Deduplicate register cells (last write wins) and drop incomplete rows.
@@ -12,6 +13,31 @@ export function normalizeMarkEntries(entries) {
     byKey.set(`${entry.studentId}:${entry.subjectId}`, entry);
   }
   return [...byKey.values()];
+}
+
+/**
+ * Read one cell: the theory mark or code, plus the practical mark on split papers.
+ * A part that is not sent (undefined) keeps its saved value, so a caller that only knows about
+ * one part cannot wipe the other. AB / EX / WH apply to the whole paper.
+ */
+export function parseMarkEntry(subject, existing, { marksObtained, practicalMarks }) {
+  const theory =
+    marksObtained === undefined && existing
+      ? { outcome: existing.outcome || "SCORED", marksObtained: existing.marksObtained }
+      : parseMarkInput(marksObtained, subject.maxMarks);
+  if (theory.empty || theory.error) return theory;
+  if (theory.outcome !== "SCORED" || !subjectHasPractical(subject)) {
+    return { ...theory, practicalMarks: null };
+  }
+  if (practicalMarks === undefined) {
+    return { ...theory, practicalMarks: existing?.practicalMarks ?? null };
+  }
+  const practical = parseMarkInput(practicalMarks, subject.practicalMaxMarks);
+  if (practical.error) return practical;
+  if (!practical.empty && practical.outcome !== "SCORED") {
+    return { error: "Practical marks must be a number (use AB/EX/WH on theory only)" };
+  }
+  return { ...theory, practicalMarks: practical.empty ? null : practical.marksObtained };
 }
 
 /**
@@ -80,7 +106,7 @@ export function planMarkMutations({
       }
     }
 
-    const parsed = parseMarkInput(marksObtained, subject.maxMarks);
+    const parsed = parseMarkEntry(subject, existing, { marksObtained, practicalMarks });
     if (parsed.empty) {
       if (!existing) {
         plans.push({ type: "noop", studentId, subjectId, deleted: true });
@@ -100,32 +126,11 @@ export function planMarkMutations({
       continue;
     }
 
-    const hasPractical =
-      subject.practicalMaxMarks != null && Number(subject.practicalMaxMarks) > 0;
-    let nextPractical = null;
-    if (hasPractical && parsed.outcome === "SCORED") {
-      const practicalParsed = parseMarkInput(practicalMarks, subject.practicalMaxMarks);
-      if (practicalParsed.error) {
-        plans.push({ type: "error", studentId, subjectId, error: practicalParsed.error });
-        continue;
-      }
-      if (!practicalParsed.empty && practicalParsed.outcome !== "SCORED") {
-        plans.push({
-          type: "error",
-          studentId,
-          subjectId,
-          error: "Practical marks must be a number (use AB/EX/WH on theory only)",
-        });
-        continue;
-      }
-      nextPractical = practicalParsed.empty ? null : practicalParsed.marksObtained;
-    }
-
     const sameScore =
       existing &&
       existing.outcome === parsed.outcome &&
       existing.marksObtained === parsed.marksObtained &&
-      (existing.practicalMarks ?? null) === nextPractical;
+      (existing.practicalMarks ?? null) === parsed.practicalMarks;
     if (sameScore) {
       plans.push({ type: "unchanged", studentId, subjectId, mark: existing });
       continue;
@@ -136,7 +141,7 @@ export function planMarkMutations({
       studentId,
       subjectId,
       existing,
-      parsed: { ...parsed, practicalMarks: nextPractical },
+      parsed,
       auditOld: existing ? auditValueFor(existing.outcome, existing.marksObtained) : null,
       auditNew: auditValueFor(parsed.outcome, parsed.marksObtained),
     });

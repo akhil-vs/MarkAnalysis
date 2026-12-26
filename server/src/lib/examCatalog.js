@@ -10,8 +10,16 @@ export async function listExamsBasic() {
   );
 }
 
-export async function loadExams(examId) {
+/** The exam list, read again when another server instance added the wanted exam since it was cached. */
+export async function listExamsWith(examId) {
   const exams = await listExamsBasic();
+  if (!examId || exams.some((e) => e.id === examId)) return exams;
+  invalidateCurrentTenantCache(CacheKeys.EXAMS_BASIC);
+  return listExamsBasic();
+}
+
+export async function loadExams(examId) {
+  const exams = await listExamsWith(examId);
   return { exams, exam: pickExam(exams, examId) };
 }
 

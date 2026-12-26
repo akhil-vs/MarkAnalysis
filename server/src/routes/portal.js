@@ -3,8 +3,7 @@ import { rateLimit } from "../lib/rateLimit.js";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
 import { auth, requireRole } from "../middleware/auth.js";
-import { formatMarkCell } from "../lib/markCodes.js";
-import { gradeFromPercent, percentOf } from "../lib/grades.js";
+import { loadApprovedResults } from "../lib/consolidated.js";
 import { ensurePendingSchema } from "../lib/ensureSchema.js";
 import { hashPortalToken, mintPortalToken } from "../lib/portalToken.js";
 import { resolvePortalExpiry } from "../lib/portalExpiry.js";
@@ -221,14 +220,14 @@ portalRouter.get("/marks", portalAuth, async (req, res) => {
     link.examId
       ? prisma.exam.findUnique({
           where: { id: link.examId },
-          select: { id: true, name: true, term: true, academicYear: true, date: true },
+          select: { id: true, name: true, term: true, academicYear: true, date: true, consolidationMaxMarks: true },
         })
       : Promise.resolve(null),
     link.examId
       ? Promise.resolve(null)
       : prisma.exam.findFirst({
           orderBy: { date: "desc" },
-          select: { id: true, name: true, term: true, academicYear: true, date: true },
+          select: { id: true, name: true, term: true, academicYear: true, date: true, consolidationMaxMarks: true },
         }),
   ]);
   if (!student) return res.status(404).json({ error: "Student not found" });
@@ -236,37 +235,12 @@ portalRouter.get("/marks", portalAuth, async (req, res) => {
   const exam = linkedExam || latestExam;
   if (!exam) return res.status(404).json({ error: "No exam available" });
 
-  const marks = await prisma.mark.findMany({
-    where: { studentId: student.id, examId: exam.id, status: "APPROVED" },
-    select: {
-      subjectId: true,
-      marksObtained: true,
-      practicalMarks: true,
-      outcome: true,
-      subject: { select: { name: true, maxMarks: true, practicalMaxMarks: true } },
-    },
-    orderBy: { subject: { name: "asc" } },
+  const { byStudent } = await loadApprovedResults({
+    students: [student],
+    className: student.classSection.className,
+    exam,
   });
-
-  const subjects = marks.map((mark) => {
-    const percent = percentOf(mark.marksObtained, mark.subject.maxMarks);
-    return {
-      subjectId: mark.subjectId,
-      subjectName: mark.subject.name,
-      maxMarks: mark.subject.maxMarks,
-      display: formatMarkCell(mark) || "—",
-      marksObtained: mark.marksObtained,
-      outcome: mark.outcome,
-      percent,
-      grade: gradeFromPercent(percent),
-    };
-  });
-
-  const scored = subjects.map((r) => r.percent).filter((p) => p != null);
-  const overall =
-    scored.length > 0
-      ? Math.round((scored.reduce((a, b) => a + b, 0) / scored.length) * 10) / 10
-      : null;
+  const result = byStudent.get(student.id);
 
   res.json({
     student: {
@@ -284,8 +258,8 @@ portalRouter.get("/marks", portalAuth, async (req, res) => {
       academicYear: exam.academicYear,
       date: exam.date,
     },
-    subjects,
-    overallPercent: overall,
-    overallGrade: gradeFromPercent(overall),
+    subjects: result.subjects.map(({ maxLabel, ...subject }) => ({ ...subject, maxMarks: maxLabel })),
+    overallPercent: result.percent,
+    overallGrade: result.grade,
   });
 });

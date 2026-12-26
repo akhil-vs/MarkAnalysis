@@ -858,6 +858,7 @@ export default function MarksEntry() {
               studentId: entry.studentId,
               subjectId: entry.subjectId,
               marksObtained: entry.marksObtained,
+              practicalMarks: entry.practicalMarks,
               reason,
             },
           }).then(
