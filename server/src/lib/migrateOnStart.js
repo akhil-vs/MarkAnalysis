@@ -1,10 +1,11 @@
 import { spawn } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { hasDatabaseUrl } from "./databaseUrl.js";
 import { ensurePlatformAdmin } from "./ensurePlatformAdmin.js";
 import { ensureAuthSchema, ensurePendingSchema } from "./ensureSchema.js";
-import { prisma } from "./prisma.js";
+import { pool, prisma } from "./prisma.js";
 import { runWithoutTenant } from "./tenant.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -12,10 +13,78 @@ const prismaDir = path.resolve(__dirname, "../../prisma");
 
 let migratePromise = null;
 
+export function markerMatchesContract(marker, contract) {
+  return Boolean(
+    marker?.core_hash &&
+      marker?.profile_hash &&
+      marker.core_hash === contract?.storageHash &&
+      marker.profile_hash === contract?.profileHash
+  );
+}
+
+/** True when the database marker already matches the emitted contract. */
+export async function schemaAlreadyCurrent() {
+  if (!pool) return false;
+  try {
+    const contract = JSON.parse(
+      await readFile(path.resolve(__dirname, "../prisma/contract.json"), "utf8")
+    );
+    const result = await pool.query(
+      `SELECT core_hash, profile_hash FROM prisma_contract.marker WHERE space = 'app'`
+    );
+    return markerMatchesContract(result.rows[0], {
+      storageHash: contract.storageHash || contract.storage?.storageHash,
+      profileHash: contract.profileHash,
+    });
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Run `prisma db migrate` once per process when DATABASE_URL is set.
  * Returns true when migrate exited 0, false when skipped/failed.
  */
+function runMigrateProcess({ timeoutMs = 25_000 } = {}) {
+  return new Promise((resolve) => {
+    const child = spawn(
+      process.platform === "win32" ? "npx.cmd" : "npx",
+      ["prisma", "db", "migrate", "--advance-ref", "db"],
+      {
+        cwd: path.resolve(__dirname, "../.."),
+        env: process.env,
+        stdio: ["ignore", "pipe", "pipe"],
+      }
+    );
+    let stdout = "";
+    let stderr = "";
+    const timer = setTimeout(() => {
+      child.kill("SIGTERM");
+      resolve({ ok: false, skipped: false, reason: "timeout", stdout, stderr });
+    }, timeoutMs);
+    child.stdout?.on("data", (chunk) => {
+      stdout += String(chunk);
+    });
+    child.stderr?.on("data", (chunk) => {
+      stderr += String(chunk);
+    });
+    child.on("error", (err) => {
+      clearTimeout(timer);
+      resolve({ ok: false, skipped: false, reason: err.message, stdout, stderr });
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve({
+        ok: code === 0,
+        skipped: false,
+        reason: code === 0 ? "applied" : `exit-${code}`,
+        stdout,
+        stderr,
+      });
+    });
+  });
+}
+
 export function runMigrateDeploy({ timeoutMs = 25_000 } = {}) {
   if (!hasDatabaseUrl()) {
     return Promise.resolve({ ok: false, skipped: true, reason: "no-database-url" });
@@ -24,44 +93,9 @@ export function runMigrateDeploy({ timeoutMs = 25_000 } = {}) {
     return Promise.resolve({ ok: false, skipped: true, reason: "skipped-by-env" });
   }
   if (!migratePromise) {
-    migratePromise = new Promise((resolve) => {
-      const child = spawn(
-        process.platform === "win32" ? "npx.cmd" : "npx",
-        ["prisma", "db", "migrate", "--advance-ref", "db"],
-        {
-          cwd: path.resolve(__dirname, "../.."),
-          env: process.env,
-          stdio: ["ignore", "pipe", "pipe"],
-        }
-      );
-      let stdout = "";
-      let stderr = "";
-      const timer = setTimeout(() => {
-        child.kill("SIGTERM");
-        resolve({ ok: false, skipped: false, reason: "timeout", stdout, stderr });
-      }, timeoutMs);
-      child.stdout?.on("data", (chunk) => {
-        stdout += String(chunk);
-      });
-      child.stderr?.on("data", (chunk) => {
-        stderr += String(chunk);
-      });
-      child.on("error", (err) => {
-        clearTimeout(timer);
-        resolve({ ok: false, skipped: false, reason: err.message, stdout, stderr });
-      });
-      child.on("close", (code) => {
-        clearTimeout(timer);
-        resolve({
-          ok: code === 0,
-          skipped: false,
-          reason: code === 0 ? "applied" : `exit-${code}`,
-          stdout,
-          stderr,
-        });
-      });
-    }).finally(() => {
-      /* keep migratePromise so later callers reuse the settled result */
+    migratePromise = schemaAlreadyCurrent().then((current) => {
+      if (current) return { ok: true, skipped: true, reason: "already-current" };
+      return runMigrateProcess({ timeoutMs });
     });
   }
   return migratePromise;
