@@ -110,6 +110,22 @@ async function loadLiveStaffUser(userId) {
   return result;
 }
 
+/** School status is read on every request so a suspension applies immediately. */
+export async function schoolSessionBlock(tenantId) {
+  if (!tenantId) return null;
+  const school = await runWithoutTenant(() =>
+    prisma.school.findUnique({
+      where: { id: tenantId },
+      select: { status: true },
+    })
+  );
+  if (!school) return { status: 401, error: "Unauthorized" };
+  if (school.status === "SUSPENDED") {
+    return { status: 403, error: "This school is suspended" };
+  }
+  return null;
+}
+
 function bindStaffRequest(req, res, next, live, cont) {
   req.user = live;
   if (req.user.role === "PLATFORM_ADMIN") {
@@ -166,7 +182,12 @@ function withLiveStaff(req, res, next, cont) {
       if (result.error) {
         return res.status(result.error.status).json({ error: result.error.error });
       }
-      return bindStaffRequest(req, res, next, result.user, cont);
+      return schoolSessionBlock(result.user.tenantId).then((blocked) => {
+        if (blocked) {
+          return res.status(blocked.status).json({ error: blocked.error });
+        }
+        return bindStaffRequest(req, res, next, result.user, cont);
+      });
     })
     .catch((err) => next(err));
 }

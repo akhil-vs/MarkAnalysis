@@ -2,7 +2,7 @@ import { Router } from "express";
 import { rateLimit } from "../lib/rateLimit.js";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
-import { auth, requireRole } from "../middleware/auth.js";
+import { auth, requireRole, schoolSessionBlock } from "../middleware/auth.js";
 import { loadApprovedResults } from "../lib/consolidated.js";
 import { ensurePendingSchema } from "../lib/ensureSchema.js";
 import { hashPortalToken, mintPortalToken } from "../lib/portalToken.js";
@@ -47,7 +47,12 @@ function portalAuth(req, res, next) {
       return res.status(401).json({ error: "Invalid portal session" });
     }
     req.portal = payload;
-    return runWithTenant(payload.tenantId, () => next());
+    return schoolSessionBlock(payload.tenantId)
+      .then((blocked) => {
+        if (blocked) return res.status(blocked.status).json({ error: blocked.error });
+        return runWithTenant(payload.tenantId, () => next());
+      })
+      .catch(next);
   } catch {
     return res.status(401).json({ error: "Invalid portal session" });
   }
@@ -162,6 +167,8 @@ portalRouter.post("/session", portalSessionLimit, async (req, res) => {
   const token = req.body?.token;
   const link = await loadActiveLink(token);
   if (!link) return res.status(401).json({ error: "Invalid or expired portal link" });
+  const blocked = await schoolSessionBlock(link.tenantId);
+  if (blocked) return res.status(blocked.status).json({ error: blocked.error });
   const students = link.studentIds?.length
     ? await runWithTenant(link.tenantId, () =>
         prisma.student.findMany({

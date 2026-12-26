@@ -67,6 +67,13 @@ const authWriteLimit = rateLimit({
  * A whole school shares one address and every open tab refreshes, so count per session.
  * Refresh tokens cannot be guessed, which makes an address limit unnecessary here.
  */
+const passwordChangeLimit = rateLimit({
+  name: "password-change",
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: "Too many password attempts. Try again in a few minutes.",
+});
+
 const refreshLimit = rateLimit({
   name: "refresh",
   windowMs: 15 * 60 * 1000,
@@ -664,7 +671,7 @@ authRouter.get("/me", authAllowPasswordChange, async (req, res) => {
   res.json(session);
 });
 
-authRouter.post("/change-password", authAllowPasswordChange, async (req, res) => {
+authRouter.post("/change-password", authAllowPasswordChange, passwordChangeLimit, async (req, res) => {
   const { currentPassword, newPassword } = req.body || {};
   if (!currentPassword || !newPassword) {
     return res.status(400).json({ error: "Current and new passwords are required" });

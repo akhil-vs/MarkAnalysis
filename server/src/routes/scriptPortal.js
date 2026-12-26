@@ -5,6 +5,7 @@ import { prisma } from "../lib/prisma.js";
 import { attemptLimit, rateLimit } from "../lib/rateLimit.js";
 import { hashPortalToken } from "../lib/portalToken.js";
 import { runWithoutTenant, runWithTenant } from "../lib/tenant.js";
+import { schoolSessionBlock } from "../middleware/auth.js";
 import { ensureAnswerScriptsSchema } from "../lib/ensureSchema.js";
 import { deleteBlob, putBlob } from "../lib/blobStore.js";
 import { logActivity } from "../lib/activityAudit.js";
@@ -89,6 +90,8 @@ async function portalAuth(req, res, next) {
   if (payload?.kind !== "script-portal" || !payload.tenantId || !payload.studentId || !payload.examId) {
     return res.status(401).json({ error: "This upload session is not valid. Enter your details again." });
   }
+  const blocked = await schoolSessionBlock(payload.tenantId);
+  if (blocked) return res.status(blocked.status).json({ error: blocked.error });
   return runWithTenant(payload.tenantId, async () => {
     try {
       await ready();
