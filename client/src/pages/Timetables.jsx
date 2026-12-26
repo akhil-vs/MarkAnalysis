@@ -1867,6 +1867,7 @@ function LeaveCoverPanel({ date, onDateChange, initialTeacherId, canApproveLeave
                         <td>
                           <select
                             className="field"
+                            aria-label="Substitute teacher"
                             value={selectedSubs[key] || ""}
                             onChange={(e) =>
                               setSelectedSubs((prev) => ({ ...prev, [key]: e.target.value }))

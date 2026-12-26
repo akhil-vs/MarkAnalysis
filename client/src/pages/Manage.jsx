@@ -276,6 +276,7 @@ function ClassesTab() {
           <h3 className="font-serif text-lg">Edit class section</h3>
           <input
             className="field"
+            aria-label="Class"
             placeholder="Class"
             value={editForm.className}
             onChange={(e) => setEditForm({ ...editForm, className: e.target.value })}
@@ -284,6 +285,7 @@ function ClassesTab() {
           />
           <input
             className="field"
+            aria-label="Section"
             placeholder="Section"
             value={editForm.section}
             onChange={(e) => setEditForm({ ...editForm, section: e.target.value })}
@@ -292,6 +294,7 @@ function ClassesTab() {
           />
           <select
             className="field"
+            aria-label="Class teacher"
             value={editForm.classTeacherId}
             onChange={(e) => setEditForm({ ...editForm, classTeacherId: e.target.value })}
             disabled={busy}
@@ -748,8 +751,8 @@ function SubjectsTab() {
             Pool subjects are shared across the school. Pick them for each class below — one set covers every division.
           </p>
           <div>
-            <label className="label">Subject name</label>
-            <input
+            <label className="label" htmlFor="field-subject-name-1">Subject name</label>
+            <input id="field-subject-name-1"
               className={fieldClass(!poolForm.name.trim() && formError)}
               placeholder="e.g. Mathematics"
               value={poolForm.name}
@@ -759,8 +762,8 @@ function SubjectsTab() {
             />
           </div>
           <div>
-            <label className="label">Max marks</label>
-            <input
+            <label className="label" htmlFor="field-max-marks-2">Max marks</label>
+            <input id="field-max-marks-2"
               className={fieldClass(formError && parsePositiveInt(poolForm.maxMarks, "Max marks").error)}
               type="number"
               min={1}
@@ -783,8 +786,8 @@ function SubjectsTab() {
             </p>
           </div>
           <div>
-            <label className="label">Practical max (optional)</label>
-            <input
+            <label className="label" htmlFor="field-practical-max-optional-3">Practical max (optional)</label>
+            <input id="field-practical-max-optional-3"
               className={fieldClass(
                 formError &&
                   poolForm.practicalMaxMarks !== "" &&
@@ -898,8 +901,8 @@ function SubjectsTab() {
           </div>
           <div className="flex flex-col sm:flex-row gap-2 sm:items-end">
             <div>
-              <label className="label">Class</label>
-              <select
+              <label className="label" htmlFor="field-class-4">Class</label>
+              <select id="field-class-4"
                 className="field min-w-[10rem]"
                 value={assignClassName}
                 onChange={(e) => setAssignClassName(e.target.value)}
@@ -1314,7 +1317,7 @@ function StudentsTab() {
           If you pick a class below, Class/Section can be left blank in the file.
         </p>
         <div className="flex flex-wrap gap-2">
-          <select className="field-filter max-w-full" value={classSectionId} onChange={(e) => setClassSectionId(e.target.value)} disabled={busy}>
+          <select className="field-filter max-w-full" aria-label="Class for the upload" value={classSectionId} onChange={(e) => setClassSectionId(e.target.value)} disabled={busy}>
             <option value="">All classes (file must include Class + Section)</option>
             {classes.map((c) => (
               <option key={c.id} value={c.id}>{c.className}-{c.section}</option>
@@ -1349,6 +1352,7 @@ function StudentsTab() {
           <input
             type="file"
             accept=".csv,.xlsx,.xls"
+            aria-label="Student list file"
             disabled={busy}
             onChange={(e) => {
               setFile(e.target.files?.[0] || null);
@@ -1435,21 +1439,22 @@ function StudentsTab() {
       <div className="grid lg:grid-cols-3 gap-4">
         <form className="card p-4 space-y-3" onSubmit={save}>
           <h3 className="font-serif text-lg">{editingId ? "Edit student" : "Add one student"}</h3>
-          <input className="field" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required disabled={busy} />
-          <input className="field" placeholder="Roll no" value={form.rollNo} onChange={(e) => setForm({ ...form, rollNo: e.target.value })} required disabled={busy} />
-          <input className="field" placeholder="Admission no" value={form.admissionNo} onChange={(e) => setForm({ ...form, admissionNo: e.target.value })} disabled={busy} />
-          <select className="field" value={form.classSectionId} onChange={(e) => setForm({ ...form, classSectionId: e.target.value })} required disabled={busy}>
+          <input className="field" aria-label="Name" placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required disabled={busy} />
+          <input className="field" aria-label="Roll no" placeholder="Roll no" value={form.rollNo} onChange={(e) => setForm({ ...form, rollNo: e.target.value })} required disabled={busy} />
+          <input className="field" aria-label="Admission no" placeholder="Admission no" value={form.admissionNo} onChange={(e) => setForm({ ...form, admissionNo: e.target.value })} disabled={busy} />
+          <select className="field" aria-label="Class and section" value={form.classSectionId} onChange={(e) => setForm({ ...form, classSectionId: e.target.value })} required disabled={busy}>
             {classes.map((c) => <option key={c.id} value={c.id}>{c.className}-{c.section}</option>)}
           </select>
           <div>
-            <label className="label">Date of birth</label>
-            <input className="field" type="date" value={form.dob} onChange={(e) => setForm({ ...form, dob: e.target.value })} disabled={busy} />
+            <label className="label" htmlFor="field-date-of-birth-5">Date of birth</label>
+            <input id="field-date-of-birth-5" className="field" type="date" value={form.dob} onChange={(e) => setForm({ ...form, dob: e.target.value })} disabled={busy} />
           </div>
-          <input className="field" placeholder="Guardian name" value={form.guardianName} onChange={(e) => setForm({ ...form, guardianName: e.target.value })} disabled={busy} />
-          <input className="field" type="tel" inputMode="tel" placeholder="Guardian phone" value={form.guardianPhone} onChange={(e) => setForm({ ...form, guardianPhone: e.target.value })} disabled={busy} />
+          <input className="field" aria-label="Guardian name" placeholder="Guardian name" value={form.guardianName} onChange={(e) => setForm({ ...form, guardianName: e.target.value })} disabled={busy} />
+          <input className="field" aria-label="Guardian phone" type="tel" inputMode="tel" placeholder="Guardian phone" value={form.guardianPhone} onChange={(e) => setForm({ ...form, guardianPhone: e.target.value })} disabled={busy} />
           <div>
-            <label className="label">Academic year</label>
+            <label className="label" htmlFor="student-academic-year">Academic year</label>
             <AcademicYearField
+              id="student-academic-year"
               value={form.academicYear}
               onChange={(v) => setForm({ ...form, academicYear: v })}
               extraOptions={yearOptions}

@@ -95,7 +95,7 @@ export default function PendingUploads({ embedded = false, section = "all" } = {
           subtitle={`${data.exam.name} — chase missing registers; approve submitted papers in Exam queue → Submitted`}
           actions={
             <>
-              <select className="field-filter" value={examId} onChange={(e) => load(e.target.value)}>
+              <select className="field-filter" aria-label="Exam" value={examId} onChange={(e) => load(e.target.value)}>
                 {(data.exams || []).map((e) => (
                   <option key={e.id} value={e.id}>
                     {e.name}
@@ -124,7 +124,7 @@ export default function PendingUploads({ embedded = false, section = "all" } = {
       )}
       {embedded && (
         <div className="mb-4 flex flex-wrap items-center gap-3">
-          <select className="field-filter" value={examId} onChange={(e) => load(e.target.value)}>
+          <select className="field-filter" aria-label="Exam" value={examId} onChange={(e) => load(e.target.value)}>
             {(data.exams || []).map((e) => (
               <option key={e.id} value={e.id}>
                 {e.name}

@@ -87,24 +87,24 @@ export default function RegisterSchool() {
     <AuthShell title="Register your school" subtitle="Create a school workspace. You will be the principal.">
       <form onSubmit={onSubmit} className="space-y-3">
         <div>
-          <label className="label">School name</label>
-          <input className="field" required minLength={2} value={form.schoolName} onChange={(e) => set("schoolName", e.target.value)} />
+          <label className="label" htmlFor="field-school-name-1">School name</label>
+          <input id="field-school-name-1" className="field" required minLength={2} value={form.schoolName} onChange={(e) => set("schoolName", e.target.value)} />
         </div>
         <div>
-          <label className="label">Board (optional)</label>
-          <input className="field" value={form.board} onChange={(e) => set("board", e.target.value)} placeholder="CBSE" />
+          <label className="label" htmlFor="field-board-optional-2">Board (optional)</label>
+          <input id="field-board-optional-2" className="field" value={form.board} onChange={(e) => set("board", e.target.value)} placeholder="CBSE" />
         </div>
         <div>
-          <label className="label">Your name</label>
-          <input className="field" required minLength={2} autoComplete="name" value={form.name} onChange={(e) => set("name", e.target.value)} />
+          <label className="label" htmlFor="field-your-name-3">Your name</label>
+          <input id="field-your-name-3" className="field" required minLength={2} autoComplete="name" value={form.name} onChange={(e) => set("name", e.target.value)} />
         </div>
         <div>
-          <label className="label">Email</label>
-          <input className="field" type="email" required autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
+          <label className="label" htmlFor="field-email-4">Email</label>
+          <input id="field-email-4" className="field" type="email" required autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
         </div>
         <div>
-          <label className="label">Password</label>
-          <input className="field" type="password" required minLength={10} autoComplete="new-password" value={form.password} onChange={(e) => set("password", e.target.value)} />
+          <label className="label" htmlFor="field-password-5">Password</label>
+          <input id="field-password-5" className="field" type="password" required minLength={10} autoComplete="new-password" value={form.password} onChange={(e) => set("password", e.target.value)} />
         </div>
         {error && <FieldError message={error} />}
         <button className="btn-primary w-full" disabled={busy}>

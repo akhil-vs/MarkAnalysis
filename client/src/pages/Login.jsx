@@ -138,8 +138,8 @@ export default function Login() {
       >
         <form onSubmit={onMfaSubmit} className="space-y-4">
           <div>
-            <label className="label">Authenticator code</label>
-            <input
+            <label className="label" htmlFor="field-authenticator-code-1">Authenticator code</label>
+            <input id="field-authenticator-code-1"
               className="field"
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -150,8 +150,8 @@ export default function Login() {
             />
           </div>
           <div>
-            <label className="label">Or recovery code</label>
-            <input
+            <label className="label" htmlFor="field-or-recovery-code-2">Or recovery code</label>
+            <input id="field-or-recovery-code-2"
               className="field"
               value={recoveryCode}
               onChange={(e) => setRecoveryCode(e.target.value)}
@@ -201,8 +201,8 @@ export default function Login() {
         </div>
         {mode === "email" ? (
           <div>
-            <label className="label">Email</label>
-            <input
+            <label className="label" htmlFor="field-email-3">Email</label>
+            <input id="field-email-3"
               className="field"
               type="email"
               autoComplete="email"
@@ -215,8 +215,8 @@ export default function Login() {
         ) : (
           <>
             <div>
-              <label className="label">School ID</label>
-              <input
+              <label className="label" htmlFor="field-school-id-4">School ID</label>
+              <input id="field-school-id-4"
                 className="field"
                 autoComplete="username"
                 required
@@ -226,8 +226,8 @@ export default function Login() {
               />
             </div>
             <div>
-              <label className="label">School join code (if asked)</label>
-              <input
+              <label className="label" htmlFor="field-school-join-code-if-asked-5">School join code (if asked)</label>
+              <input id="field-school-join-code-if-asked-5"
                 className="field"
                 autoComplete="off"
                 value={joinCode}
@@ -238,8 +238,8 @@ export default function Login() {
           </>
         )}
         <div>
-          <label className="label">Password</label>
-          <input
+          <label className="label" htmlFor="field-password-6">Password</label>
+          <input id="field-password-6"
             className="field"
             type="password"
             autoComplete="current-password"

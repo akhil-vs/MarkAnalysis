@@ -301,35 +301,35 @@ export default function PlatformSchoolDetail() {
         <form className="card p-5 space-y-3" onSubmit={onSave}>
           <h2 className="font-serif text-xl">Profile</h2>
           <div>
-            <label className="label">School name</label>
-            <input className={fieldClass(error && !form.name.trim())} required value={form.name} onChange={(e) => set("name", e.target.value)} />
+            <label className="label" htmlFor="field-school-name-1">School name</label>
+            <input id="field-school-name-1" className={fieldClass(error && !form.name.trim())} required value={form.name} onChange={(e) => set("name", e.target.value)} />
           </div>
           <div>
-            <label className="label">School code</label>
-            <input className="field font-mono" required value={form.slug} onChange={(e) => set("slug", e.target.value.toLowerCase())} />
+            <label className="label" htmlFor="field-school-code-2">School code</label>
+            <input id="field-school-code-2" className="field font-mono" required value={form.slug} onChange={(e) => set("slug", e.target.value.toLowerCase())} />
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="label">Board</label>
-              <input className="field" value={form.board} onChange={(e) => set("board", e.target.value)} />
+              <label className="label" htmlFor="field-board-3">Board</label>
+              <input id="field-board-3" className="field" value={form.board} onChange={(e) => set("board", e.target.value)} />
             </div>
             <div>
-              <label className="label">Affiliation no.</label>
-              <input className="field" value={form.affiliationNo} onChange={(e) => set("affiliationNo", e.target.value)} />
+              <label className="label" htmlFor="field-affiliation-no-4">Affiliation no.</label>
+              <input id="field-affiliation-no-4" className="field" value={form.affiliationNo} onChange={(e) => set("affiliationNo", e.target.value)} />
             </div>
           </div>
           <div>
-            <label className="label">Address</label>
-            <input className="field" value={form.address} onChange={(e) => set("address", e.target.value)} />
+            <label className="label" htmlFor="field-address-5">Address</label>
+            <input id="field-address-5" className="field" value={form.address} onChange={(e) => set("address", e.target.value)} />
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="label">Phone</label>
-              <input className="field" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+              <label className="label" htmlFor="field-phone-6">Phone</label>
+              <input id="field-phone-6" className="field" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
             </div>
             <div>
-              <label className="label">Email</label>
-              <input className="field" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
+              <label className="label" htmlFor="field-email-7">Email</label>
+              <input id="field-email-7" className="field" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
             </div>
           </div>
           {error && <FieldError message={error} />}
@@ -366,21 +366,21 @@ export default function PlatformSchoolDetail() {
           <form className="card p-5 space-y-3" onSubmit={addPrincipal}>
             <h2 className="font-serif text-xl">Add principal</h2>
             <div>
-              <label className="label">Name</label>
-              <input className="field" required value={principal.name} onChange={(e) => setPrincipal({ ...principal, name: e.target.value })} />
+              <label className="label" htmlFor="field-name-8">Name</label>
+              <input id="field-name-8" className="field" required value={principal.name} onChange={(e) => setPrincipal({ ...principal, name: e.target.value })} />
             </div>
             <div>
-              <label className="label">Email</label>
-              <input className="field" type="email" required value={principal.email} onChange={(e) => setPrincipal({ ...principal, email: e.target.value })} />
+              <label className="label" htmlFor="field-email-9">Email</label>
+              <input id="field-email-9" className="field" type="email" required value={principal.email} onChange={(e) => setPrincipal({ ...principal, email: e.target.value })} />
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="label">Staff ID (optional)</label>
-                <input className="field" value={principal.schoolId} onChange={(e) => setPrincipal({ ...principal, schoolId: e.target.value })} />
+                <label className="label" htmlFor="field-staff-id-optional-10">Staff ID (optional)</label>
+                <input id="field-staff-id-optional-10" className="field" value={principal.schoolId} onChange={(e) => setPrincipal({ ...principal, schoolId: e.target.value })} />
               </div>
               <div>
-                <label className="label">Password (optional)</label>
-                <input
+                <label className="label" htmlFor="field-password-optional-11">Password (optional)</label>
+                <input id="field-password-optional-11"
                   className="field"
                   type="password"
                   minLength={10}
@@ -488,10 +488,10 @@ export default function PlatformSchoolDetail() {
 
             <div className="grid sm:grid-cols-2 gap-3 mb-4">
               <div>
-                <label className="label">
+                <label className="label" htmlFor="field-type-school-code-to-confirm-12">
                   Type school code <span className="font-mono text-clay-700">{school.slug}</span> to confirm
                 </label>
-                <input
+                <input id="field-type-school-code-to-confirm-12"
                   className="field font-mono"
                   value={confirmSlug}
                   onChange={(e) => setConfirmSlug(e.target.value)}
@@ -501,10 +501,10 @@ export default function PlatformSchoolDetail() {
               </div>
               {deleteSchoolFlag && (
                 <div>
-                  <label className="label">
+                  <label className="label" htmlFor="field-type-school-name-to-confirm-13">
                     Type school name <span className="text-clay-700">{school.name}</span> to confirm
                   </label>
-                  <input
+                  <input id="field-type-school-name-to-confirm-13"
                     className="field"
                     value={confirmName}
                     onChange={(e) => setConfirmName(e.target.value)}

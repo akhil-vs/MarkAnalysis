@@ -164,6 +164,7 @@ export default function AuditLog() {
         actions={
           <select
             className="field-filter"
+            aria-label="Filter by exam"
             value={examId}
             onChange={(e) => {
               setPage(1);

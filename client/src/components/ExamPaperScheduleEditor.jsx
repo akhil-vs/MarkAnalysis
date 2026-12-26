@@ -190,7 +190,7 @@ export default function ExamPaperScheduleEditor({
         <>
           <div className="flex flex-wrap gap-2 items-end">
             <div>
-              <label className="label">Apply to class {selectedClass}</label>
+              <div className="label">Apply to class {selectedClass}</div>
               <div className="flex flex-wrap gap-2">
                 <input
                   type="date"
@@ -227,11 +227,12 @@ export default function ExamPaperScheduleEditor({
               </div>
             </div>
             <div>
-              <label className="label">Same date for every class</label>
+              <div className="label">Same date for every class</div>
               <div className="flex gap-2">
                 <input
                   type="date"
                   className="field"
+                  aria-label="Date to apply to every class"
                   value={allClassesDate}
                   disabled={disabled}
                   onChange={(e) => setAllClassesDate(e.target.value)}

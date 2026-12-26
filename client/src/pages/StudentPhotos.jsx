@@ -246,6 +246,7 @@ export default function StudentPhotos() {
             key={bulkInputKey}
             type="file"
             accept="image/png,image/jpeg"
+            aria-label="Student photo files"
             multiple
             disabled={anyBusy}
             onChange={(e) => {

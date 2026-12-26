@@ -152,13 +152,13 @@ export default function AnalysisCompare() {
 
       <div className="mb-5">
         <FilterBar>
-          <select className="field-filter" value={className} onChange={(e) => onClass(e.target.value)}>
+          <select className="field-filter" aria-label="Filter by class" value={className} onChange={(e) => onClass(e.target.value)}>
             <option value="">All classes</option>
             {(years?.classes || teachers?.classes || []).map((c) => (
               <option key={c} value={c}>Class {c}</option>
             ))}
           </select>
-          <select className="field-filter" value={subjectName} onChange={(e) => onSubject(e.target.value)}>
+          <select className="field-filter" aria-label="Filter by subject" value={subjectName} onChange={(e) => onSubject(e.target.value)}>
             <option value="">All subjects</option>
             {(years?.subjects || teachers?.subjects || []).map((s) => (
               <option key={s} value={s}>{s}</option>

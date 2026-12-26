@@ -917,6 +917,7 @@ export default function Users() {
                 type="file"
                 accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 className="sr-only"
+                aria-label="Import staff file"
                 onChange={(e) => importStaffFile(e.target.files?.[0])}
               />
               <button
@@ -938,8 +939,8 @@ export default function Users() {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
-            <label className="label">Full Name</label>
-            <input
+            <label className="label" htmlFor="field-full-name-1">Full Name</label>
+            <input id="field-full-name-1"
               className="field"
               required
               minLength={2}
@@ -950,8 +951,8 @@ export default function Users() {
             />
           </div>
           <div>
-            <label className="label">Email Address</label>
-            <input
+            <label className="label" htmlFor="field-email-address-2">Email Address</label>
+            <input id="field-email-address-2"
               className="field"
               type="email"
               autoComplete="email"
@@ -961,8 +962,8 @@ export default function Users() {
             />
           </div>
           <div>
-            <label className="label">School ID</label>
-            <input
+            <label className="label" htmlFor="field-school-id-3">School ID</label>
+            <input id="field-school-id-3"
               className="field"
               value={form.schoolId}
               onChange={(e) => setForm({ ...form, schoolId: e.target.value })}
@@ -972,7 +973,7 @@ export default function Users() {
           {!editingId && (
             <div>
               <div className="mb-1 flex items-center justify-between gap-2">
-                <label className="label !mb-0">Temporary Password</label>
+                <label className="label !mb-0" htmlFor="staff-temporary-password">Temporary Password</label>
                 <button
                   type="button"
                   className="text-xs font-medium text-moss-600 hover:text-moss-600/80"
@@ -986,6 +987,7 @@ export default function Users() {
               </div>
               <div className="relative">
                 <input
+                  id="staff-temporary-password"
                   className="field pr-10"
                   type={showPassword ? "text" : "password"}
                   required
@@ -1017,8 +1019,8 @@ export default function Users() {
             </div>
           )}
           <div>
-            <label className="label">Assigned Role</label>
-            <select
+            <label className="label" htmlFor="field-assigned-role-4">Assigned Role</label>
+            <select id="field-assigned-role-4"
               className="field"
               value={addingRole ? ADD_ROLE_VALUE : roleSelectValue(form)}
               onChange={(e) => applyRoleSelection(e.target.value)}
@@ -1836,8 +1838,8 @@ function TransferModal({ user, actorRole, onClose, onTransfer }) {
         ) : (
           <div className="space-y-3 mb-4">
             <div>
-              <label className="label">Replacement staff</label>
-              <select
+              <label className="label" htmlFor="field-replacement-staff-5">Replacement staff</label>
+              <select id="field-replacement-staff-5"
                 className="field"
                 value={toUserId}
                 onChange={(e) => setToUserId(e.target.value)}
@@ -1962,6 +1964,7 @@ function AssignModal({ user, classes, subjects, onClose, onSave }) {
               <div key={i} className="flex flex-col sm:flex-row gap-2 sm:items-center">
                 <select
                   className="field"
+                  aria-label={`Class for assignment ${i + 1}`}
                   value={row.classSectionId}
                   disabled={saving}
                   onChange={(e) => updateRow(i, { classSectionId: e.target.value })}
@@ -1972,6 +1975,7 @@ function AssignModal({ user, classes, subjects, onClose, onSave }) {
                 </select>
                 <select
                   className="field"
+                  aria-label={`Subject for assignment ${i + 1}`}
                   value={row.subjectId}
                   disabled={saving}
                   onChange={(e) => updateRow(i, { subjectId: e.target.value })}

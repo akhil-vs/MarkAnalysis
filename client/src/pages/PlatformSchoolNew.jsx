@@ -120,12 +120,12 @@ export default function PlatformSchoolNew() {
       <form className="card p-5 max-w-2xl space-y-3" onSubmit={onSubmit}>
         <h2 className="font-serif text-xl">School</h2>
         <div>
-          <label className="label">School name</label>
-          <input className={fieldClass(error && !form.name.trim())} required value={form.name} onChange={(e) => set("name", e.target.value)} />
+          <label className="label" htmlFor="field-school-name-1">School name</label>
+          <input id="field-school-name-1" className={fieldClass(error && !form.name.trim())} required value={form.name} onChange={(e) => set("name", e.target.value)} />
         </div>
         <div>
-          <label className="label">School code</label>
-          <input
+          <label className="label" htmlFor="field-school-code-2">School code</label>
+          <input id="field-school-code-2"
             className="field font-mono"
             required
             value={form.slug}
@@ -139,48 +139,48 @@ export default function PlatformSchoolNew() {
         </div>
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
-            <label className="label">Board</label>
-            <input className="field" value={form.board} onChange={(e) => set("board", e.target.value)} placeholder="CBSE" />
+            <label className="label" htmlFor="field-board-3">Board</label>
+            <input id="field-board-3" className="field" value={form.board} onChange={(e) => set("board", e.target.value)} placeholder="CBSE" />
           </div>
           <div>
-            <label className="label">Affiliation no.</label>
-            <input className="field" value={form.affiliationNo} onChange={(e) => set("affiliationNo", e.target.value)} />
+            <label className="label" htmlFor="field-affiliation-no-4">Affiliation no.</label>
+            <input id="field-affiliation-no-4" className="field" value={form.affiliationNo} onChange={(e) => set("affiliationNo", e.target.value)} />
           </div>
         </div>
         <div>
-          <label className="label">Address</label>
-          <input className="field" value={form.address} onChange={(e) => set("address", e.target.value)} />
+          <label className="label" htmlFor="field-address-5">Address</label>
+          <input id="field-address-5" className="field" value={form.address} onChange={(e) => set("address", e.target.value)} />
         </div>
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
-            <label className="label">Phone</label>
-            <input className="field" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+            <label className="label" htmlFor="field-phone-6">Phone</label>
+            <input id="field-phone-6" className="field" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
           </div>
           <div>
-            <label className="label">Email</label>
-            <input className="field" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
+            <label className="label" htmlFor="field-email-7">Email</label>
+            <input id="field-email-7" className="field" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
           </div>
         </div>
 
         <h2 className="font-serif text-xl pt-3 border-t border-ink-900/10">First principal</h2>
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
-            <label className="label">Name</label>
-            <input className="field" required value={form.principalName} onChange={(e) => set("principalName", e.target.value)} />
+            <label className="label" htmlFor="field-name-8">Name</label>
+            <input id="field-name-8" className="field" required value={form.principalName} onChange={(e) => set("principalName", e.target.value)} />
           </div>
           <div>
-            <label className="label">Email</label>
-            <input className="field" type="email" required value={form.principalEmail} onChange={(e) => set("principalEmail", e.target.value)} />
+            <label className="label" htmlFor="field-email-9">Email</label>
+            <input id="field-email-9" className="field" type="email" required value={form.principalEmail} onChange={(e) => set("principalEmail", e.target.value)} />
           </div>
         </div>
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
-            <label className="label">Staff ID (optional)</label>
-            <input className="field" value={form.principalSchoolId} onChange={(e) => set("principalSchoolId", e.target.value)} placeholder="SCH-P01" />
+            <label className="label" htmlFor="field-staff-id-optional-10">Staff ID (optional)</label>
+            <input id="field-staff-id-optional-10" className="field" value={form.principalSchoolId} onChange={(e) => set("principalSchoolId", e.target.value)} placeholder="SCH-P01" />
           </div>
           <div>
-            <label className="label">Password (optional)</label>
-            <input
+            <label className="label" htmlFor="field-password-optional-11">Password (optional)</label>
+            <input id="field-password-optional-11"
               className="field"
               type="password"
               minLength={10}

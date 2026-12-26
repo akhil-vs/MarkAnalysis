@@ -308,7 +308,7 @@ export default function AnalysisDeepInsights() {
               <ExamSelect exams={meta.exams} value={examId} onChange={setExamId} />
             )}
             {(tab === "division" || tab === "weighted") && (
-              <select className="field-filter" value={className} onChange={(e) => setClassName(e.target.value)}>
+              <select className="field-filter" aria-label="Filter by class" value={className} onChange={(e) => setClassName(e.target.value)}>
                 {tab === "weighted" && <option value="">All classes</option>}
                 {(meta.classNames || []).map((c) => (
                   <option key={c} value={c}>
@@ -319,14 +319,14 @@ export default function AnalysisDeepInsights() {
             )}
             {tab === "promotion" && (
               <>
-                <select className="field-filter" value={fromYear} onChange={(e) => setFromYear(e.target.value)}>
+                <select className="field-filter" aria-label="From year" value={fromYear} onChange={(e) => setFromYear(e.target.value)}>
                   {years.map((y) => (
                     <option key={y} value={y}>
                       From {y}
                     </option>
                   ))}
                 </select>
-                <select className="field-filter" value={toYear} onChange={(e) => setToYear(e.target.value)}>
+                <select className="field-filter" aria-label="To year" value={toYear} onChange={(e) => setToYear(e.target.value)}>
                   {years.map((y) => (
                     <option key={y} value={y}>
                       To {y}
@@ -336,7 +336,7 @@ export default function AnalysisDeepInsights() {
               </>
             )}
             {tab === "weighted" && (
-              <select className="field-filter" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)}>
+              <select className="field-filter" aria-label="Academic year" value={academicYear} onChange={(e) => setAcademicYear(e.target.value)}>
                 {years.map((y) => (
                   <option key={y} value={y}>
                     {y}

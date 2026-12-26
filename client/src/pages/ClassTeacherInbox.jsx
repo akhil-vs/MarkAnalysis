@@ -58,7 +58,7 @@ export default function ClassTeacherInbox() {
             : "Pending papers for your class-teacher sections"
         }
         actions={
-          <select className="field-filter" value={examId} onChange={(e) => load(e.target.value)}>
+          <select className="field-filter" aria-label="Exam" value={examId} onChange={(e) => load(e.target.value)}>
             {(data.exams || []).map((e) => (
               <option key={e.id} value={e.id}>
                 {e.name}

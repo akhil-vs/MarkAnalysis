@@ -173,6 +173,7 @@ export default function MarksUpload() {
           <input
             type="file"
             accept=".csv,.xlsx,.xls"
+            aria-label="Marks file"
             disabled={busy}
             onChange={(e) => {
               setFile(e.target.files?.[0] || null);

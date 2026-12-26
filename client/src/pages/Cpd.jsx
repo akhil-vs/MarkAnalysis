@@ -353,6 +353,7 @@ export default function Cpd() {
           leadership ? (
             <select
               className="field-filter min-w-[12rem]"
+              aria-label="Filter by teacher"
               value={teacherId}
               onChange={(e) => setTeacherId(e.target.value)}
             >
@@ -436,8 +437,8 @@ export default function Cpd() {
           <form className="card p-4 sm:p-5 space-y-3" onSubmit={createPlan}>
             <h3 className="font-serif text-lg">New plan</h3>
             <div>
-              <label className="label">Title</label>
-              <input
+              <label className="label" htmlFor="field-title-1">Title</label>
+              <input id="field-title-1"
                 className="field"
                 required
                 value={planForm.title}
@@ -445,8 +446,9 @@ export default function Cpd() {
               />
             </div>
             <div>
-              <label className="label">Academic year</label>
+              <label className="label" htmlFor="cpd-plan-year">Academic year</label>
               <AcademicYearField
+                id="cpd-plan-year"
                 required
                 value={planForm.academicYear}
                 onChange={(v) => setPlanForm({ ...planForm, academicYear: v })}
@@ -454,8 +456,8 @@ export default function Cpd() {
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="label">Target hours</label>
-                <input
+                <label className="label" htmlFor="field-target-hours-2">Target hours</label>
+                <input id="field-target-hours-2"
                   type="number"
                   min="0"
                   className="field"
@@ -464,8 +466,8 @@ export default function Cpd() {
                 />
               </div>
               <div>
-                <label className="label">Status</label>
-                <select
+                <label className="label" htmlFor="field-status-3">Status</label>
+                <select id="field-status-3"
                   className="field"
                   value={planForm.status}
                   onChange={(e) => setPlanForm({ ...planForm, status: e.target.value })}
@@ -479,8 +481,8 @@ export default function Cpd() {
               </div>
             </div>
             <div>
-              <label className="label">Description</label>
-              <textarea
+              <label className="label" htmlFor="field-description-4">Description</label>
+              <textarea id="field-description-4"
                 className="field"
                 rows={3}
                 value={planForm.description}
@@ -541,8 +543,8 @@ export default function Cpd() {
           <form className="card p-4 sm:p-5 space-y-3" onSubmit={createObs}>
             <h3 className="font-serif text-lg">Record observation</h3>
             <div>
-              <label className="label">Date</label>
-              <input
+              <label className="label" htmlFor="field-date-5">Date</label>
+              <input id="field-date-5"
                 type="date"
                 className="field"
                 required
@@ -552,16 +554,16 @@ export default function Cpd() {
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="label">Class</label>
-                <input
+                <label className="label" htmlFor="field-class-6">Class</label>
+                <input id="field-class-6"
                   className="field"
                   value={obsForm.classLabel}
                   onChange={(e) => setObsForm({ ...obsForm, classLabel: e.target.value })}
                 />
               </div>
               <div>
-                <label className="label">Subject</label>
-                <input
+                <label className="label" htmlFor="field-subject-7">Subject</label>
+                <input id="field-subject-7"
                   className="field"
                   value={obsForm.subjectLabel}
                   onChange={(e) => setObsForm({ ...obsForm, subjectLabel: e.target.value })}
@@ -569,8 +571,8 @@ export default function Cpd() {
               </div>
             </div>
             <div>
-              <label className="label">Rating (1–5)</label>
-              <input
+              <label className="label" htmlFor="field-rating-1-5-8">Rating (1–5)</label>
+              <input id="field-rating-1-5-8"
                 type="number"
                 min="1"
                 max="5"
@@ -581,8 +583,8 @@ export default function Cpd() {
               />
             </div>
             <div>
-              <label className="label">Strengths</label>
-              <textarea
+              <label className="label" htmlFor="field-strengths-9">Strengths</label>
+              <textarea id="field-strengths-9"
                 className="field"
                 rows={2}
                 value={obsForm.strengths}
@@ -590,8 +592,8 @@ export default function Cpd() {
               />
             </div>
             <div>
-              <label className="label">Development areas</label>
-              <textarea
+              <label className="label" htmlFor="field-development-areas-10">Development areas</label>
+              <textarea id="field-development-areas-10"
                 className="field"
                 rows={2}
                 value={obsForm.developmentAreas}
@@ -599,8 +601,8 @@ export default function Cpd() {
               />
             </div>
             <div>
-              <label className="label">Notes</label>
-              <textarea
+              <label className="label" htmlFor="field-notes-11">Notes</label>
+              <textarea id="field-notes-11"
                 className="field"
                 rows={2}
                 value={obsForm.notes}
@@ -668,16 +670,17 @@ export default function Cpd() {
               <h3 className="font-serif text-lg">New appraisal</h3>
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="label">Academic year</label>
+                  <label className="label" htmlFor="cpd-appraisal-year">Academic year</label>
                   <AcademicYearField
+                    id="cpd-appraisal-year"
                     required
                     value={appraisalForm.academicYear}
                     onChange={(v) => setAppraisalForm({ ...appraisalForm, academicYear: v })}
                   />
                 </div>
                 <div>
-                  <label className="label">Period</label>
-                  <input
+                  <label className="label" htmlFor="field-period-12">Period</label>
+                  <input id="field-period-12"
                     className="field"
                     placeholder="Mid-year"
                     value={appraisalForm.periodLabel}
@@ -688,8 +691,8 @@ export default function Cpd() {
                 </div>
               </div>
               <div>
-                <label className="label">Overall rating</label>
-                <input
+                <label className="label" htmlFor="field-overall-rating-13">Overall rating</label>
+                <input id="field-overall-rating-13"
                   type="number"
                   min="1"
                   max="5"
@@ -702,8 +705,8 @@ export default function Cpd() {
                 />
               </div>
               <div>
-                <label className="label">Goals met</label>
-                <textarea
+                <label className="label" htmlFor="field-goals-met-14">Goals met</label>
+                <textarea id="field-goals-met-14"
                   className="field"
                   rows={2}
                   value={appraisalForm.goalsMet}
@@ -711,8 +714,8 @@ export default function Cpd() {
                 />
               </div>
               <div>
-                <label className="label">Next goals</label>
-                <textarea
+                <label className="label" htmlFor="field-next-goals-15">Next goals</label>
+                <textarea id="field-next-goals-15"
                   className="field"
                   rows={2}
                   value={appraisalForm.nextGoals}
@@ -722,8 +725,8 @@ export default function Cpd() {
                 />
               </div>
               <div>
-                <label className="label">Comments</label>
-                <textarea
+                <label className="label" htmlFor="field-comments-16">Comments</label>
+                <textarea id="field-comments-16"
                   className="field"
                   rows={2}
                   value={appraisalForm.comments}
@@ -791,8 +794,8 @@ export default function Cpd() {
           <form className="card p-4 sm:p-5 space-y-3" onSubmit={createCert}>
             <h3 className="font-serif text-lg">Add certificate</h3>
             <div>
-              <label className="label">Title</label>
-              <input
+              <label className="label" htmlFor="field-title-17">Title</label>
+              <input id="field-title-17"
                 className="field"
                 required
                 value={certForm.title}
@@ -801,16 +804,16 @@ export default function Cpd() {
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="label">Provider</label>
-                <input
+                <label className="label" htmlFor="field-provider-18">Provider</label>
+                <input id="field-provider-18"
                   className="field"
                   value={certForm.provider}
                   onChange={(e) => setCertForm({ ...certForm, provider: e.target.value })}
                 />
               </div>
               <div>
-                <label className="label">Hours</label>
-                <input
+                <label className="label" htmlFor="field-hours-19">Hours</label>
+                <input id="field-hours-19"
                   type="number"
                   min="0"
                   className="field"
@@ -821,8 +824,8 @@ export default function Cpd() {
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
               <div>
-                <label className="label">Earned</label>
-                <input
+                <label className="label" htmlFor="field-earned-20">Earned</label>
+                <input id="field-earned-20"
                   type="date"
                   className="field"
                   required
@@ -831,8 +834,8 @@ export default function Cpd() {
                 />
               </div>
               <div>
-                <label className="label">Expires</label>
-                <input
+                <label className="label" htmlFor="field-expires-21">Expires</label>
+                <input id="field-expires-21"
                   type="date"
                   className="field"
                   value={certForm.expiresAt}
@@ -841,16 +844,16 @@ export default function Cpd() {
               </div>
             </div>
             <div>
-              <label className="label">Certificate no.</label>
-              <input
+              <label className="label" htmlFor="field-certificate-no-22">Certificate no.</label>
+              <input id="field-certificate-no-22"
                 className="field"
                 value={certForm.certificateNo}
                 onChange={(e) => setCertForm({ ...certForm, certificateNo: e.target.value })}
               />
             </div>
             <div>
-              <label className="label">Notes</label>
-              <textarea
+              <label className="label" htmlFor="field-notes-23">Notes</label>
+              <textarea id="field-notes-23"
                 className="field"
                 rows={2}
                 value={certForm.notes}

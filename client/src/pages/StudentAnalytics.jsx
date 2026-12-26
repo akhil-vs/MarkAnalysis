@@ -120,7 +120,7 @@ export default function StudentAnalytics() {
         }
         actions={
           <>
-            <select className="field-filter" value={examId} onChange={(e) => setExamId(e.target.value)}>
+            <select className="field-filter" aria-label="Exam" value={examId} onChange={(e) => setExamId(e.target.value)}>
               {exams.map((e) => <option key={e.id} value={e.id}>{examLabel(e)}</option>)}
             </select>
             <button

@@ -200,8 +200,8 @@ export default function Profile() {
         <form className="card p-5 space-y-3" onSubmit={onSubmit}>
           <h3 className="font-serif text-lg">Change password</h3>
           <div>
-            <label className="label">Current password</label>
-            <input
+            <label className="label" htmlFor="field-current-password-1">Current password</label>
+            <input id="field-current-password-1"
               className="field"
               type="password"
               required
@@ -210,8 +210,8 @@ export default function Profile() {
             />
           </div>
           <div>
-            <label className="label">New password</label>
-            <input
+            <label className="label" htmlFor="field-new-password-2">New password</label>
+            <input id="field-new-password-2"
               className="field"
               type="password"
               required
@@ -221,8 +221,8 @@ export default function Profile() {
             />
           </div>
           <div>
-            <label className="label">Confirm new password</label>
-            <input
+            <label className="label" htmlFor="field-confirm-new-password-3">Confirm new password</label>
+            <input id="field-confirm-new-password-3"
               className="field"
               type="password"
               required
@@ -264,7 +264,7 @@ export default function Profile() {
                 Add this secret to your authenticator app, then enter a one-time code to finish enabling MFA.
               </p>
               <div>
-                <label className="label">Secret</label>
+                <div className="label">Secret</div>
                 <code className="block break-all rounded-lg border border-ink-900/10 bg-cream px-3 py-2 text-sm">
                   {setup.secret}
                 </code>
@@ -273,8 +273,8 @@ export default function Profile() {
                 <p className="text-xs text-ink-700/80 break-all">otpauth: {setup.otpauthUrl}</p>
               )}
               <div>
-                <label className="label">Authenticator code</label>
-                <input
+                <label className="label" htmlFor="field-authenticator-code-4">Authenticator code</label>
+                <input id="field-authenticator-code-4"
                   className="field max-w-xs"
                   inputMode="numeric"
                   autoComplete="one-time-code"
@@ -322,8 +322,8 @@ export default function Profile() {
             <form className="space-y-3 rounded-lg border border-ink-900/10 bg-white/60 p-4 max-w-lg" onSubmit={disableMfa}>
               <h4 className="font-medium text-sm">Disable MFA</h4>
               <div>
-                <label className="label">Password</label>
-                <input
+                <label className="label" htmlFor="field-password-5">Password</label>
+                <input id="field-password-5"
                   className="field"
                   type="password"
                   required
@@ -332,8 +332,8 @@ export default function Profile() {
                 />
               </div>
               <div>
-                <label className="label">Authenticator code</label>
-                <input
+                <label className="label" htmlFor="field-authenticator-code-6">Authenticator code</label>
+                <input id="field-authenticator-code-6"
                   className="field"
                   inputMode="numeric"
                   autoComplete="one-time-code"
