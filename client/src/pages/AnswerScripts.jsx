@@ -373,6 +373,20 @@ export default function AnswerScripts() {
     }
   }
 
+  async function reopenScript() {
+    setBusy(true);
+    setError("");
+    try {
+      await api(`/api/answer-scripts/scripts/${script.script.id}/reopen`, { method: "POST", body: {} });
+      toast.success(`${script.student.name} can change this script while the paper is open.`);
+      await openScript(script.script.id);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function saveMarks() {
     setBusy(true);
     setError("");
@@ -463,6 +477,21 @@ export default function AnswerScripts() {
             Share one link for this exam. A student can upload only the subject that the exam timetable has on at that moment.
             {overview.window?.revokedAt ? " The link is closed." : ""}
           </p>
+          {!!overview.cannotSignIn?.length && (
+            <details className="mt-3 rounded-lg border border-clay-500/40 bg-clay-500/5 px-3 py-2 text-sm">
+              <summary className="cursor-pointer font-medium">
+                {overview.cannotSignIn.length} student{overview.cannotSignIn.length === 1 ? "" : "s"} cannot use the link yet
+              </summary>
+              <p className="mt-2">Add an admission number or a date of birth in School records for each of them.</p>
+              <ul className="mt-1 list-disc pl-5">
+                {overview.cannotSignIn.map((row) => (
+                  <li key={row.id}>
+                    {row.name} · {row.className}-{row.section} · Roll {row.rollNo}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           {!!overview.timetable?.length && (
             <ul className="space-y-1 text-sm text-ink-700/80">
               {overview.timetable.map((row) => (
@@ -669,6 +698,11 @@ export default function AnswerScripts() {
               <img src={currentImage.url} alt={`Answer page ${pageIndex + 1}`} className="mt-3 max-h-[70vh] w-full rounded-lg border border-ink-900/10 object-contain bg-white" />
             ) : (
               <p className="mt-3 text-sm">No photos were uploaded for this script.</p>
+            )}
+            {script.script.canReopen && (
+              <button className="btn-ghost mt-3 text-sm" type="button" onClick={reopenScript} disabled={busy}>
+                Let the student change this script
+              </button>
             )}
             {images.length > 1 && (
               <div className="mt-2 flex items-center gap-2 text-sm">

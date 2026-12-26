@@ -16,6 +16,7 @@ import {
   batchByteError,
   canMarkPaper,
   examTimetableBounds,
+  hasSecondIdentifier,
   normalizeAwards,
   normalizeQuestions,
   parsePaperWindowInput,
@@ -116,6 +117,11 @@ answerScriptsRouter.get("/", async (req, res) => {
       bundle.sections.map((section) => section.className)
     ),
     papers: subjects.map((subject) => paperSummary(bundle, subject, req.user)),
+    cannotSignIn: isScheduler(req.user)
+      ? bundle.students
+          .filter((student) => !hasSecondIdentifier(student))
+          .map(({ id, name, rollNo, className, section }) => ({ id, name, rollNo, className, section }))
+      : [],
     sections: bundle.sections
       .filter((section) =>
         isScheduler(req.user) || section.classTeacherId === req.user.userId
@@ -578,6 +584,7 @@ answerScriptsRouter.get("/scripts/:scriptId", async (req, res) => {
       submittedAt: script.submittedAt,
       total: scriptTotal(questions, awards),
       canMark,
+      canReopen: isScheduler(req.user) && Boolean(script.submittedAt) && !awards.length,
       schemeStatus: bundle.papersBySubject.get(subject.id)?.schemeStatus || "EMPTY",
     },
     student: {
@@ -594,6 +601,30 @@ answerScriptsRouter.get("/scripts/:scriptId", async (req, res) => {
     awards,
     pages,
   });
+});
+
+answerScriptsRouter.post("/scripts/:scriptId/reopen", async (req, res) => {
+  if (!isScheduler(req.user)) {
+    return res.status(403).json({ error: "Only the exam co-ordinator can reopen a submitted script." });
+  }
+  const script = await prisma.answerScript.findUnique({
+    where: { id: req.params.scriptId },
+    select: { id: true, examId: true, submittedAt: true, student: { select: { name: true } }, subject: { select: { name: true } } },
+  });
+  if (!script) return res.status(404).json({ error: "Answer script not found." });
+  if (await prisma.answerScriptMark.count({ where: { scriptId: script.id } })) {
+    return res.status(409).json({ error: "Marking has started, so this script cannot be reopened." });
+  }
+  if (script.submittedAt) {
+    await prisma.answerScript.update({ where: { id: script.id }, data: { submittedAt: null } });
+    await logActivity({
+      actorId: req.user.userId,
+      action: "ANSWER_WINDOW_UPDATED",
+      summary: `Reopened a submitted answer script · ${script.student.name} · ${script.subject.name}`,
+      examId: script.examId,
+    });
+  }
+  res.json({ ok: true });
 });
 
 answerScriptsRouter.get("/pages/:pageId", async (req, res) => {

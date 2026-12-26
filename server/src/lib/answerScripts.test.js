@@ -127,20 +127,25 @@ describe("student identity", () => {
     );
   });
 
-  it("matches admission number when present and roll number alone when it is not", () => {
-    assert.equal(
-      matchStudentIdentity(candidates, {
-        className: "10",
-        section: "A",
-        rollNo: "12",
-        admissionNo: "adm-9",
-      }).student.id,
-      "s1"
-    );
-    assert.equal(
-      matchStudentIdentity(candidates, { className: "10", section: "a", rollNo: "13" }).student.id,
-      "s2"
-    );
+  it("matches the admission number when the school has one", () => {
+    const input = { className: "10", section: "A", rollNo: "12", admissionNo: "adm-9" };
+    assert.equal(matchStudentIdentity(candidates, input).student.id, "s1");
+  });
+
+  it("matches the date of birth when there is no admission number", () => {
+    const withDob = [{ ...candidates[1], dob: "2011-04-09T00:00:00.000Z" }];
+    const input = { className: "10", section: "a", rollNo: "13" };
+    assert.equal(matchStudentIdentity(withDob, { ...input, dob: "2011-04-09" }).student.id, "s2");
+    for (const dob of ["2011-04-10", "", undefined, "nonsense"]) {
+      assert.equal(matchStudentIdentity(withDob, { ...input, dob }).error, IDENTITY_MISMATCH);
+    }
+  });
+
+  it("never accepts a roll number alone", () => {
+    for (const student of candidates) {
+      const { className, section, rollNo } = student;
+      assert.equal(matchStudentIdentity(candidates, { className, section, rollNo }).error, IDENTITY_MISMATCH);
+    }
   });
 });
 

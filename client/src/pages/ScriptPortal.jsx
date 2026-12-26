@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useConfirm } from "../components/ConfirmDialog.jsx";
 import { BusyLabel } from "../components/Spinner.jsx";
 import { PRODUCT_NAME, PRODUCT_SHORT_NAME } from "../lib/branding.js";
 
@@ -53,13 +54,14 @@ async function portalFetch(path, { method = "GET", body, token, form } = {}) {
 }
 
 export default function ScriptPortal() {
+  const confirm = useConfirm();
   const linkToken = useMemo(() => takeToken(), []);
   const [tokenInput, setTokenInput] = useState(linkToken);
   const [meta, setMeta] = useState(null);
   const [session, setSession] = useState(() => sessionStorage.getItem(SESSION_KEY) || "");
   const [student, setStudent] = useState(null);
   const [subjects, setSubjects] = useState([]);
-  const [form, setForm] = useState({ className: "", section: "", rollNo: "", admissionNo: "" });
+  const [form, setForm] = useState({ className: "", section: "", rollNo: "", admissionNo: "", dob: "" });
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -187,6 +189,14 @@ export default function ScriptPortal() {
   }
 
   async function submit(subject) {
+    const photos = `${subject.pageCount} photo${subject.pageCount === 1 ? "" : "s"}`;
+    const sure = await confirm({
+      title: `Submit ${photos} for ${subject.name}?`,
+      message: "Check that every page is here and readable. You cannot change them after you submit.",
+      confirmLabel: "Submit",
+      cancelLabel: "Go back",
+    });
+    if (!sure) return;
     setBusy(true);
     setError("");
     try {
@@ -332,9 +342,16 @@ export default function ScriptPortal() {
                 />
               </label>
             </div>
-            <p className="text-xs text-ink-700/60">
-              Admission number is required when the school has one on your record.
-            </p>
+            <label className="block text-sm">
+              Date of birth, if you do not have an admission number
+              <input
+                className="field mt-1 w-full"
+                type="date"
+                value={form.dob}
+                onChange={(e) => setForm({ ...form, dob: e.target.value })}
+                disabled={closed}
+              />
+            </label>
             <button className="btn-accent" disabled={busy || closed || !tokenInput.trim()}>
               <BusyLabel busy={busy} idle="Continue" busyText="Checking…" />
             </button>
@@ -354,7 +371,9 @@ export default function ScriptPortal() {
                 Use a different roll number
               </button>
             </div>
-            {subjects.map((subject) => (
+            {subjects.map((subject) => {
+              const locked = subject.state !== "open" || subject.marked || Boolean(subject.submittedAt);
+              return (
               <section key={subject.subjectId} className="rounded-2xl border border-ink-900/10 bg-white/80 p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h2 className="text-lg font-medium">{subject.name}</h2>
@@ -369,17 +388,22 @@ export default function ScriptPortal() {
                     {subject.stateError} {subject.opensAt ? `(${formatWhen(subject.opensAt)} – ${formatWhen(subject.closesAt)})` : ""}
                   </p>
                 )}
+                {subject.submittedAt && (
+                  <p className="mt-2 text-sm" role="status">
+                    Submitted {formatWhen(subject.submittedAt)}. To change it, ask the exam co-ordinator to reopen it.
+                  </p>
+                )}
                 <ol className="mt-3 space-y-2">
                   {subject.pages.map((page, index) => (
                     <li key={page.id} className="flex flex-wrap items-center gap-2 text-sm">
                       <span>Page {index + 1}</span>
-                      <button className="btn-ghost !px-2 !py-1 text-xs" type="button" onClick={() => movePage(page.id, "up")} disabled={subject.state !== "open" || subject.marked}>
+                      <button className="btn-ghost !px-2 !py-1 text-xs" type="button" onClick={() => movePage(page.id, "up")} disabled={locked}>
                         Up
                       </button>
-                      <button className="btn-ghost !px-2 !py-1 text-xs" type="button" onClick={() => movePage(page.id, "down")} disabled={subject.state !== "open" || subject.marked}>
+                      <button className="btn-ghost !px-2 !py-1 text-xs" type="button" onClick={() => movePage(page.id, "down")} disabled={locked}>
                         Down
                       </button>
-                      <button className="btn-ghost !px-2 !py-1 text-xs" type="button" onClick={() => removePage(page.id)} disabled={subject.state !== "open" || subject.marked}>
+                      <button className="btn-ghost !px-2 !py-1 text-xs" type="button" onClick={() => removePage(page.id)} disabled={locked}>
                         Remove
                       </button>
                     </li>
@@ -393,7 +417,7 @@ export default function ScriptPortal() {
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
                       multiple
-                      disabled={subject.state !== "open" || subject.marked}
+                      disabled={locked}
                       onChange={(event) => {
                         upload(subject, event.target.files);
                         event.target.value = "";
@@ -403,14 +427,15 @@ export default function ScriptPortal() {
                   <button
                     className="btn-accent text-sm"
                     type="button"
-                    disabled={busy || subject.state !== "open" || subject.marked || subject.pageCount < 1}
+                    disabled={busy || locked || subject.pageCount < 1}
                     onClick={() => submit(subject)}
                   >
                     Submit {subject.name}
                   </button>
                 </div>
               </section>
-            ))}
+              );
+            })}
             {!subjects.length && (
               <p className="text-sm text-ink-700/70">No subjects are open for you on this exam.</p>
             )}

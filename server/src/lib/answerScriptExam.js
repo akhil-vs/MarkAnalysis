@@ -38,7 +38,7 @@ export async function loadAnswerScriptExam(examId) {
   const students = sectionIds.length
     ? await prisma.student.findMany({
         where: { classSectionId: { in: sectionIds }, status: "ACTIVE" },
-        select: { id: true, name: true, rollNo: true, admissionNo: true, classSectionId: true },
+        select: { id: true, name: true, rollNo: true, admissionNo: true, dob: true, classSectionId: true },
         orderBy: [{ rollNo: "asc" }, { name: "asc" }],
       })
     : [];

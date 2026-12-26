@@ -2,7 +2,7 @@ import { Router } from "express";
 import jwt from "jsonwebtoken";
 import multer from "multer";
 import { prisma } from "../lib/prisma.js";
-import { rateLimit } from "../lib/rateLimit.js";
+import { attemptLimit, rateLimit } from "../lib/rateLimit.js";
 import { hashPortalToken } from "../lib/portalToken.js";
 import { runWithoutTenant, runWithTenant } from "../lib/tenant.js";
 import { ensureAnswerScriptsSchema } from "../lib/ensureSchema.js";
@@ -13,6 +13,7 @@ import {
   IDENTITY_MISMATCH,
   MAX_IMAGE_BYTES,
   MAX_SCRIPT_PAGES,
+  SCRIPT_SUBMITTED,
   batchByteError,
   activeTimetableSlot,
   matchStudentIdentity,
@@ -38,6 +39,9 @@ const portalLimit = rateLimit({
   max: 40,
   message: "Too many upload attempts. Wait a few minutes and try again.",
 });
+
+/** Wrong details for one pupil, wherever they come from. */
+const identityAttempts = attemptLimit({ name: "script-identity", max: 10 });
 
 async function ready() {
   await ensureAnswerScriptsSchema();
@@ -219,8 +223,14 @@ scriptPortalRouter.post("/session", portalLimit, async (req, res) => {
     if (!bundle) return { status: 404, error: "This exam is no longer available." };
     const view = portalLinkView(bundle);
     if (view.state !== "open") return { status: 403, error: view.error, portal: view };
+    const { className, section, rollNo } = req.body || {};
+    const claimed = [row.id, className, section, rollNo].map((part) => String(part ?? "").trim().toLowerCase()).join("|");
+    if (!(await identityAttempts.take(claimed))) {
+      return { status: 429, error: "Too many attempts for this roll number. Wait 15 minutes, or ask the exam co-ordinator." };
+    }
     const matched = matchStudentIdentity(bundle.students, req.body || {});
     if (matched.error) return { status: 400, error: IDENTITY_MISMATCH };
+    await identityAttempts.clear(claimed);
     const student = bundle.students.find((item) => item.id === matched.student.id);
     const token = signStudent({
       tenantId: row.tenantId,
@@ -307,6 +317,7 @@ scriptPortalRouter.post("/pages", portalAuth, upload.array("files", 6), async (r
       select: { id: true, studentId: true, subjectId: true, paperId: true, status: true, submittedAt: true },
     });
   }
+  if (script.submittedAt) return res.status(409).json({ error: SCRIPT_SUBMITTED });
   if ((await scriptMarkCount(script.id)) > 0) {
     return res.status(409).json({
       error: "Your teacher has already started marking this script. Ask the exam co-ordinator if you need to replace it.",
@@ -358,6 +369,7 @@ scriptPortalRouter.delete("/pages/:pageId", portalAuth, async (req, res) => {
   const subject = bundle.subjectsById.get(script.subjectId);
   const gate = timetableAllows(bundle, student, script.subjectId);
   if (gate.error) return res.status(403).json({ error: gate.error });
+  if (script.submittedAt) return res.status(409).json({ error: SCRIPT_SUBMITTED });
   if ((await scriptMarkCount(script.id)) > 0) {
     return res.status(409).json({
       error: "Your teacher has already started marking this script. Ask the exam co-ordinator if you need to replace it.",
@@ -382,6 +394,7 @@ scriptPortalRouter.post("/pages/:pageId/move", portalAuth, async (req, res) => {
   }
   const gate = timetableAllows(bundle, student, script.subjectId);
   if (gate.error) return res.status(403).json({ error: gate.error });
+  if (script.submittedAt) return res.status(409).json({ error: SCRIPT_SUBMITTED });
   const pages = await prisma.answerScriptPage.findMany({
     where: { scriptId: script.id },
     select: { id: true },
@@ -408,9 +421,10 @@ scriptPortalRouter.post("/submit", portalAuth, async (req, res) => {
   if (gate.error) return res.status(403).json({ error: gate.error });
   const script = await prisma.answerScript.findFirst({
     where: { studentId: student.id, subjectId: checked.subject.id, examId: bundle.exam.id },
-    select: { id: true },
+    select: { id: true, submittedAt: true },
   });
   if (!script) return res.status(400).json({ error: "Add at least one photo before submitting." });
+  if (script.submittedAt) return res.status(409).json({ error: SCRIPT_SUBMITTED });
   const pages = await prisma.answerScriptPage.count({ where: { scriptId: script.id } });
   if (!pages) return res.status(400).json({ error: "Add at least one photo before submitting." });
   if ((await scriptMarkCount(script.id)) > 0) {

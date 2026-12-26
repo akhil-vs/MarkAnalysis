@@ -3,7 +3,10 @@
  * Routes persist these results; they do not re-implement the checks.
  */
 
-export const IDENTITY_MISMATCH = "Those details do not match a student for this exam.";
+export const IDENTITY_MISMATCH =
+  "Those details do not match a student for this exam. Check them, or ask the exam co-ordinator.";
+export const SCRIPT_SUBMITTED =
+  "This script is already submitted. Ask the exam co-ordinator to reopen it if you need to change it.";
 
 export const STUDENT_IMAGE_ONLY =
   "Students can upload photos only. Take a picture of each page of the answer script.";
@@ -307,15 +310,24 @@ export function parsePaperWindowInput(body) {
   return parseWindowInput(body);
 }
 
+const calendarDay = (value) => {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? date.toISOString().slice(0, 10) : "";
+};
+
+/** A roll number is not a secret, so upload needs something else the school holds about the pupil. */
+export function hasSecondIdentifier(student) {
+  return Boolean(normKey(student.admissionNo) || calendarDay(student.dob));
+}
+
 /**
- * Match class + section + roll, and admission number when the student record has one.
- * Every failure uses the same message.
+ * Match class + section + roll, plus the admission number, or the date of birth for a pupil the
+ * school has no admission number for. Every failure uses the same message.
  */
 export function matchStudentIdentity(candidates, input) {
   const className = normKey(input?.className);
   const section = normKey(input?.section);
   const rollNo = normKey(input?.rollNo);
-  const admissionNo = normKey(input?.admissionNo);
   if (!className || !section || !rollNo) return { error: IDENTITY_MISMATCH };
   const matches = (candidates || []).filter(
     (student) =>
@@ -323,14 +335,12 @@ export function matchStudentIdentity(candidates, input) {
       normKey(student.section) === section &&
       normKey(student.rollNo) === rollNo
   );
-  if (matches.length !== 1) return { error: IDENTITY_MISMATCH };
+  if (matches.length !== 1 || !hasSecondIdentifier(matches[0])) return { error: IDENTITY_MISMATCH };
   const student = matches[0];
-  if (normKey(student.admissionNo)) {
-    if (!admissionNo || admissionNo !== normKey(student.admissionNo)) {
-      return { error: IDENTITY_MISMATCH };
-    }
-  }
-  return { student };
+  const proven = normKey(student.admissionNo)
+    ? normKey(input?.admissionNo) === normKey(student.admissionNo)
+    : calendarDay(input?.dob) === calendarDay(student.dob);
+  return proven ? { student } : { error: IDENTITY_MISMATCH };
 }
 
 export function sniffImage(bytes) {
