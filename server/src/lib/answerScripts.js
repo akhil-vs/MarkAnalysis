@@ -3,6 +3,8 @@
  * Routes persist these results; they do not re-implement the checks.
  */
 
+import { clockInstant } from "./schoolTime.js";
+
 export const IDENTITY_MISMATCH =
   "Those details do not match a student for this exam. Check them, or ask the exam co-ordinator.";
 export const SCRIPT_SUBMITTED =
@@ -135,7 +137,6 @@ export function paperWindowState(parent, paper, now = new Date()) {
   );
 }
 
-const CLOCK_TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function scheduleClassName(value) {
@@ -143,16 +144,9 @@ function scheduleClassName(value) {
   return String(value);
 }
 
-/** UTC calendar day of a timetable date, plus an optional HH:MM clock time. */
-export function timetableInstant(paperDate, time) {
-  if (!paperDate) return null;
-  const date = new Date(paperDate);
-  if (Number.isNaN(date.getTime())) return null;
-  const match = CLOCK_TIME.exec(String(time || "").trim());
-  const hours = match ? Number(match[1]) : 0;
-  const minutes = match ? Number(match[2]) : 0;
-  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hours, minutes, 0, 0);
-}
+/** Timetable rows carry the school's time zone; their clock times mean nothing without it. */
+const startOf = (row) => clockInstant(row.paperDate, row.startTime, row.timeZone);
+const endOf = (row) => (row.endTime ? clockInstant(row.paperDate, row.endTime, row.timeZone) : null);
 
 /**
  * One slot per subject for a class. A class-specific timetable row wins over a
@@ -170,7 +164,7 @@ export function slotsForClass(schedules, className) {
     const specific = rowClass === wanted;
     const existing = bySubject.get(row.subjectId);
     if (existing?.specific && !specific) continue;
-    const startsAt = timetableInstant(row.paperDate, row.startTime);
+    const startsAt = startOf(row);
     if (startsAt == null) continue;
     bySubject.set(row.subjectId, {
       subjectId: row.subjectId,
@@ -179,6 +173,7 @@ export function slotsForClass(schedules, className) {
       paperDate: row.paperDate,
       startTime: row.startTime || null,
       endTime: row.endTime || null,
+      timeZone: row.timeZone,
       startsAt,
       specific,
     });
@@ -189,7 +184,7 @@ export function slotsForClass(schedules, className) {
 }
 
 function slotClose(slot) {
-  const end = slot.endTime ? timetableInstant(slot.paperDate, slot.endTime) : null;
+  const end = endOf(slot);
   if (end != null && end > slot.startsAt) return end;
   return slot.startsAt + DAY_MS;
 }
@@ -251,9 +246,9 @@ export function activeTimetableSlot(schedules, className, now = new Date()) {
 export function examTimetableBounds(schedules) {
   const instants = [];
   for (const row of schedules || []) {
-    const start = timetableInstant(row.paperDate, row.startTime);
+    const start = startOf(row);
     if (start == null) continue;
-    const endRaw = row.endTime ? timetableInstant(row.paperDate, row.endTime) : null;
+    const endRaw = endOf(row);
     const end = endRaw != null && endRaw > start ? endRaw : start + DAY_MS;
     instants.push({ start, end });
   }

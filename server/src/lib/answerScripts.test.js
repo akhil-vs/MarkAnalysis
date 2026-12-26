@@ -84,6 +84,24 @@ describe("answer script windows", () => {
     assert.match(examTimetableBounds([]).error, /timetable/);
   });
 
+  it("reads timetable times on the school's own clock", () => {
+    const paper = { subjectId: "maths", subjectName: "Maths", className: "9", paperDate: "2026-11-29", startTime: "09:00", endTime: "12:00" };
+    const stateAt = (timeZone, at) => activeTimetableSlot([{ ...paper, timeZone }], "9", new Date(at)).state;
+    // 09:00–12:00 is 03:30–06:30 UTC in India and 05:00–08:00 UTC in Dubai.
+    for (const [timeZone, opens, closes] of [
+      ["Asia/Kolkata", "2026-11-29T03:30:00Z", "2026-11-29T06:30:00Z"],
+      ["Asia/Dubai", "2026-11-29T05:00:00Z", "2026-11-29T08:00:00Z"],
+    ]) {
+      const justBefore = (at) => new Date(Date.parse(at) - 1000).toISOString();
+      assert.equal(stateAt(timeZone, justBefore(opens)), "scheduled");
+      assert.equal(stateAt(timeZone, opens), "open");
+      assert.equal(stateAt(timeZone, justBefore(closes)), "open");
+      assert.equal(stateAt(timeZone, closes), "closed");
+      const bounds = examTimetableBounds([{ ...paper, timeZone }]);
+      assert.deepEqual([bounds.opensAt, bounds.closesAt], [new Date(opens), new Date(closes)]);
+    }
+  });
+
   it("requires a real span", () => {
     assert.match(parseWindowInput({ opensAt, closesAt: opensAt }).error, /after the opening/);
     assert.match(parseWindowInput({ opensAt, closesAt: "2026-11-29T10:05:00.000Z" }).error, /15 minutes/);

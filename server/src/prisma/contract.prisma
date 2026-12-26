@@ -104,6 +104,8 @@ model School {
   examWeights    Jsonb?
   /// Working weekdays as ISO numbers 1=Mon … 7=Sun. Length 5 or 6; order is column order.
   workingDays    Jsonb?
+  /// IANA zone for exam clock times. Null means the default for the school's region.
+  timeZone       String?
   createdAt      TimestamptzString     @default(now())
   updatedAt temporal.updatedAtString()
 

@@ -12,6 +12,7 @@ import {
   publicAcademicYears,
 } from "./academicYears.js";
 import { publicPrivacySettings } from "./pupilPrivacy.js";
+import { parseTimeZonePatch, schoolTimeZone } from "./schoolTime.js";
 
 const OPTIONAL_TEXT_FIELDS = [
   "shortName",
@@ -183,6 +184,9 @@ export function parseSchoolIdentityPatch(body = {}) {
   if (data.digestEmail && !EMAIL_RE.test(data.digestEmail)) {
     return { error: "Enter a valid digest email" };
   }
+  const timeZone = parseTimeZonePatch(body.timeZone);
+  if (timeZone.error) return timeZone;
+  if (timeZone.value !== undefined) data.timeZone = timeZone.value;
   if (body.emailDigestsEnabled !== undefined) {
     data.emailDigestsEnabled = Boolean(body.emailDigestsEnabled);
   }
@@ -246,6 +250,7 @@ export function publicSchool(profile, { grading, workingDays, includeJoinCode = 
   const years = publicAcademicYears({ academicYears, currentAcademicYear });
   return {
     ...rest,
+    timeZone: schoolTimeZone(profile),
     hasLogo,
     logoUrl: hasLogo ? "/api/school/logo" : null,
     optionalModules: normalizeOptionalModules(optionalModules),

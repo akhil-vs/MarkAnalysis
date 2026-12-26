@@ -1572,6 +1572,11 @@ export async function ensurePrivacySettingsColumn() {
   await recordMigration(PRIVACY_SETTINGS_MIGRATION, PRIVACY_SETTINGS_CHECKSUM);
 }
 
+export async function ensureSchoolTimeZoneColumn() {
+  if (await columnExists("School", "timeZone")) return;
+  await applyStatements([`ALTER TABLE "School" ADD COLUMN IF NOT EXISTS "timeZone" TEXT`]);
+}
+
 const USER_WORKSPACE_MIGRATION = "20261008120000_user_workspace";
 const USER_WORKSPACE_CHECKSUM = "user-workspace-catchup-v1";
 
@@ -2154,6 +2159,7 @@ export async function ensurePendingSchema() {
         await ensureSchoolAcademicYearsColumns();
         await ensureAssessmentPolicyColumns();
         await ensurePrivacySettingsColumn();
+        await ensureSchoolTimeZoneColumn();
         await ensureUserWorkspaceColumn();
         await ensurePerformanceIndexes();
         await ensureTeacherLeaveSchema();
@@ -2193,6 +2199,7 @@ export async function ensurePendingSchema() {
         ensureSchoolAcademicYearsColumns(),
         ensureAssessmentPolicyColumns(),
         ensurePrivacySettingsColumn(),
+        ensureSchoolTimeZoneColumn(),
         ensureUserWorkspaceColumn(),
         ensurePerformanceIndexes(),
         ensureTeacherLeaveSchema(),

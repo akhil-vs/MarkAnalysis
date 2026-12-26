@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'ba49e4d748af13871facb88b20b4ab5bcb74b347feb31a3d01ed0cde26bf63c3'>;
+  StorageHashBase<'dfdabe38cff440b28b0611703278b5747c2836b0164443c4f0b86b9d81836a49'>;
 export type ExecutionHash =
   ExecutionHashBase<'b2eea3996a131a6862881a6426070256cdf758d5afcfdb6127045577c24959e4'>;
 export type ProfileHash =
@@ -703,6 +703,7 @@ export type FieldOutputTypes = {
       readonly gradeBands: CodecTypes['pg/jsonb@1']['output'] | null;
       readonly examWeights: CodecTypes['pg/jsonb@1']['output'] | null;
       readonly workingDays: CodecTypes['pg/jsonb@1']['output'] | null;
+      readonly timeZone: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly emailDigestsEnabled: CodecTypes['pg/bool@1']['output'];
@@ -1287,6 +1288,7 @@ export type FieldInputTypes = {
       readonly gradeBands: CodecTypes['pg/jsonb@1']['input'] | null;
       readonly examWeights: CodecTypes['pg/jsonb@1']['input'] | null;
       readonly workingDays: CodecTypes['pg/jsonb@1']['input'] | null;
+      readonly timeZone: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly emailDigestsEnabled: CodecTypes['pg/bool@1']['input'];
@@ -1878,6 +1880,7 @@ export type StorageColumnTypes = {
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly state: CodecTypes['pg/text@1']['output'] | null;
       readonly status: 'ACTIVE' | 'SUSPENDED';
+      readonly timeZone: CodecTypes['pg/text@1']['output'] | null;
       readonly udiseCode: CodecTypes['pg/text@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly website: CodecTypes['pg/text@1']['output'] | null;
@@ -2462,6 +2465,7 @@ export type StorageColumnInputTypes = {
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly state: CodecTypes['pg/text@1']['input'] | null;
       readonly status: 'ACTIVE' | 'SUSPENDED';
+      readonly timeZone: CodecTypes['pg/text@1']['input'] | null;
       readonly udiseCode: CodecTypes['pg/text@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly website: CodecTypes['pg/text@1']['input'] | null;
@@ -6476,6 +6480,11 @@ type ContractBase = Omit<
                 readonly workingDays: {
                   readonly nativeType: 'jsonb';
                   readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                };
+                readonly timeZone: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
                 readonly createdAt: {
@@ -11444,6 +11453,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
               };
+              readonly timeZone: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -11918,6 +11931,7 @@ type ContractBase = Omit<
                 readonly gradeBands: { readonly column: 'gradeBands' };
                 readonly examWeights: { readonly column: 'examWeights' };
                 readonly workingDays: { readonly column: 'workingDays' };
+                readonly timeZone: { readonly column: 'timeZone' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly emailDigestsEnabled: { readonly column: 'emailDigestsEnabled' };

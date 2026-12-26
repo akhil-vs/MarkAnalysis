@@ -42,6 +42,7 @@ const EMPTY = {
   alternatePhone: "",
   email: "",
   website: "",
+  timeZone: "",
   digestEmail: "",
   emailDigestsEnabled: false,
 };
@@ -186,9 +187,16 @@ function profileFromApi(s) {
     alternatePhone: s.alternatePhone || "",
     email: s.email || "",
     website: s.website || "",
+    timeZone: s.timeZone || "",
     digestEmail: s.digestEmail || "",
     emailDigestsEnabled: Boolean(s.emailDigestsEnabled),
   };
+}
+
+/** Browsers list some zones under an older name, so the saved one is always added. */
+function timeZoneOptions(saved) {
+  const zones = Intl.supportedValuesOf?.("timeZone") || [];
+  return [...new Set([saved, ...zones].filter(Boolean))].sort();
 }
 
 function optionalModulesFromApi(s) {
@@ -700,6 +708,22 @@ export default function SchoolSettings() {
                       onChange={(e) => set("website", e.target.value)}
                       placeholder="https://school.edu"
                     />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="label" htmlFor="school-time-zone">Time zone for exam times</label>
+                    <select
+                      id="school-time-zone"
+                      className="field"
+                      value={form.timeZone}
+                      onChange={(e) => set("timeZone", e.target.value)}
+                    >
+                      {timeZoneOptions(form.timeZone).map((zone) => (
+                        <option key={zone} value={zone}>{zone.replaceAll("_", " ")}</option>
+                      ))}
+                    </select>
+                    <p className="mt-1 text-xs text-ink-700/65">
+                      Answer-script upload opens at the timetable&apos;s start times in this time zone.
+                    </p>
                   </div>
                   <div className="sm:col-span-2 rounded-xl border border-ink-900/10 bg-paper/60 p-3 space-y-3">
                     <label className="flex items-center gap-2 text-sm">

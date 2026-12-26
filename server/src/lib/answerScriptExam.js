@@ -2,9 +2,12 @@ import { prisma } from "./prisma.js";
 import { resolveIncludedClassNames } from "./examIncludedClasses.js";
 import { enrollmentKeySet, studentTakesSubject } from "./electiveEnrollment.js";
 import { getBlob } from "./blobStore.js";
+import { getSchoolProfile } from "./school.js";
+import { schoolTimeZone } from "./schoolTime.js";
 import {
   assignedTeacherNames,
   canMarkPaper,
+  examTimetableBounds,
   paperWindowState,
   sectionVisibleTo,
   windowState,
@@ -78,7 +81,9 @@ export async function loadAnswerScriptExam(examId) {
       subject: { select: { name: true, className: true } },
     },
   });
+  const timeZone = schoolTimeZone(await getSchoolProfile());
   const schedules = scheduleRows.map((row) => ({
+    timeZone,
     subjectId: row.subjectId,
     className: row.className,
     paperDate: row.paperDate,
@@ -87,7 +92,10 @@ export async function loadAnswerScriptExam(examId) {
     subjectName: row.subject?.name || "Subject",
     subjectClassName: row.subject?.className || null,
   }));
-  const window = await prisma.answerScriptWindow.findUnique({ where: { examId } });
+  const savedWindow = await prisma.answerScriptWindow.findUnique({ where: { examId } });
+  const bounds = examTimetableBounds(schedules);
+  // The link always spans the timetable as it is now, not as it was when the link was made.
+  const window = savedWindow && !bounds.error ? { ...savedWindow, ...bounds } : savedWindow;
   const papers = await prisma.answerScriptPaper.findMany({
     where: { examId },
     select: {
@@ -212,6 +220,7 @@ export async function loadAnswerScriptExam(examId) {
     })),
     usersById,
     window,
+    timeZone,
     papers,
     papersBySubject,
     questionsByPaper,

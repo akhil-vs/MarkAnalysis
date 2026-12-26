@@ -475,7 +475,8 @@ export default function AnswerScripts() {
           <h2 className="text-lg font-medium">Student link</h2>
           <p className="text-sm text-ink-700/70">
             Share one link for this exam. A student can upload only the subject that the exam timetable has on at that moment.
-            {overview.window?.revokedAt ? " The link is closed." : ""}
+            {overview.window?.revokedAt ? " The link is closed." : ""} Paper times are read in the{" "}
+            {String(overview.timeZone || "").replaceAll("_", " ")} time zone, which you can change in School profile.
           </p>
           {!!overview.cannotSignIn?.length && (
             <details className="mt-3 rounded-lg border border-clay-500/40 bg-clay-500/5 px-3 py-2 text-sm">

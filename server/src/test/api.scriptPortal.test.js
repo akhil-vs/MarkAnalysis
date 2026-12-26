@@ -85,6 +85,26 @@ describe("API pupil answer-script upload", { skip: hasDb ? false : "DATABASE_URL
     assert.equal((await signIn(pupil, { dob: "2011-04-09" })).status, 429);
   });
 
+  it("opens a paper at the school's local time, even for a link made before", async () => {
+    const setZone = (timeZone) =>
+      school.as(school.principal, "/api/school", { method: "PATCH", body: { timeZone } });
+    const original = (await school.as(school.principal, "/api/school")).json.timeZone;
+    const opensAt = async () =>
+      (await school.as(school.principal, `/api/answer-scripts?examId=${exam.id}`)).json.window.opensAt;
+    try {
+      assert.equal((await setZone("Mars/Olympus")).status, 400);
+      const starts = {};
+      for (const zone of ["UTC", "Asia/Kolkata", "Asia/Dubai"]) {
+        assert.equal((await setZone(zone)).status, 200);
+        starts[zone] = Date.parse(await opensAt());
+      }
+      assert.equal(starts.UTC - starts["Asia/Kolkata"], 5.5 * 3_600_000);
+      assert.equal(starts.UTC - starts["Asia/Dubai"], 4 * 3_600_000);
+    } finally {
+      await setZone(original);
+    }
+  });
+
   it("locks the pages once submitted, until staff reopen them", async () => {
     const admissionNo = `${school.tag}-2`;
     const pupil = await school.makePupil(cls, { admissionNo });

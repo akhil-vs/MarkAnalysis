@@ -9,6 +9,7 @@ import {
   setRefreshCookie,
 } from "../lib/authCookies.js";
 import { allocateJoinCode, allocateSchoolSlug, findSchoolByJoinCode } from "../lib/school.js";
+import { isTimeZone } from "../lib/schoolTime.js";
 import { DEFAULT_PERIODS } from "../lib/periods.js";
 import { normalizeJoinCode } from "../lib/schoolIdentity.js";
 import { runWithoutTenant, runWithTenant } from "../lib/tenant.js";
@@ -84,6 +85,7 @@ schoolsRouter.post("/register", registerLimit, async (req, res) => {
           joinCode,
           name: String(schoolName).trim(),
           board: board ? String(board).trim() : null,
+          timeZone: isTimeZone(req.body.timeZone) ? req.body.timeZone : null,
         },
       });
       const principalRow = await prisma.user.create({

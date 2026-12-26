@@ -112,6 +112,7 @@ answerScriptsRouter.get("/", async (req, res) => {
     canSchedule: isScheduler(req.user),
     window: windowPayload(bundle.window, null),
     portal: publicWindow(bundle),
+    timeZone: bundle.timeZone,
     timetable: timetableStatusForClasses(
       bundle.schedules,
       bundle.sections.map((section) => section.className)

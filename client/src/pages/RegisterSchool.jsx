@@ -71,6 +71,7 @@ export default function RegisterSchool() {
           name: name.value,
           email: email.value,
           password: password.value,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         },
       });
       setSessionHint(true);
