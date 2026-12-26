@@ -10,6 +10,8 @@ import {
   normalizeFeatureMap,
   normalizeOptionalModules,
   parseOptionalModulesPatch,
+  studentScriptUploadEnabled,
+  withStudentScriptUpload,
   patchRoleFeatures,
   resolveAccessRoleKey,
   userHasFeature,
@@ -47,6 +49,18 @@ describe("normalizeOptionalModules / parseOptionalModulesPatch", () => {
     assert.equal(ok.modules.boardOps, false);
     assert.equal(ok.modules.cpd, true);
     assert.match(parseOptionalModulesPatch({ nope: true }).error, /Unknown optional module/);
+  });
+
+  it("keeps student exam paper upload on until a platform admin turns it off", () => {
+    assert.equal(studentScriptUploadEnabled(null), true);
+    assert.equal(studentScriptUploadEnabled({ cpd: true }), true);
+    assert.equal(studentScriptUploadEnabled({ answerScripts: false }), false);
+    assert.equal(studentScriptUploadEnabled({ answerScripts: true }), true);
+    assert.deepEqual(withStudentScriptUpload({ cpd: true }, false), {
+      boardOps: false,
+      cpd: true,
+      answerScripts: false,
+    });
   });
 });
 

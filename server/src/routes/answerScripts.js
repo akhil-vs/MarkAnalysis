@@ -4,7 +4,7 @@ import ExcelJS from "exceljs";
 import { prisma } from "../lib/prisma.js";
 import { auth, requireFeature } from "../middleware/auth.js";
 import { rateLimit } from "../lib/rateLimit.js";
-import { requireSchoolTenant } from "../lib/tenant.js";
+import { requireSchoolTenant, requireTenantId } from "../lib/tenant.js";
 import { ensureAnswerScriptsSchema } from "../lib/ensureSchema.js";
 import { hashPortalToken, mintPortalToken } from "../lib/portalToken.js";
 import { deleteBlob, putBlob } from "../lib/blobStore.js";
@@ -33,6 +33,7 @@ import {
 } from "../lib/answerScripts.js";
 import { readQuestionPaper, sanitizeAiError, QuestionPaperReadError } from "../lib/questionPaperAi.js";
 import { getSchoolProfile } from "../lib/school.js";
+import { STUDENT_SCRIPT_UPLOAD_OFF, studentScriptUploadEnabled } from "../lib/roleFeatures.js";
 import { parsePrivacySettings } from "../lib/pupilPrivacy.js";
 import {
   ensurePaperRecord,
@@ -71,6 +72,20 @@ answerScriptsRouter.use(auth, requireSchoolTenant, requireFeature("answerScripts
 
 function isScheduler(user) {
   return user?.role === "PRINCIPAL" || user?.role === "EXAM_COORDINATOR";
+}
+
+async function studentUploadEnabled() {
+  const school = await prisma.school.findUnique({
+    where: { id: requireTenantId() },
+    select: { optionalModules: true },
+  });
+  return studentScriptUploadEnabled(school?.optionalModules);
+}
+
+async function refuseStudentUpload(res) {
+  if (await studentUploadEnabled()) return false;
+  res.status(403).json({ error: STUDENT_SCRIPT_UPLOAD_OFF });
+  return true;
 }
 
 function denyScheduler(res) {
@@ -124,6 +139,7 @@ answerScriptsRouter.get("/", async (req, res) => {
       academicYear: bundle.exam.academicYear,
     },
     canSchedule: isScheduler(req.user),
+    studentUploadEnabled: await studentUploadEnabled(),
     window: windowPayload(bundle.window, null),
     portal: publicWindow(bundle),
     timeZone: bundle.timeZone,
@@ -154,6 +170,7 @@ answerScriptsRouter.get("/", async (req, res) => {
 
 answerScriptsRouter.post("/windows", async (req, res) => {
   if (!isScheduler(req.user)) return denyScheduler(res);
+  if (await refuseStudentUpload(res)) return;
   const bundle = await bundleOr404(req.body?.examId, res);
   if (!bundle) return;
   const parsed = examTimetableBounds(bundle.schedules);
@@ -208,6 +225,7 @@ answerScriptsRouter.post("/windows/:examId/revoke", async (req, res) => {
   const bundle = await bundleOr404(req.params.examId, res);
   if (!bundle?.window) return res.status(404).json({ error: "This exam has no upload link yet." });
   const revoke = req.body?.revoked !== false;
+  if (!revoke && (await refuseStudentUpload(res))) return;
   const row = await prisma.answerScriptWindow.update({
     where: { id: bundle.window.id },
     data: { revokedAt: revoke ? new Date() : null },
@@ -223,6 +241,7 @@ answerScriptsRouter.post("/windows/:examId/revoke", async (req, res) => {
 
 answerScriptsRouter.post("/windows/:examId/rotate-link", async (req, res) => {
   if (!isScheduler(req.user)) return denyScheduler(res);
+  if (await refuseStudentUpload(res)) return;
   const bundle = await bundleOr404(req.params.examId, res);
   if (!bundle?.window) return res.status(404).json({ error: "Save the upload window before generating a link." });
   const token = mintPortalToken();

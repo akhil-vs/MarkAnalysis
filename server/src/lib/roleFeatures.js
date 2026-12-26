@@ -148,6 +148,33 @@ export function isOptionalModuleId(id) {
   return OPTIONAL_MODULE_ID_SET.has(id);
 }
 
+export const STUDENT_SCRIPT_UPLOAD_OFF =
+  "Student exam paper upload is turned off for this school.";
+
+/**
+ * Student exam-paper upload stays on until a platform admin turns it off.
+ * Missing keys keep the historical school behaviour.
+ */
+export function studentScriptUploadEnabled(optionalModules) {
+  if (!optionalModules || typeof optionalModules !== "object" || Array.isArray(optionalModules)) {
+    return true;
+  }
+  if (!Object.prototype.hasOwnProperty.call(optionalModules, "answerScripts")) return true;
+  return Boolean(optionalModules.answerScripts);
+}
+
+/** Keep principal module flags and set the platform-admin student upload switch. */
+export function withStudentScriptUpload(optionalModules, enabled) {
+  const source =
+    optionalModules && typeof optionalModules === "object" && !Array.isArray(optionalModules)
+      ? optionalModules
+      : {};
+  return {
+    ...normalizeOptionalModules(source),
+    answerScripts: Boolean(enabled),
+  };
+}
+
 /** Normalize school optionalModules; missing keys default to hidden (false). */
 export function normalizeOptionalModules(raw) {
   const out = { ...DEFAULT_OPTIONAL_MODULES };

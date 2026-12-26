@@ -65,6 +65,7 @@ describe("buildLetterhead / publicSchool", () => {
     assert.equal(json.logoBytes, undefined);
     assert.equal(json.logoMimeType, "image/png");
     assert.deepEqual(json.optionalModules, { boardOps: false, cpd: false });
+    assert.equal(json.studentScriptUpload, true);
     assert.deepEqual(json.academicYears, []);
     assert.equal(json.currentAcademicYear, null);
   });

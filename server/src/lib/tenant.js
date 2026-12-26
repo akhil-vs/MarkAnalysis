@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { studentScriptUploadEnabled } from "./roleFeatures.js";
 
 export const tenantAls = new AsyncLocalStorage();
 
@@ -282,6 +283,7 @@ export function publicSchool(school, extra = {}) {
     status: school.status,
     createdAt: school.createdAt,
     updatedAt: school.updatedAt,
+    studentScriptUpload: studentScriptUploadEnabled(school.optionalModules),
     ...extra,
   };
 }
