@@ -9,6 +9,7 @@ import {
   parseJoinCode,
   parsePassword,
   PASSWORD_MIN_LENGTH,
+  passwordGuidance,
   requiredText,
 } from "../lib/formValidation.js";
 import { SHOW_PUBLIC_REGISTRATION } from "../lib/publicAccess.js";
@@ -144,7 +145,7 @@ export default function Signup() {
             onChange={(e) => set("password", e.target.value)}
           />
           <p className="mt-1 text-xs text-ink-700/80">
-            At least {PASSWORD_MIN_LENGTH} characters with a letter and a number.
+            {passwordGuidance()}
           </p>
         </div>
         <div>

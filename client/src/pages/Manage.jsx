@@ -12,6 +12,7 @@ import { FilterBar, FilterField, TableToolbar } from "../components/TableToolbar
 import { searchHaystack, useTableSearch } from "../lib/tableSearch.js";
 import { FieldError, fieldClass } from "../components/FieldError.jsx";
 import { AcademicYearField, AcademicYearFilter } from "../components/AcademicYearField.jsx";
+import { formatDate } from "../lib/formatDate.js";
 import { NAV_TITLES } from "../lib/nav.js";
 import {
   acceptNonNegativeInput,
@@ -1548,7 +1549,7 @@ function StudentsTab() {
                   </div>
                   <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-700/80">
                     <span>{r.academicYear || "—"}</span>
-                    <span>{r.dob ? new Date(r.dob).toLocaleDateString() : "No DOB"}</span>
+                    <span>{r.dob ? formatDate(r.dob) : "No DOB"}</span>
                     <span>{r.hasPhoto ? "Photo on file" : "No photo"}</span>
                   </div>
                   {(r.guardianName || r.guardianPhone) && (
@@ -1598,7 +1599,7 @@ function StudentsTab() {
                       <td className="hidden xl:table-cell">{r.hasPhoto ? "Yes" : "—"}</td>
                       <td>{r.classSection.className}-{r.classSection.section}</td>
                       <td className="hidden md:table-cell">{r.academicYear || "—"}</td>
-                      <td className="hidden xl:table-cell">{r.dob ? new Date(r.dob).toLocaleDateString() : "—"}</td>
+                      <td className="hidden xl:table-cell">{r.dob ? formatDate(r.dob) : "—"}</td>
                       <td className="hidden lg:table-cell">{r.guardianName || "—"}</td>
                       <td className="hidden xl:table-cell">{r.guardianPhone || "—"}</td>
                       <td className="whitespace-nowrap space-x-2">

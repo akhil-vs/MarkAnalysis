@@ -18,6 +18,7 @@ import { HelpHint } from "../components/HelpHint.jsx";
 import { PageHeader } from "../components/Layout.jsx";
 import { PaginatedTable } from "../components/PaginatedTable.jsx";
 import { InlineLoading, LoadingState } from "../components/Spinner.jsx";
+import { formatDateTime } from "../lib/formatDate.js";
 import { NAV_LABELS, NAV_TITLES, paths } from "../lib/nav.js";
 import { DEEP_INSIGHT_HELP, DEEP_INSIGHT_PANEL_HELP as PANEL_HELP } from "../lib/pageHelp.js";
 
@@ -427,7 +428,7 @@ function ReadinessTab({ data }) {
         <Metric label="Late / edit pending" value={`${k.latePending ?? 0} / ${k.editPending ?? 0}`} />
       </div>
       {data.pastDeadline && (
-        <p className="mb-3 text-sm text-clay-700">Marks entry deadline has passed{data.deadline ? ` (${new Date(data.deadline).toLocaleString()})` : ""}.</p>
+        <p className="mb-3 text-sm text-clay-700">Marks entry deadline has passed{data.deadline ? ` (${formatDateTime(data.deadline)})` : ""}.</p>
       )}
       <div className="grid lg:grid-cols-2 gap-4 mb-4">
         <Panel title="Completeness heatmap" help={PANEL_HELP.heatmap}>

@@ -16,6 +16,7 @@ import { forgetMarkDraft, restoreMarkDraft, storeMarkDraft } from "../lib/markDr
 import { rejectNegativeKey } from "../lib/formValidation.js";
 import { apiErrorMessage } from "../lib/apiErrorMessage.js";
 import { NAV_TITLES } from "../lib/nav.js";
+import { registerActionLabel } from "../lib/registerActions.js";
 import { searchHaystack, useTableSearch } from "../lib/tableSearch.js";
 import { useMediaQuery } from "../lib/useMediaQuery.js";
 import { useWorkspaceOptional } from "../workspace.jsx";
@@ -1685,7 +1686,7 @@ export default function MarksEntry() {
                 <div className="text-xs text-ink-700/80">{r.subject}</div>
                 <div className="mt-2 flex items-center justify-between gap-2 text-xs">
                   <span className="text-ink-700/80">{r.statusLabel}</span>
-                  <span className="mark-chip mark-chip-dirty">{r.nextAction}</span>
+                  <span className="mark-chip mark-chip-dirty">{registerActionLabel(r.nextAction)}</span>
                 </div>
               </Link>
             ))}

@@ -7,6 +7,7 @@ import { EmptyNote, Panel } from "../components/DashboardKit.jsx";
 import { PageHeader } from "../components/Layout.jsx";
 import { BusyLabel, Spinner } from "../components/Spinner.jsx";
 import { useToast } from "../components/Toast.jsx";
+import { formatDate, formatDateTime } from "../lib/formatDate.js";
 import { NAV_TITLES } from "../lib/nav.js";
 import { isLeadership } from "../lib/roles.js";
 
@@ -435,7 +436,7 @@ export default function HallTickets() {
                           </h3>
                           {preview.issue && (
                             <span className="text-xs text-ink-700/80">
-                              Saved · last updated {new Date(preview.issue.updatedAt).toLocaleString()}
+                              Saved · last updated {formatDateTime(preview.issue.updatedAt)}
                             </span>
                           )}
                         </div>
@@ -560,7 +561,7 @@ export default function HallTickets() {
                                   </td>
                                   <td className={`px-3 py-2 ${paper.paperDate ? "" : "text-amber-800"}`}>
                                     {paper.paperDate
-                                      ? new Date(paper.paperDate).toLocaleDateString()
+                                      ? formatDate(paper.paperDate)
                                       : "—"}
                                   </td>
                                   <td

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
 import { BusyLabel } from "../components/Spinner.jsx";
 import { PRODUCT_NAME, PRODUCT_SHORT_NAME } from "../lib/branding.js";
+import { formatDateTime } from "../lib/formatDate.js";
 
 const SESSION_KEY = "sma_script_portal";
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -31,7 +32,7 @@ function formatWhen(iso) {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return formatDateTime(date);
 }
 
 async function portalFetch(path, { method = "GET", body, token, form } = {}) {

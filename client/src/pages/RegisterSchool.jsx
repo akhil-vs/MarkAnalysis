@@ -4,7 +4,7 @@ import { useAuth } from "../auth.jsx";
 import { api, setSessionHint, setToken } from "../api.js";
 import { FieldError } from "../components/FieldError.jsx";
 import { BusyLabel } from "../components/Spinner.jsx";
-import { firstError, parseEmail, parsePassword, requiredText } from "../lib/formValidation.js";
+import { firstError, parseEmail, parsePassword, PASSWORD_MIN_LENGTH, passwordGuidance, requiredText } from "../lib/formValidation.js";
 import { SHOW_PUBLIC_REGISTRATION } from "../lib/publicAccess.js";
 import { AuthShell } from "./Login.jsx";
 
@@ -104,7 +104,8 @@ export default function RegisterSchool() {
         </div>
         <div>
           <label className="label" htmlFor="field-password-5">Password</label>
-          <input id="field-password-5" className="field" type="password" required minLength={10} autoComplete="new-password" value={form.password} onChange={(e) => set("password", e.target.value)} />
+          <input id="field-password-5" className="field" type="password" required minLength={PASSWORD_MIN_LENGTH} autoComplete="new-password" value={form.password} onChange={(e) => set("password", e.target.value)} />
+          <p className="mt-1 text-xs text-ink-700/80">{passwordGuidance()}</p>
         </div>
         {error && <FieldError message={error} />}
         <button className="btn-primary w-full" disabled={busy}>

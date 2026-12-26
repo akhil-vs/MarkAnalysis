@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
 import { FieldError } from "../components/FieldError.jsx";
 import { BusyLabel } from "../components/Spinner.jsx";
-import { parsePassword } from "../lib/formValidation.js";
+import { parsePassword, PASSWORD_MIN_LENGTH, passwordGuidance } from "../lib/formValidation.js";
 import { AuthShell } from "./Login.jsx";
 
 export default function ResetPassword() {
@@ -52,9 +52,11 @@ export default function ResetPassword() {
             type="password"
             autoComplete="new-password"
             required
+            minLength={PASSWORD_MIN_LENGTH}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
+          <p className="mt-1 text-xs text-ink-700/80">{passwordGuidance()}</p>
         </div>
         {error && <FieldError message={error} />}
         {message && (

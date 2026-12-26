@@ -6,6 +6,7 @@ import { PageHeader } from "../components/Layout.jsx";
 import { BusyLabel, LoadingState } from "../components/Spinner.jsx";
 import { TableToolbar } from "../components/TableToolbar.jsx";
 import { useToast } from "../components/Toast.jsx";
+import { formatDateTime } from "../lib/formatDate.js";
 import { NAV_TITLES } from "../lib/nav.js";
 
 const STATUS_OPTIONS = [
@@ -24,12 +25,7 @@ function statusClass(status) {
 }
 
 function formatWhen(value) {
-  if (!value) return "—";
-  try {
-    return new Date(value).toLocaleString();
-  } catch {
-    return String(value);
-  }
+  return formatDateTime(value) || "—";
 }
 
 export default function PlatformPilotRequests() {

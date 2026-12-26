@@ -147,6 +147,10 @@ function goToLogin() {
  * "ok" when the cookies are fresh, "expired" when the person must sign in again, and
  * "unavailable" when the server could not say (busy, offline). Only "expired" may end the session.
  */
+export async function renewSession() {
+  return tryRefreshSession();
+}
+
 async function tryRefreshSession() {
   if (!refreshPromise) {
     refreshPromise = fetch("/api/auth/refresh", {

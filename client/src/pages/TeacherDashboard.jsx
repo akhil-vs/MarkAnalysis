@@ -10,6 +10,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { api } from "../api.js";
+import { registerActionLabel } from "../lib/registerActions.js";
+import { formatDateTime } from "../lib/formatDate.js";
 import { useAuth } from "../auth.jsx";
 import { LoadError } from "../components/LoadError.jsx";
 import { ExamSelect } from "../components/ExamSelect.jsx";
@@ -372,7 +374,7 @@ export default function TeacherDashboard() {
                     {item.classLabel} · {item.subject}
                   </div>
                 </div>
-                <span className="mark-chip mark-chip-dirty">{item.action}</span>
+                <span className="mark-chip mark-chip-dirty">{registerActionLabel(item.action)}</span>
               </Link>
             ))}
           </div>
@@ -422,7 +424,7 @@ export default function TeacherDashboard() {
                     <div className="text-right">
                       {chip && <span className={chip.className}>{chip.label}</span>}
                       <div className="mt-1 text-[10px] text-ink-700/80">
-                        {new Date(notice.createdAt).toLocaleString()}
+                        {formatDateTime(notice.createdAt)}
                       </div>
                     </div>
                   </div>

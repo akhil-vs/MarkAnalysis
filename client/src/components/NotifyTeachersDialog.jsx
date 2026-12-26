@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { api } from "../api.js";
+import { formatDate } from "../lib/formatDate.js";
 import { BusyLabel, InlineLoading } from "./Spinner.jsx";
 
 const KINDS = [
@@ -212,7 +213,7 @@ export default function NotifyTeachersDialog({
                 <option key={e.id} value={e.id}>
                   {e.name}
                   {e.marksEntryDeadline
-                    ? ` · due ${new Date(e.marksEntryDeadline).toLocaleDateString()}`
+                    ? ` · due ${formatDate(e.marksEntryDeadline)}`
                     : ""}
                 </option>
               ))}

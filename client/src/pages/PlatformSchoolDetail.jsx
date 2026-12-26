@@ -6,7 +6,7 @@ import { FieldError, fieldClass } from "../components/FieldError.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
 import { BusyLabel, LoadingState } from "../components/Spinner.jsx";
 import { useToast } from "../components/Toast.jsx";
-import { firstError, parseEmail, parseSlug, requiredText } from "../lib/formValidation.js";
+import { firstError, parseEmail, parseSlug, PASSWORD_MIN_LENGTH, requiredText } from "../lib/formValidation.js";
 
 function statusClass(status) {
   return status === "SUSPENDED" ? "status-badge status-badge-rejected" : "status-badge status-badge-active";
@@ -383,7 +383,7 @@ export default function PlatformSchoolDetail() {
                 <input id="field-password-optional-11"
                   className="field"
                   type="password"
-                  minLength={10}
+                  minLength={PASSWORD_MIN_LENGTH}
                   value={principal.password}
                   onChange={(e) => setPrincipal({ ...principal, password: e.target.value })}
                   placeholder="Leave blank to generate"

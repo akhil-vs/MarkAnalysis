@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
+import { formatDate } from "../lib/formatDate.js";
 import { Spinner } from "./Spinner.jsx";
 
 function relativeTime(iso) {
@@ -23,7 +24,7 @@ function relativeTime(iso) {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString();
+  return formatDate(iso);
 }
 
 function typeLabel(type) {

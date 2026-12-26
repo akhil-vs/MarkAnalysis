@@ -9,7 +9,7 @@ import { BusyLabel, InlineLoading } from "../components/Spinner.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { FieldError } from "../components/FieldError.jsx";
-import { firstError, parseEmail, parsePassword, requiredText } from "../lib/formValidation.js";
+import { firstError, parseEmail, parsePassword, PASSWORD_MIN_LENGTH, passwordGuidance, requiredText } from "../lib/formValidation.js";
 import { canAddCoordinator, canHoldClassroomAssignments, isLeadership } from "../lib/roles.js";
 import { NAV_TITLES } from "../lib/nav.js";
 import { FEATURE_GROUPS, HIDDEN_OPTIONAL_MODULE_IDS, OPTIONAL_MODULE_IDS, isOptionalModuleEnabled } from "../lib/features.js";
@@ -81,7 +81,7 @@ function avatarTone(seed) {
   return AVATAR_TONES[hash];
 }
 
-function generateTempPassword(length = 10) {
+function generateTempPassword(length = Math.max(12, PASSWORD_MIN_LENGTH)) {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
   const values = new Uint32Array(length);
   if (typeof crypto !== "undefined" && crypto.getRandomValues) {
@@ -89,7 +89,11 @@ function generateTempPassword(length = 10) {
   } else {
     for (let i = 0; i < length; i += 1) values[i] = Math.floor(Math.random() * alphabet.length);
   }
-  return Array.from(values, (n) => alphabet[n % alphabet.length]).join("");
+  const chars = Array.from(values, (n) => alphabet[n % alphabet.length]);
+  if (!chars.some((ch) => ch >= "A" && ch <= "Z")) chars[0] = "A";
+  if (!chars.some((ch) => ch >= "a" && ch <= "z")) chars[1] = "a";
+  if (!chars.some((ch) => ch >= "0" && ch <= "9")) chars[2] = "7";
+  return chars.join("");
 }
 
 function emptyStaffForm(role = "TEACHER") {
@@ -991,7 +995,7 @@ export default function Users() {
                   className="field pr-10"
                   type={showPassword ? "text" : "password"}
                   required
-                  minLength={10}
+                  minLength={PASSWORD_MIN_LENGTH}
                   autoComplete="new-password"
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
@@ -1016,6 +1020,7 @@ export default function Users() {
                   )}
                 </button>
               </div>
+              <p className="mt-1 text-xs text-ink-700/80">{passwordGuidance()}</p>
             </div>
           )}
           <div>
@@ -2033,10 +2038,11 @@ function ResetPasswordModal({ user, onClose, onDone }) {
       <form className="card w-full max-w-md rounded-b-none sm:rounded-xl p-5 space-y-3 safe-pb" onSubmit={save}>
         <h3 className="font-serif text-xl">Reset password for {user.name}</h3>
         <p className="text-sm text-ink-700/80">They can change it again from their profile after signing in.</p>
+        <p className="text-xs text-ink-700/80">{passwordGuidance()}</p>
         <input
           className="field"
           type="text"
-          minLength={10}
+          minLength={PASSWORD_MIN_LENGTH}
           required
           value={password}
           disabled={busy}

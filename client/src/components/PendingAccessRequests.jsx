@@ -5,6 +5,7 @@ import { useAuth } from "../auth.jsx";
 import { EmptyNote, Panel } from "./DashboardKit.jsx";
 import { BusyLabel, Spinner } from "./Spinner.jsx";
 import { useToast } from "./Toast.jsx";
+import { formatDateTime } from "../lib/formatDate.js";
 import { paths } from "../lib/nav.js";
 
 function kindLabel(kind) {
@@ -144,7 +145,7 @@ export default function PendingAccessRequests({ className = "", limit = 8, empty
                       {row.subject?.name || "Subject"}
                     </td>
                     <td data-label="Requested" className="align-top whitespace-normal">
-                      {row.requestedAt ? new Date(row.requestedAt).toLocaleString() : "—"}
+                      {row.requestedAt ? formatDateTime(row.requestedAt) : "—"}
                     </td>
                     <td data-label="" className="align-top">
                       <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:justify-end">

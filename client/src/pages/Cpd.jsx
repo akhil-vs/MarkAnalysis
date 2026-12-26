@@ -7,6 +7,7 @@ import { BusyLabel, LoadingState } from "../components/Spinner.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { FieldError } from "../components/FieldError.jsx";
 import { AcademicYearField } from "../components/AcademicYearField.jsx";
+import { formatDate } from "../lib/formatDate.js";
 import { NAV_TITLES } from "../lib/nav.js";
 import { isLeadership } from "../lib/roles.js";
 
@@ -18,12 +19,7 @@ const TABS = [
 ];
 
 function fmtDate(value) {
-  if (!value) return "—";
-  try {
-    return new Date(value).toLocaleDateString();
-  } catch {
-    return "—";
-  }
+  return formatDate(value) || "—";
 }
 
 function TabBar({ tab, onChange }) {

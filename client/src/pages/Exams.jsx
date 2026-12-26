@@ -16,6 +16,7 @@ import ExamPaperScheduleEditor, {
 } from "../components/ExamPaperScheduleEditor.jsx";
 import { FieldError, fieldClass } from "../components/FieldError.jsx";
 import { AcademicYearField, AcademicYearFilter } from "../components/AcademicYearField.jsx";
+import { formatDateTime } from "../lib/formatDate.js";
 import { NAV_TITLES } from "../lib/nav.js";
 import {
   examClassPreview,
@@ -803,7 +804,7 @@ function ExamsTab() {
                   ? ` by ${editingRow.consolidation.lockedBy.name}`
                   : ""}
                 {editingRow?.consolidation?.lockedAt
-                  ? ` on ${new Date(editingRow.consolidation.lockedAt).toLocaleString("en-GB")}`
+                  ? ` on ${formatDateTime(editingRow.consolidation.lockedAt)}`
                   : ""}
                 . Unlock to change this exam’s ceiling.
               </p>

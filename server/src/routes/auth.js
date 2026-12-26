@@ -9,6 +9,7 @@ import {
   invalidateLiveStaffUserCache,
   platformAdminMfaRequired,
   publicUser,
+  resolveOptionalStaffUser,
   signToken,
 } from "../middleware/auth.js";
 import { attemptLimit, authAttemptKey, rateLimit } from "../lib/rateLimit.js";
@@ -708,6 +709,20 @@ authRouter.get("/me", authAllowPasswordChange, async (req, res) => {
   const session = await loadUserSession(req.user.userId);
   if (!session) return res.status(404).json({ error: "Not found" });
   res.json(session);
+});
+
+/** Signed-out visitors get 200 so a public page load does not log 401. */
+authRouter.get("/session", async (req, res) => {
+  const canRefresh = Boolean(req.cookies?.[REFRESH_COOKIE]);
+  const live = await resolveOptionalStaffUser(req);
+  if (!live) return res.json({ user: null, canRefresh });
+  const load = () => loadUserSession(live.userId);
+  const session =
+    live.role === "PLATFORM_ADMIN" || !live.tenantId
+      ? await runWithoutTenant(load)
+      : await runWithTenant(live.tenantId, load);
+  if (!session?.user) return res.json({ user: null, canRefresh });
+  res.json({ ...session, canRefresh });
 });
 
 authRouter.post("/change-password", authAllowPasswordChange, passwordChangeLimit, async (req, res) => {

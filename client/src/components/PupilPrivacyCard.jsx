@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
+import { formatDateTime } from "../lib/formatDate.js";
 import { useToast } from "./Toast.jsx";
 
 /**
@@ -113,7 +114,7 @@ export default function PupilPrivacyCard() {
       </label>
       <p className="text-sm text-ink-700/80">
         {acknowledgedAt
-          ? `Processing acknowledged ${new Date(acknowledgedAt).toLocaleString("en-GB", { timeZone: "Europe/London" })} (London).`
+          ? `Processing acknowledged ${formatDateTime(acknowledgedAt, { timeZone: "Europe/London" })} (London).`
           : "Not yet acknowledged."}
       </p>
       <div className="flex flex-wrap gap-2">

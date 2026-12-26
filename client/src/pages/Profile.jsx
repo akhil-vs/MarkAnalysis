@@ -6,7 +6,7 @@ import { PageHeader } from "../components/Layout.jsx";
 import { BusyLabel, LoadingState } from "../components/Spinner.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { FieldError } from "../components/FieldError.jsx";
-import { firstError, parsePassword } from "../lib/formValidation.js";
+import { firstError, parsePassword, PASSWORD_MIN_LENGTH, passwordGuidance } from "../lib/formValidation.js";
 import { NAV_TITLES } from "../lib/nav.js";
 import { isPlatformAdmin } from "../lib/roles.js";
 
@@ -215,10 +215,11 @@ export default function Profile() {
               className="field"
               type="password"
               required
-              minLength={10}
+              minLength={PASSWORD_MIN_LENGTH}
               value={form.newPassword}
               onChange={(e) => setForm({ ...form, newPassword: e.target.value })}
             />
+            <p className="mt-1 text-xs text-ink-700/80">{passwordGuidance()}</p>
           </div>
           <div>
             <label className="label" htmlFor="field-confirm-new-password-3">Confirm new password</label>
@@ -226,7 +227,7 @@ export default function Profile() {
               className="field"
               type="password"
               required
-              minLength={10}
+              minLength={PASSWORD_MIN_LENGTH}
               value={form.confirmPassword}
               onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
             />

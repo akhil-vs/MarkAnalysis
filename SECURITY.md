@@ -29,5 +29,5 @@ If you discover a vulnerability, email the repository maintainers privately. Do 
 
 - Public self-serve plans/registration CTAs are **disabled** (`SHOW_PUBLIC_*` flags). The API also refuses `POST /api/schools/register` unless `ALLOW_PUBLIC_SCHOOL_REGISTRATION=true`. Onboarding is invite / sales-led via `/request-pilot` and platform **School pilots** provision.
 - MFA TOTP secrets are encrypted at rest (`enc:v1:…`); legacy plaintext values still verify until re-saved.
-- Password policy requires ≥10 characters with a letter and a number.
+- Password policy requires at least 10 characters with a letter and a number. Production hosts require 12 characters with upper case, lower case, and a number.
 - Rate limiting protects auth, registration, portal session, pilot requests, mark writes/uploads, analytics, exports, and platform backup.

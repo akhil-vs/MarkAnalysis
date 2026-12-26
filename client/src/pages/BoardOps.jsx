@@ -7,6 +7,7 @@ import { PageHeader } from "../components/Layout.jsx";
 import { BusyLabel, LoadingState } from "../components/Spinner.jsx";
 import { useToast } from "../components/Toast.jsx";
 import { FieldError } from "../components/FieldError.jsx";
+import { formatDate, formatDateTime } from "../lib/formatDate.js";
 import { NAV_TITLES } from "../lib/nav.js";
 
 const TABS = [
@@ -22,21 +23,11 @@ function subjectLabel(s) {
 }
 
 function fmtDate(value) {
-  if (!value) return "—";
-  try {
-    return new Date(value).toLocaleDateString();
-  } catch {
-    return "—";
-  }
+  return formatDate(value) || "—";
 }
 
 function fmtDateTime(value) {
-  if (!value) return "—";
-  try {
-    return new Date(value).toLocaleString();
-  } catch {
-    return "—";
-  }
+  return formatDateTime(value) || "—";
 }
 
 function TabBar({ tab, onChange }) {

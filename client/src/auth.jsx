@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { api, hasSessionHint, setOptimisticAuth, setSessionHint, setToken } from "./api.js";
+import { api, hasSessionHint, renewSession, setOptimisticAuth, setSessionHint, setToken } from "./api.js";
 import {
   clearDashboardPrefetch,
   dashboardApiPath,
@@ -143,8 +143,17 @@ export function AuthProvider({ children }) {
 
     refreshInflight.current = (async () => {
       try {
-        const data = await api("/api/auth/me");
-        applySession(data);
+        let data = await api("/api/auth/session");
+        if (!data?.user && data?.canRefresh) {
+          const renewed = await renewSession();
+          if (renewed === "ok") data = await api("/api/auth/session");
+          else if (renewed === "unavailable") {
+            if (!readAuthCache()) clearSession();
+            return;
+          }
+        }
+        if (data?.user) applySession(data);
+        else clearSession();
       } catch (err) {
         // A busy or unreachable server does not mean the person is signed out.
         const known = Boolean(readAuthCache());

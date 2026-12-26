@@ -5,7 +5,7 @@ import { PageHeader } from "../components/Layout.jsx";
 import { FieldError, fieldClass } from "../components/FieldError.jsx";
 import { BusyLabel } from "../components/Spinner.jsx";
 import { useToast } from "../components/Toast.jsx";
-import { firstError, parseEmail, parsePassword, parseSlug, requiredText, slugifyName } from "../lib/formValidation.js";
+import { firstError, parseEmail, parsePassword, parseSlug, PASSWORD_MIN_LENGTH, requiredText, slugifyName } from "../lib/formValidation.js";
 import { NAV_TITLES } from "../lib/nav.js";
 
 const EMPTY = {
@@ -183,7 +183,7 @@ export default function PlatformSchoolNew() {
             <input id="field-password-optional-11"
               className="field"
               type="password"
-              minLength={10}
+              minLength={PASSWORD_MIN_LENGTH}
               value={form.principalPassword}
               onChange={(e) => set("principalPassword", e.target.value)}
               placeholder="Leave blank to generate"

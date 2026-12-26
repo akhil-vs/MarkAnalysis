@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api.js";
 import { BusyLabel } from "./Spinner.jsx";
+import { formatDate, formatDateTime } from "../lib/formatDate.js";
 import { useToast } from "./Toast.jsx";
 
 export function formatDeadline(deadline) {
   if (!deadline) return "Not set";
-  return new Date(deadline).toLocaleDateString();
+  return formatDate(deadline);
 }
 
 export function subjectAccessLabel(access) {
   if (!access?.pastDeadline) return null;
-  const when = access.reviewedAt ? ` on ${new Date(access.reviewedAt).toLocaleString()}` : "";
+  const when = access.reviewedAt ? ` on ${formatDateTime(access.reviewedAt)}` : "";
   if (access.canEnter) return `Late entry approved${when}`;
   if (access.requestStatus === "PENDING") return "Requested — waiting for approval";
   if (access.requestStatus === "REJECTED") return `Request rejected${when}`;

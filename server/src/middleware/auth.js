@@ -22,6 +22,35 @@ export function isStaffAccessPayload(payload) {
   return STAFF_ROLES.has(payload.role);
 }
 
+/** Read a staff access token without answering the request. */
+export function readStaffAccessPayload(req) {
+  const token = readAccessToken(req);
+  if (!token) return null;
+  try {
+    const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+    if (!isStaffAccessPayload(payload)) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolve a live staff session when one is present.
+ * Missing, expired, or blocked sessions return null instead of 401.
+ */
+export async function resolveOptionalStaffUser(req) {
+  const payload = readStaffAccessPayload(req);
+  if (!payload) return null;
+  const live = await loadLiveStaffUser(payload.userId);
+  if (live.error) return null;
+  if (live.user.role !== "PLATFORM_ADMIN") {
+    const blocked = await schoolSessionBlock(live.user.tenantId);
+    if (blocked) return null;
+  }
+  return live.user;
+}
+
 function verifyAccess(req, res) {
   const token = readAccessToken(req);
   if (!token) {
