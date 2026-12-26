@@ -1591,7 +1591,12 @@ export default function MarksEntry() {
                 );
               }
               return (
-                <div className="overflow-x-auto">
+                <div
+                  className="overflow-x-auto"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Mark register"
+                >
                   <table className="table mark-grid">
                     <thead>
                       <tr>

@@ -20,6 +20,30 @@ body {
   overflow-x: clip;
 }
 
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 80;
+  border-radius: 0.5rem;
+  background: #fbf7f0;
+  color: #1b2437;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus {
+  transform: none;
+  outline: 2px solid #a94b1c;
+  outline-offset: 2px;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
 /* KPI strips: single column on the narrowest phones, then 2-up, then full. */
 .kpi-grid {
   @apply grid grid-cols-1 min-[380px]:grid-cols-2 xl:grid-cols-4 gap-3;

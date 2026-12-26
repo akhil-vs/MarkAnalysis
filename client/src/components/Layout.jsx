@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
@@ -261,8 +261,15 @@ export default function Layout() {
   const [missingCount, setMissingCount] = useState(null);
   const [lateEntryCount, setLateEntryCount] = useState(null);
   const [navOpen, setNavOpen] = useState(false);
+  const [desktopNav, setDesktopNav] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 1024px)").matches : false
+  );
   const [school, setSchool] = useState(null);
   const navId = useId();
+  const menuButtonRef = useRef(null);
+  const asideRef = useRef(null);
+  const restoreMenuFocus = useRef(false);
+  const menuModal = navOpen && !desktopNav;
   const leadership = isLeadership(user.role);
   const platform = isPlatformAdmin(user.role);
   const confirm = useConfirm();
@@ -304,22 +311,66 @@ export default function Layout() {
   }, [platform, optimistic]);
 
   useEffect(() => {
-    if (!navOpen) return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    function sync() {
+      setDesktopNav(mq.matches);
+      if (mq.matches) setNavOpen(false);
+    }
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (!menuModal) return undefined;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const aside = asideRef.current;
+
+    function focusables() {
+      if (!aside) return [];
+      return [...aside.querySelectorAll("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")].filter(
+        (el) => !el.hasAttribute("disabled") && el.getClientRects().length > 0
+      );
+    }
+
+    focusables()[0]?.focus();
+
     function onKey(e) {
-      if (e.key === "Escape") setNavOpen(false);
+      if (e.key === "Escape") {
+        e.preventDefault();
+        restoreMenuFocus.current = true;
+        setNavOpen(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!aside.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      }
     }
-    function onResize() {
-      if (window.matchMedia("(min-width: 1024px)").matches) setNavOpen(false);
-    }
+
     document.addEventListener("keydown", onKey);
-    window.addEventListener("resize", onResize);
     return () => {
       document.body.style.overflow = prev;
       document.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", onResize);
     };
+  }, [menuModal]);
+
+  useEffect(() => {
+    if (navOpen || !restoreMenuFocus.current) return;
+    restoreMenuFocus.current = false;
+    menuButtonRef.current?.focus();
   }, [navOpen]);
 
   useEffect(() => {
@@ -387,8 +438,9 @@ export default function Layout() {
     navigate("/login");
   }
 
-  function closeNav() {
+  function closeNav({ restoreFocus = false } = {}) {
     setNavOpen(false);
+    if (restoreFocus) menuButtonRef.current?.focus();
   }
 
   const sidebar = (
@@ -408,7 +460,7 @@ export default function Layout() {
           type="button"
           className="lg:hidden -mr-1 rounded-lg p-2 text-cream/70 hover:bg-white/5 hover:text-cream"
           aria-label="Close menu"
-          onClick={closeNav}
+          onClick={() => closeNav({ restoreFocus: true })}
         >
           <MenuIcon open />
         </button>
@@ -474,10 +526,17 @@ export default function Layout() {
   return (
     <NotificationProvider>
       <div className="h-[100dvh] flex overflow-hidden bg-paper">
-        <header className="lg:hidden fixed top-0 inset-x-0 z-40 border-b border-ink-900/10 bg-ink-950 text-cream">
+        <a className="skip-link" href="#main-content">
+          Skip to main content
+        </a>
+        <header
+          className="lg:hidden fixed top-0 inset-x-0 z-40 border-b border-ink-900/10 bg-ink-950 text-cream"
+          inert={menuModal ? true : undefined}
+        >
           <div className="safe-pt">
             <div className="flex h-14 items-center gap-2 px-3">
               <button
+                ref={menuButtonRef}
                 type="button"
                 className="rounded-lg p-2 text-cream/80 hover:bg-white/5 hover:text-cream"
                 aria-label={navOpen ? "Close menu" : "Open menu"}
@@ -509,19 +568,28 @@ export default function Layout() {
             type="button"
             className="lg:hidden fixed inset-0 z-40 bg-ink-950/50 backdrop-blur-[1px]"
             aria-label="Close menu overlay"
-            onClick={closeNav}
+            tabIndex={-1}
+            onClick={() => closeNav({ restoreFocus: true })}
           />
         )}
 
         <aside
+          ref={asideRef}
           className={`fixed lg:static inset-y-0 left-0 z-50 flex h-full w-[min(18rem,88vw)] shrink-0 flex-col overflow-hidden bg-ink-950 text-cream shadow-2xl transition-transform duration-200 ease-out lg:w-64 lg:shadow-none lg:translate-x-0 ${
             navOpen ? "translate-x-0" : "-translate-x-full"
           }`}
+          inert={!desktopNav && !navOpen ? true : undefined}
+          aria-hidden={!desktopNav && !navOpen ? true : undefined}
         >
           {sidebar}
         </aside>
 
-        <main className="flex-1 min-w-0 h-full overflow-y-auto overscroll-y-contain overflow-x-clip pt-[calc(3.5rem+env(safe-area-inset-top,0px))] lg:pt-0">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 min-w-0 h-full overflow-y-auto overscroll-y-contain overflow-x-clip pt-[calc(3.5rem+env(safe-area-inset-top,0px))] lg:pt-0"
+          inert={menuModal ? true : undefined}
+        >
           <div className="max-w-7xl mx-auto w-full min-w-0 px-3 py-4 sm:px-6 sm:py-8">
             {!platform && !pageOwnsExamScope && (
               <div className="mb-4 hidden lg:flex lg:justify-end">
@@ -532,7 +600,9 @@ export default function Layout() {
           </div>
           <div className="h-16 lg:hidden" aria-hidden="true" />
         </main>
-        <MobileTaskBar />
+        <div inert={menuModal ? true : undefined}>
+          <MobileTaskBar />
+        </div>
       </div>
     </NotificationProvider>
   );
