@@ -4,7 +4,9 @@ import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { PRODUCT_NAME } from "../lib/branding.js";
 import { isAnalysisPath, navGroupsForRole } from "../lib/nav.js";
+import { clearMarkDrafts, countMarkDrafts } from "../lib/markDrafts.js";
 import { isLeadership, isPlatformAdmin } from "../lib/roles.js";
+import { useConfirm } from "./ConfirmDialog.jsx";
 import { PageHelpHint } from "./HelpHint.jsx";
 import NotificationBell, { NotificationProvider } from "./NotificationBell.jsx";
 import PoweredBy from "./PoweredBy.jsx";
@@ -263,6 +265,7 @@ export default function Layout() {
   const navId = useId();
   const leadership = isLeadership(user.role);
   const platform = isPlatformAdmin(user.role);
+  const confirm = useConfirm();
   const analysisOpen = isAnalysisPath(location.pathname);
   const groups = navGroupsForRole(user.role, { classTeacherOf, features, capabilities });
 
@@ -364,6 +367,26 @@ export default function Layout() {
     };
   }, [leadership, optimistic]);
 
+  async function signOut() {
+    closeNav();
+    const unsaved = countMarkDrafts(user.id);
+    if (
+      unsaved &&
+      !(await confirm({
+        title: `Sign out and lose ${unsaved} unsaved mark${unsaved === 1 ? "" : "s"}?`,
+        message: "Signing out clears marks you typed but did not save. Go back to the mark register to save them.",
+        confirmLabel: "Sign out",
+        cancelLabel: "Stay signed in",
+        tone: "danger",
+      }))
+    ) {
+      return;
+    }
+    clearMarkDrafts(user.id);
+    logout();
+    navigate("/login");
+  }
+
   function closeNav() {
     setNavOpen(false);
   }
@@ -437,11 +460,7 @@ export default function Layout() {
         </div>
         <button
           className="mt-3 text-xs text-cream/70 hover:text-white"
-          onClick={() => {
-            closeNav();
-            logout();
-            navigate("/login");
-          }}
+          onClick={signOut}
         >
           Sign out
         </button>

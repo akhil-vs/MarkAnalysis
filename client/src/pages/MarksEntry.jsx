@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { api } from "../api.js";
+import { Link, useBlocker, useSearchParams } from "react-router-dom";
+import { api, isSessionEnding } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { useConfirm } from "../components/ConfirmDialog.jsx";
 import { EntryAccessNotice } from "../components/MarkEntryAccess.jsx";
@@ -12,6 +12,7 @@ import { FilterBar, FilterField, TableToolbar } from "../components/TableToolbar
 import { canEnterMarks, isLeadership } from "../lib/roles.js";
 import { defaultExamId, examLabel } from "../lib/exams.js";
 import { formatMarkCell, markInputIssue, parseMarkInput } from "../lib/markCodes.js";
+import { forgetMarkDraft, restoreMarkDraft, storeMarkDraft } from "../lib/markDrafts.js";
 import { rejectNegativeKey } from "../lib/formValidation.js";
 import { apiErrorMessage } from "../lib/apiErrorMessage.js";
 import { NAV_TITLES } from "../lib/nav.js";
@@ -22,6 +23,25 @@ import { useWorkspaceOptional } from "../workspace.jsx";
 function markStudentSearchText(s) {
   return searchHaystack(s.name, s.rollNo);
 }
+
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+/** Saved value of every cell in a register, in the form the inputs use. */
+function savedCellValues(data) {
+  const marks = new Map((data.marks || []).map((m) => [`${m.studentId}:${m.subjectId}`, m]));
+  const cells = {};
+  for (const student of data.students || []) {
+    for (const subject of data.subjects || []) {
+      const key = `${student.id}:${subject.id}`;
+      const mark = marks.get(key);
+      cells[key] = mark ? formatMarkCell(mark) : "";
+      cells[`${key}:p`] = mark?.practicalMarks == null ? "" : String(mark.practicalMarks);
+    }
+  }
+  return cells;
+}
+
+const cellsOf = (entries) => entries.flatMap((e) => [`${e.studentId}:${e.subjectId}`, `${e.studentId}:${e.subjectId}:p`]);
 
 function StatusChip({ status, dirty }) {
   if (dirty) return <span className="mark-chip mark-chip-dirty">Unsaved</span>;
@@ -286,7 +306,10 @@ export default function MarksEntry() {
       return null;
     }
 
-    setGrid(data);
+    const saved = savedCellValues(data);
+    const register = { userId: user.id, examId, classSectionId };
+    const { restored, stale } = restoreMarkDraft(register, { saved, visible: Object.keys(saved) });
+    setGrid({ ...data, saved, register, subjectId });
 
     if (!subjectId) {
       subjectOptionsRef.current = data.subjects || [];
@@ -302,17 +325,15 @@ export default function MarksEntry() {
       setSubjectsReady(true);
     }
 
-    const next = {};
-    for (const m of data.marks || []) {
-      const key = `${m.studentId}:${m.subjectId}`;
-      next[key] = formatMarkCell(m);
-      if (m.practicalMarks != null && m.practicalMarks !== "") {
-        next[`${key}:p`] = String(m.practicalMarks);
-      } else {
-        next[`${key}:p`] = "";
-      }
+    setDraft({ ...saved, ...restored });
+    const restoredCount = Object.keys(restored).length;
+    if (restoredCount && !keepMessage) {
+      toast.info(`${plural(restoredCount, "unsaved mark")} put back. Save progress to keep them.`);
     }
-    setDraft(next);
+    if (stale) {
+      toast.info(`${plural(stale, "unsaved mark")} left out because the saved mark has changed since you typed it.`);
+      forgetMarkDraft(register, Object.keys(saved).filter((cell) => !(cell in restored)));
+    }
     setErrors([]);
     return data;
   }
@@ -348,22 +369,7 @@ export default function MarksEntry() {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
-    if (key === "classSectionId") {
-      next.delete("subjectId");
-      subjectOptionsRef.current = [];
-      subjectCatalogClassRef.current = "";
-      setSubjectOptions([]);
-      setSubjectsReady(false);
-      setLoading(true);
-    }
-    if (key === "examId") {
-      next.delete("subjectId");
-      setSubjectsReady(false);
-      setLoading(true);
-    }
-    if (key === "subjectId") {
-      setLoading(true);
-    }
+    if (key === "classSectionId" || key === "examId") next.delete("subjectId");
     setParams(next);
   }
   const markMeta = useMemo(() => {
@@ -484,21 +490,47 @@ export default function MarksEntry() {
     };
   }, [grid, draft, markMeta, dirtyKeys, electiveEnrollmentSets]);
 
-  const hasUnsavedMarks = dirtyKeys.size > 0;
+  // While another register loads, the grid still holds the one being left.
+  const gridIsCurrent =
+    grid?.register.classSectionId === classSectionId &&
+    grid?.register.examId === examId &&
+    grid?.subjectId === subjectId;
+  const hasUnsavedMarks = gridIsCurrent && dirtyKeys.size > 0;
+
+  useEffect(() => {
+    if (!grid) return;
+    storeMarkDraft(grid.register, { draft, saved: grid.saved, visible: Object.keys(grid.saved), dirty: dirtyKeys });
+  }, [grid, draft, dirtyKeys]);
+
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      hasUnsavedMarks &&
+      nextLocation.pathname !== "/login" &&
+      `${currentLocation.pathname}${currentLocation.search}` !== `${nextLocation.pathname}${nextLocation.search}`
+  );
+
+  useEffect(() => {
+    if (blocker.state !== "blocked") return;
+    confirm({
+      title: `Leave with ${plural(dirtyKeys.size, "unsaved mark")}?`,
+      message:
+        "Nobody else can see them until you save. They stay in this browser tab and come back when you reopen this register.",
+      confirmLabel: "Leave without saving",
+      cancelLabel: "Stay here",
+      tone: "danger",
+    }).then((leave) => (leave ? blocker.proceed() : blocker.reset()));
+  }, [blocker.state]);
 
   useEffect(() => {
     if (!hasUnsavedMarks) return undefined;
     function onBeforeUnload(event) {
+      if (isSessionEnding()) return;
       event.preventDefault();
       event.returnValue = "";
     }
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [hasUnsavedMarks]);
-
-  // useBlocker requires a data router (createBrowserRouter). This app uses
-  // BrowserRouter, so in-router blocking is not available — beforeunload above
-  // still warns on tab close / refresh when marks are dirty.
 
   function collectChangedEntries({ subjectFilter } = {}) {
     if (!grid) return [];
@@ -638,8 +670,11 @@ export default function MarksEntry() {
     try {
       const res = await api("/api/marks", { method: "PUT", body: { examId, entries } });
       const failed = (res.results || []).filter((r) => r.error);
-      setErrors(failed);
+      const failedCells = new Set(cellsOf(failed));
+      forgetMarkDraft(grid.register, cellsOf(entries).filter((cell) => !failedCells.has(cell)));
       if (failed.length) {
+        if (failed.length < entries.length) await loadGrid({ keepMessage: true });
+        setErrors(failed);
         if (!silent) {
           toast.error(`${failed.length} cell${failed.length === 1 ? "" : "s"} failed validation`);
         }
@@ -650,7 +685,9 @@ export default function MarksEntry() {
           `Saved ${entries.length} mark${entries.length === 1 ? "" : "s"} as draft`
         );
       }
-      await loadGrid({ keepMessage: true });
+      await loadGrid({ keepMessage: true }).catch(() => {
+        toast.info("Marks saved. Reload the page if the register looks out of date.");
+      });
       return { ok: true, count: entries.length };
     } catch (err) {
       if (!silent) toast.error(err.message || "Could not save marks");
@@ -830,6 +867,7 @@ export default function MarksEntry() {
         )
       );
       const failed = results.filter((r) => !r.ok);
+      forgetMarkDraft(grid.register, cellsOf(entries.filter((_, i) => results[i].ok)));
       if (failed.length) {
         toast.error(
           failed.length === 1
