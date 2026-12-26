@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /privacy
+Allow: /request-pilot
+Disallow: /marks
+Disallow: /upload
+Disallow: /users
+Disallow: /manage
+Disallow: /analysis
+Disallow: /platform
+Disallow: /portal
+Disallow: /api/
+
+Sitemap: /sitemap.xml

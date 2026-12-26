@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import Layout from "./components/Layout.jsx";
+import PageTitle from "./components/PageTitle.jsx";
 import { LoadingState } from "./components/Spinner.jsx";
 import { guardFeatureForRoute, guardRolesForRoute, paths } from "./lib/nav.js";
 import { hasFeature, hasTimetableAccess } from "./lib/features.js";
@@ -164,6 +165,7 @@ function AppHome() {
 export default function App() {
   return (
     <Suspense fallback={<PageFallback />}>
+      <PageTitle />
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
