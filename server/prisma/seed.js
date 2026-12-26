@@ -987,6 +987,27 @@ async function seedSchool(school) {
   console.log("Seeded CBSE campus:");
   console.log(`  Principal: ${principal.email} (${school.slug}, join ${school.joinCode})`);
   console.log(`  Coordinator: ${coordinator.email}`);
+  const demoSubjects = subjects.filter((subject) => subject.className === "10").slice(0, 2);
+  if (currentFinal && demoSubjects.length) {
+    const day = 86_400_000;
+    for (const [index, subject] of demoSubjects.entries()) {
+      const existing = await prisma.examPaperSchedule.findFirst({
+        where: { examId: currentFinal.id, subjectId: subject.id, className: "10" },
+      });
+      if (existing) continue;
+      await prisma.examPaperSchedule.create({
+        data: {
+          examId: currentFinal.id,
+          subjectId: subject.id,
+          className: "10",
+          paperDate: new Date(Date.now() + (index === 0 ? 0 : 2) * day),
+          startTime: "09:00",
+          endTime: "12:00",
+        },
+      });
+    }
+  }
+
   console.log(`  Teachers: ${teachers.length}`);
   console.log(`  Classes/divisions: ${classLabels.join(", ")}`);
   console.log(`  Students: ${students.length} (${STUDENTS_PER_SECTION} per division)`);

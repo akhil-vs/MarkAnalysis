@@ -11,21 +11,29 @@ export default function AnalysisHub() {
   const workspace = useWorkspaceOptional();
   const cards = analysisHubCards(user.role, { features });
   const [questions, setQuestions] = useState([]);
+  const [questionsError, setQuestionsError] = useState("");
   const canViewInsights = capabilities?.canViewInsights !== false;
 
   useEffect(() => {
     if (!canViewInsights) {
       setQuestions([]);
+      setQuestionsError("");
       return undefined;
     }
     let cancelled = false;
     const q = workspace?.examId ? `?examId=${encodeURIComponent(workspace.examId)}` : "";
     api(`/api/insights/home${q}`)
       .then((res) => {
-        if (!cancelled) setQuestions(res.cards || []);
+        if (!cancelled) {
+          setQuestions(res.cards || []);
+          setQuestionsError("");
+        }
       })
-      .catch(() => {
-        if (!cancelled) setQuestions([]);
+      .catch((err) => {
+        if (!cancelled) {
+          setQuestions([]);
+          setQuestionsError(err.message || "Suggested questions could not be loaded.");
+        }
       });
     return () => {
       cancelled = true;
@@ -38,6 +46,12 @@ export default function AnalysisHub() {
         title={NAV_TITLES.analysis}
         subtitle="Suggested questions for this exam, plus every report under Insights"
       />
+
+      {questionsError && (
+        <p className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">
+          {questionsError}
+        </p>
+      )}
 
       {questions.length > 0 && (
         <section className="mb-8">

@@ -1,4 +1,5 @@
 import { prisma } from "./prisma.js";
+import { deleteBlob } from "./blobStore.js";
 import { DEFAULT_PERIODS } from "./periods.js";
 import { invalidateTenantCache } from "./tenantCache.js";
 import { runWithoutTenant, runWithTenant } from "./tenant.js";
@@ -192,6 +193,39 @@ async function countModel(model, schoolId) {
   }
 }
 
+async function deleteStoredKeys(rows) {
+  for (const row of rows) {
+    if (!row?.storageKey && !row?.photoStorageKey) continue;
+    try {
+      await deleteBlob(row.storageKey || row.photoStorageKey);
+    } catch {
+      // Row delete still removes database bytes.
+    }
+  }
+}
+
+async function deleteTenantBlobFiles(schoolId, models) {
+  const wanted = new Set(models);
+  if (wanted.has("answerScriptPage") && prisma.answerScriptPage?.findMany) {
+    await deleteStoredKeys(
+      await prisma.answerScriptPage.findMany({ where: { tenantId: schoolId }, select: { storageKey: true } })
+    );
+  }
+  if (wanted.has("answerScriptPaperFile") && prisma.answerScriptPaperFile?.findMany) {
+    await deleteStoredKeys(
+      await prisma.answerScriptPaperFile.findMany({ where: { tenantId: schoolId }, select: { storageKey: true } })
+    );
+  }
+  if (wanted.has("student") && prisma.student?.findMany) {
+    await deleteStoredKeys(
+      await prisma.student.findMany({
+        where: { tenantId: schoolId, photoStorageKey: { not: null } },
+        select: { photoStorageKey: true },
+      })
+    );
+  }
+}
+
 async function deleteModel(model, schoolId) {
   const client = prisma[model];
   if (!client?.deleteMany) return 0;
@@ -346,6 +380,7 @@ export async function deleteSchoolData(schoolId, options = {}) {
     let totalRows = 0;
 
     await runWithTenant(schoolId, async () => {
+      await deleteTenantBlobFiles(schoolId, models);
       for (const model of models) {
         const count = await deleteModel(model, schoolId);
         deleted[model] = count;

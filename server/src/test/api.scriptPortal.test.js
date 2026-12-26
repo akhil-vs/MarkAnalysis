@@ -132,4 +132,60 @@ describe("API pupil answer-script upload", { skip: hasDb ? false : "DATABASE_URL
     assert.equal((await pupilApi(session, `/pages/${pageId}`, { method: "DELETE" })).status, 200);
     assert.equal(await pages(), 1);
   });
+
+  it("stops a closed, revoked, or replaced link, including a session that is already open", async () => {
+    const admissionNo = `${school.tag}-3`;
+    const pupil = await school.makePupil(cls, { admissionNo });
+    const session = (await signIn(pupil, { admissionNo })).json.token;
+    assert.equal((await addPhoto(session)).status, 201);
+
+    await school.inTenant(() =>
+      prisma.examPaperSchedule.updateMany({
+        where: { examId: exam.id },
+        data: { paperDate: new Date(Date.now() - 5 * DAY) },
+      })
+    );
+    const meta = await school.server.request("/api/script-portal/meta", { method: "POST", body: { token } });
+    assert.equal(meta.json.state, "closed");
+    assert.equal((await signIn(pupil, { admissionNo })).status, 403);
+    assert.equal((await pupilApi(session, "/me")).status, 403);
+    assert.equal((await addPhoto(session)).status, 403);
+
+    await school.inTenant(() =>
+      prisma.examPaperSchedule.updateMany({
+        where: { examId: exam.id, subjectId: subject.id },
+        data: { paperDate: new Date(Date.now() - 2 * DAY) },
+      })
+    );
+    await school.inTenant(() =>
+      prisma.examPaperSchedule.updateMany({
+        where: { examId: exam.id, subjectId: { not: subject.id } },
+        data: { paperDate: new Date(Date.now() + 3 * DAY) },
+      })
+    );
+    const fresh = (await signIn(pupil, { admissionNo })).json.token;
+    assert.equal((await school.as(school.principal, `/api/answer-scripts/windows/${exam.id}/revoke`, { method: "POST", body: {} })).status, 200);
+    assert.equal((await pupilApi(fresh, "/me")).status, 403);
+    assert.equal((await addPhoto(fresh)).status, 403);
+
+    await school.as(school.principal, `/api/answer-scripts/windows/${exam.id}/revoke`, {
+      method: "POST",
+      body: { revoked: false },
+    });
+    const beforeRotate = (await signIn(pupil, { admissionNo })).json.token;
+    const rotated = await school.as(school.principal, `/api/answer-scripts/windows/${exam.id}/rotate-link`, {
+      method: "POST",
+      body: {},
+    });
+    assert.equal(rotated.status, 200, rotated.text);
+    assert.equal((await pupilApi(beforeRotate, "/me")).status, 401);
+  });
+
+  it("keeps a platform admin out of a school's answer scripts", async () => {
+    const { loginAs } = await import("./httpHarness.js");
+    const admin = await loginAs(school.server, { email: "admin@platform.edu" });
+    assert.equal(admin.status, 200, admin.text);
+    const res = await school.server.request(`/api/answer-scripts?examId=${exam.id}`, { jar: admin.jar });
+    assert.equal(res.status, 403);
+  });
 });

@@ -508,7 +508,10 @@ export default function AnswerScripts() {
             </ul>
           )}
           <div className="flex flex-wrap gap-2">
-            <button className="btn-accent" disabled={busy}>
+            <button
+              className="btn-accent"
+              disabled={busy || !overview.hasTimetable || Boolean(overview.cannotSignIn?.length)}
+            >
               <BusyLabel busy={busy} idle={overview.window?.id ? "Update from timetable" : "Share student link"} busyText="Saving…" />
             </button>
             <button className="btn-ghost" type="button" onClick={rotateLink} disabled={!overview.window?.id}>
@@ -532,24 +535,35 @@ export default function AnswerScripts() {
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-medium">Subjects</h2>
             {!!overview.sections?.length && (
-              <div className="flex flex-wrap gap-2">
-                {overview.sections.map((section) => (
-                  <button key={section.id} className="btn-ghost text-sm" type="button" onClick={() => exportClass(section.id)}>
-                    Class mark list {section.className}
-                    {section.section}
-                  </button>
-                ))}
-              </div>
+              <label className="text-sm">
+                Class mark list
+                <select
+                  className="field mt-1"
+                  defaultValue=""
+                  onChange={(event) => {
+                    if (event.target.value) exportClass(event.target.value);
+                    event.target.value = "";
+                  }}
+                >
+                  <option value="">Choose a class</option>
+                  {overview.sections.map((section) => (
+                    <option key={section.id} value={section.id}>
+                      {section.className}
+                      {section.section}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
           </div>
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[36rem] text-left text-sm">
             <thead>
               <tr className="text-ink-700/80">
                 <th className="py-2 pr-3">Subject</th>
                 <th className="py-2 pr-3">Guide</th>
                 <th className="py-2 pr-3">Uploaded</th>
                 <th className="py-2 pr-3">Marked</th>
-                <th className="py-2">Unassigned</th>
+                <th className="whitespace-nowrap py-2">Unassigned</th>
               </tr>
             </thead>
             <tbody>

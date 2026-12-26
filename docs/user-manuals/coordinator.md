@@ -158,25 +158,31 @@ When enabled on the school (and granted in Role access):
 
 ---
 
-## 6. Parent portal links
+## 6. Answer scripts
+
+From **Answer scripts**, set the paper timetable first, then **Share student link**. Students sign in with class, section, roll number, and an admission number or date of birth. They can upload only the subject on the timetable. Closing or replacing the link stops existing upload sessions. Upload the question paper, confirm the questions, then teachers mark each script and copy the total to the register. Submitted or approved register marks stay locked.
+
+---
+
+## 7. Parent portal links
 
 Issue portal links for a student and exam so parents can view **approved** marks at `/portal`.
 
 ---
 
-## 7. Notify teachers
+## 8. Notify teachers
 
 Available from Exam queue / Mark progress, consolidated lists, exam records, staff, and the dashboard upload queue. Teachers receive in-app notices (bell + dashboard) with links into the register.
 
 ---
 
-## 8. Your profile
+## 9. Your profile
 
 **Account → Profile**: password, MFA, and contact details for your staff account.
 
 ---
 
-## 9. Typical co-ordinator checklist (per exam)
+## 10. Typical co-ordinator checklist (per exam)
 
 1. Confirm classes, subjects (entry max, practical max, electives), students, photos, **Classes in this exam**, and paper dates in **Records**.
 2. Set and **lock** consolidation max marks.
@@ -190,7 +196,7 @@ Available from Exam queue / Mark progress, consolidated lists, exam records, sta
 
 ---
 
-## 10. Co-ordinator vs principal
+## 11. Co-ordinator vs principal
 
 | You can | Principal only |
 |---|---|

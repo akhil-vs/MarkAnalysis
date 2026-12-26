@@ -1,5 +1,5 @@
 import { AUDIT_SENTINEL, auditValueFor, parseMarkInput } from "./markCodes.js";
-import { mutateBlockFromAccess } from "./markAccess.js";
+import { isLockedMarkStatus, mutateBlockFromAccess } from "./markAccess.js";
 import { studentTakesSubject } from "./electiveEnrollment.js";
 import { groupBy } from "./stats.js";
 import { subjectHasPractical } from "./subjectMarks.js";
@@ -97,6 +97,17 @@ export function planMarkMutations({
     }
 
     const existing = markMap.get(`${studentId}:${subjectId}`) || null;
+
+    // Leadership saves skip the teacher access map. Locked cells still go through Moderate.
+    if (!accessByRegister && isLockedMarkStatus(existing?.status)) {
+      plans.push({
+        type: "error",
+        studentId,
+        subjectId,
+        error: "Submitted or approved marks can only change through Moderate, with a reason.",
+      });
+      continue;
+    }
 
     if (accessByRegister) {
       const access = accessByRegister.get(`${student.classSectionId}:${subjectId}`);

@@ -3,11 +3,14 @@ import multer from "multer";
 import ExcelJS from "exceljs";
 import { prisma } from "../lib/prisma.js";
 import { auth, requireFeature } from "../middleware/auth.js";
+import { rateLimit } from "../lib/rateLimit.js";
+import { requireSchoolTenant } from "../lib/tenant.js";
 import { ensureAnswerScriptsSchema } from "../lib/ensureSchema.js";
 import { hashPortalToken, mintPortalToken } from "../lib/portalToken.js";
 import { deleteBlob, putBlob } from "../lib/blobStore.js";
 import { logActivity } from "../lib/activityAudit.js";
-import { applyMarkPlans, parseMarkEntry, writePlan } from "../lib/markSave.js";
+import { parseMarkEntry, writeMarkPlans, writePlan } from "../lib/markSave.js";
+import { auditValueFor } from "../lib/markCodes.js";
 import { contentDispositionAttachment } from "../lib/downloadName.js";
 import { studentTakesSubject } from "../lib/electiveEnrollment.js";
 import {
@@ -40,6 +43,7 @@ import {
   readStoredBlob,
   studentsForSubject,
   visibleStudents,
+  canOpenAnswerScriptPage,
 } from "../lib/answerScriptExam.js";
 
 export const answerScriptsRouter = Router();
@@ -49,7 +53,14 @@ const upload = multer({
   limits: { fileSize: MAX_IMAGE_BYTES, files: 8 },
 });
 
-answerScriptsRouter.use(auth, requireFeature("answerScripts"), async (_req, _res, next) => {
+const scriptWriteLimit = rateLimit({
+  name: "answer-script-write",
+  windowMs: 15 * 60 * 1000,
+  max: 80,
+  message: "Too many answer-script writes. Try again in a few minutes.",
+});
+
+answerScriptsRouter.use(auth, requireSchoolTenant, requireFeature("answerScripts"), async (_req, _res, next) => {
   try {
     await ensureAnswerScriptsSchema();
     next();
@@ -116,6 +127,7 @@ answerScriptsRouter.get("/", async (req, res) => {
     window: windowPayload(bundle.window, null),
     portal: publicWindow(bundle),
     timeZone: bundle.timeZone,
+    hasTimetable: bundle.schedules.length > 0,
     timetable: timetableStatusForClasses(
       bundle.schedules,
       bundle.sections.map((section) => section.className)
@@ -146,6 +158,12 @@ answerScriptsRouter.post("/windows", async (req, res) => {
   if (!bundle) return;
   const parsed = examTimetableBounds(bundle.schedules);
   if (parsed.error) return res.status(400).json({ error: parsed.error });
+  const missingIdentity = bundle.students.filter((student) => !hasSecondIdentifier(student));
+  if (missingIdentity.length) {
+    return res.status(400).json({
+      error: `${missingIdentity.length} student${missingIdentity.length === 1 ? "" : "s"} cannot sign in yet. Add an admission number or a date of birth before sharing the link.`,
+    });
+  }
   let token = null;
   let row = bundle.window;
   if (!row) {
@@ -251,7 +269,7 @@ async function lockedPaper(paperId) {
   return schemeIsLocked(count);
 }
 
-answerScriptsRouter.post("/papers/:subjectId/files", upload.array("files", 8), async (req, res) => {
+answerScriptsRouter.post("/papers/:subjectId/files", scriptWriteLimit, upload.array("files", 8), async (req, res) => {
   if (!isScheduler(req.user)) return denyScheduler(res);
   const bundle = await bundleOr404(req.body?.examId, res);
   if (!bundle) return;
@@ -340,7 +358,7 @@ answerScriptsRouter.get("/paper-files/:fileId", async (req, res) => {
   res.send(bytes);
 });
 
-answerScriptsRouter.post("/papers/:subjectId/read", async (req, res) => {
+answerScriptsRouter.post("/papers/:subjectId/read", scriptWriteLimit, async (req, res) => {
   if (!isScheduler(req.user)) return denyScheduler(res);
   const privacy = parsePrivacySettings((await getSchoolProfile())?.privacySettings);
   if (!privacy.questionPaperAi) {
@@ -414,27 +432,29 @@ answerScriptsRouter.post("/papers/:subjectId/read", async (req, res) => {
 });
 
 async function replaceQuestions(paperId, questions) {
-  const existing = await prisma.answerScriptQuestion.findMany({
-    where: { paperId },
-    select: { id: true },
-  });
-  if (existing.length) {
-    await prisma.answerScriptMark.deleteMany({
-      where: { questionId: { in: existing.map((question) => question.id) } },
+  await prisma.$transaction(async (tx) => {
+    const existing = await tx.answerScriptQuestion.findMany({
+      where: { paperId },
+      select: { id: true },
     });
-    await prisma.answerScriptQuestion.deleteMany({ where: { paperId } });
-  }
-  if (!questions.length) return;
-  await prisma.answerScriptQuestion.createMany({
-    data: questions.map((question) => ({
-      paperId,
-      label: question.label,
-      prompt: question.prompt,
-      maxMarks: question.maxMarks,
-      expectedAnswer: question.expectedAnswer,
-      markingPoints: question.markingPoints,
-      sortOrder: question.sortOrder,
-    })),
+    if (existing.length) {
+      await tx.answerScriptMark.deleteMany({
+        where: { questionId: { in: existing.map((question) => question.id) } },
+      });
+      await tx.answerScriptQuestion.deleteMany({ where: { paperId } });
+    }
+    if (!questions.length) return;
+    await tx.answerScriptQuestion.createMany({
+      data: questions.map((question) => ({
+        paperId,
+        label: question.label,
+        prompt: question.prompt,
+        maxMarks: question.maxMarks,
+        expectedAnswer: question.expectedAnswer,
+        markingPoints: question.markingPoints,
+        sortOrder: question.sortOrder,
+      })),
+    });
   });
 }
 
@@ -645,10 +665,9 @@ answerScriptsRouter.get("/pages/:pageId", async (req, res) => {
     select: { examId: true, studentId: true, subjectId: true },
   });
   if (!script) return res.status(404).json({ error: "Answer script not found." });
-  const bundle = await loadAnswerScriptExam(script.examId);
-  const subject = bundle?.subjectsById.get(script.subjectId);
-  const allowed = subject && visibleStudents(bundle, subject, req.user).some((row) => row.id === script.studentId);
-  if (!allowed) return res.status(403).json({ error: "You cannot open this page." });
+  if (!(await canOpenAnswerScriptPage(req.user, script))) {
+    return res.status(403).json({ error: "You cannot open this page." });
+  }
   const bytes = await readStoredBlob(page);
   if (!bytes) return res.status(404).json({ error: "This page file is missing." });
   res.setHeader("Content-Type", page.mimeType || "image/jpeg");
@@ -657,7 +676,7 @@ answerScriptsRouter.get("/pages/:pageId", async (req, res) => {
   res.send(bytes);
 });
 
-answerScriptsRouter.put("/scripts/:scriptId/marks", async (req, res) => {
+answerScriptsRouter.put("/scripts/:scriptId/marks", scriptWriteLimit, async (req, res) => {
   const script = await prisma.answerScript.findUnique({ where: { id: req.params.scriptId } });
   if (!script) return res.status(404).json({ error: "Answer script not found." });
   const bundle = await loadAnswerScriptExam(script.examId);
@@ -686,37 +705,39 @@ answerScriptsRouter.put("/scripts/:scriptId/marks", async (req, res) => {
   const questions = bundle.questionsByPaper.get(paper.id) || [];
   const parsed = normalizeAwards(questions, req.body?.awards);
   if (parsed.error) return res.status(400).json({ error: parsed.error });
-  for (const award of parsed.awards) {
-    const existing = await prisma.answerScriptMark.findFirst({
-      where: { scriptId: script.id, questionId: award.questionId },
-      select: { id: true },
-    });
-    if (existing) {
-      await prisma.answerScriptMark.update({
-        where: { id: existing.id },
-        data: {
-          marksObtained: award.marksObtained,
-          validation: award.validation,
-          note: award.note,
-          markedById: req.user.userId,
-        },
+  await prisma.$transaction(async (tx) => {
+    for (const award of parsed.awards) {
+      const existing = await tx.answerScriptMark.findFirst({
+        where: { scriptId: script.id, questionId: award.questionId },
+        select: { id: true },
       });
-    } else if (award.marksObtained != null || award.validation || award.note) {
-      await prisma.answerScriptMark.create({
-        data: {
-          scriptId: script.id,
-          questionId: award.questionId,
-          marksObtained: award.marksObtained,
-          validation: award.validation,
-          note: award.note,
-          markedById: req.user.userId,
-        },
-      });
+      if (existing) {
+        await tx.answerScriptMark.update({
+          where: { id: existing.id },
+          data: {
+            marksObtained: award.marksObtained,
+            validation: award.validation,
+            note: award.note,
+            markedById: req.user.userId,
+          },
+        });
+      } else if (award.marksObtained != null || award.validation || award.note) {
+        await tx.answerScriptMark.create({
+          data: {
+            scriptId: script.id,
+            questionId: award.questionId,
+            marksObtained: award.marksObtained,
+            validation: award.validation,
+            note: award.note,
+            markedById: req.user.userId,
+          },
+        });
+      }
     }
-  }
-  await prisma.answerScript.update({
-    where: { id: script.id },
-    data: { status: parsed.complete ? "MARKED" : "UPLOADED" },
+    await tx.answerScript.update({
+      where: { id: script.id },
+      data: { status: parsed.complete ? "MARKED" : "UPLOADED" },
+    });
   });
   await logActivity({
     actorId: req.user.userId,
@@ -735,32 +756,66 @@ async function copyScriptToRegister(bundle, script, student, subject, userId) {
     select: { questionId: true, marksObtained: true },
   });
   const total = scriptTotal(questions, awards);
-  const existing = await prisma.mark.findFirst({
-    where: { studentId: student.id, subjectId: subject.id, examId: bundle.exam.id },
-  });
-  const planned = planRegisterCopy({
-    total,
-    subjectMax: subject.maxMarks,
-    existingStatus: existing?.status || null,
-  });
-  if (planned.error) return { name: student.name, error: planned.error };
-  const changed = existing?.marksObtained !== planned.marksObtained || existing?.outcome !== "SCORED";
-  if (changed) {
-    const parsed = parseMarkEntry(subject, existing, { marksObtained: planned.marksObtained });
-    if (parsed.error) return { name: student.name, error: parsed.error };
-    await applyMarkPlans(prisma, {
-      examId: bundle.exam.id,
-      userId,
-      plans: [writePlan(student.id, subject.id, existing, parsed)],
-      status: existing?.status || "DRAFT",
-      reason: "Copied from the marked answer script",
-      keepAuthor: true,
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.mark.findFirst({
+      where: { studentId: student.id, subjectId: subject.id, examId: bundle.exam.id },
     });
-  }
-  return { name: student.name, marksObtained: planned.marksObtained };
+    const planned = planRegisterCopy({
+      total,
+      subjectMax: subject.maxMarks,
+      existingStatus: existing?.status || null,
+    });
+    if (planned.error) return { name: student.name, error: planned.error };
+    const changed = existing?.marksObtained !== planned.marksObtained || existing?.outcome !== "SCORED";
+    if (changed) {
+      const parsed = parseMarkEntry(subject, existing, { marksObtained: planned.marksObtained });
+      if (parsed.error) return { name: student.name, error: parsed.error };
+      if (existing) {
+        const written = await tx.mark.updateMany({
+          where: { id: existing.id, status: { in: ["DRAFT"] } },
+          data: {
+            marksObtained: parsed.marksObtained,
+            practicalMarks: parsed.practicalMarks ?? null,
+            outcome: parsed.outcome,
+            status: "DRAFT",
+          },
+        });
+        if (written.count !== 1) {
+          return {
+            name: student.name,
+            error: "This mark is already submitted or approved on the register, so it was not overwritten.",
+          };
+        }
+        await tx.markAudit.create({
+          data: {
+            markId: existing.id,
+            studentId: student.id,
+            subjectId: subject.id,
+            examId: bundle.exam.id,
+            changedById: userId,
+            oldValue: auditValueFor(existing.outcome, existing.marksObtained),
+            oldPractical: existing.practicalMarks ?? null,
+            newValue: auditValueFor(parsed.outcome, parsed.marksObtained),
+            newPractical: parsed.practicalMarks ?? null,
+            reason: "Copied from the marked answer script",
+          },
+        });
+      } else {
+        await writeMarkPlans(tx, {
+          examId: bundle.exam.id,
+          userId,
+          plans: [writePlan(student.id, subject.id, null, parsed)],
+          status: "DRAFT",
+          reason: "Copied from the marked answer script",
+          keepAuthor: true,
+        });
+      }
+    }
+    return { name: student.name, marksObtained: planned.marksObtained };
+  });
 }
 
-answerScriptsRouter.post("/scripts/:scriptId/copy-to-register", async (req, res) => {
+answerScriptsRouter.post("/scripts/:scriptId/copy-to-register", scriptWriteLimit, async (req, res) => {
   const script = await prisma.answerScript.findUnique({ where: { id: req.params.scriptId } });
   if (!script) return res.status(404).json({ error: "Answer script not found." });
   const bundle = await loadAnswerScriptExam(script.examId);
@@ -783,7 +838,7 @@ answerScriptsRouter.post("/scripts/:scriptId/copy-to-register", async (req, res)
   res.json({ ok: true, marksObtained: result.marksObtained });
 });
 
-answerScriptsRouter.post("/papers/:subjectId/copy-to-register", async (req, res) => {
+answerScriptsRouter.post("/papers/:subjectId/copy-to-register", scriptWriteLimit, async (req, res) => {
   const bundle = await bundleOr404(req.body?.examId, res);
   if (!bundle) return;
   const subject = bundle.subjectsById.get(req.params.subjectId);

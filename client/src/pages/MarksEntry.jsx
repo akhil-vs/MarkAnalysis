@@ -77,7 +77,7 @@ function ModerateReasonModal({ count, onClose, onConfirm, busy }) {
   }
 
   return (
-    <div className="fixed inset-0 z-20 flex items-end justify-center bg-ink-950/40 p-0 sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-[300] flex items-end justify-center bg-ink-950/40 p-0 pb-16 sm:items-center sm:p-4 lg:pb-4">
       <form
         className="card safe-pb w-full max-w-md space-y-3 rounded-b-none p-5 sm:rounded-xl"
         onSubmit={submit}
@@ -643,17 +643,13 @@ export default function MarksEntry() {
     }
     if (touchingLocked) {
       if (leadership) {
-        if (
-          !(await confirm({
-            title: "Save over locked marks?",
-            message:
-              "Some cells are already submitted or approved. Saving as draft unlocks them. Prefer Moderate with reason to keep approved status and record why the mark changed.",
-            confirmLabel: "Save as draft",
-            tone: "danger",
-          }))
-        ) {
-          return { ok: false, cancelled: true };
-        }
+        await confirm({
+          title: "Use Moderate for locked marks",
+          message:
+            "Submitted or approved marks can only change through Moderate, with a reason. Saving will not rewrite those cells.",
+          confirmLabel: "OK",
+        });
+        return { ok: false, cancelled: true };
       } else if (
         !(await confirm({
           title: "Save over submitted marks?",

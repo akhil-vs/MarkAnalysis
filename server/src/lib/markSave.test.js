@@ -99,6 +99,17 @@ describe("planMarkMutations", () => {
     assert.equal(plans[2].error, EDIT_LOCKED_BLOCKED);
   });
 
+  it("refuses a leadership save that would rewrite a locked mark", () => {
+    const plans = planMarkMutations({
+      entries: normalizeMarkEntries([{ studentId: "s2", subjectId: "math", marksObtained: "11" }]),
+      studentMap,
+      subjectMap,
+      markMap,
+    });
+    assert.equal(plans[0].type, "error");
+    assert.match(plans[0].error, /Moderate/);
+  });
+
   it("plans delete when clearing a draft cell", () => {
     const plans = planMarkMutations({
       entries: normalizeMarkEntries([
