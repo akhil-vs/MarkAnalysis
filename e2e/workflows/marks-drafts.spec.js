@@ -23,7 +23,32 @@ test.describe("Unsaved marks", () => {
   }
   async function save(page) {
     await page.getByRole("button", { name: /^Save progress/ }).first().click();
-    await page.getByRole("button", { name: "Save as draft" }).click();
+  }
+  /**
+   * 9-A Biology is approved by the launch-flow test that runs first.
+   * 9-B Final Exam Biology stays empty in the seed, so a coordinator can still save a draft.
+   */
+  async function typeOpenDraft(page) {
+    await goRoute(page, ROUTES.marks);
+    const classSelect = page.locator("main label", { hasText: /^Class/ }).locator("select");
+    const examSelect = page.locator("main label", { hasText: /^Exam/ }).locator("select").last();
+    const subjectSelect = page.locator("main label", { hasText: /^Subject/ }).locator("select");
+    await expect(classSelect).toBeEnabled();
+    const finalExam = examSelect.locator("option", { hasText: "Final Exam · 2025-26" });
+    await examSelect.selectOption(await finalExam.getAttribute("value"));
+    await classSelect.selectOption({ label: "9-B" });
+    await expect(classSelect.locator("option:checked")).toHaveText("9-B");
+    await expect(subjectSelect.locator("option", { hasText: /^Biology$/ })).toHaveCount(1);
+    await subjectSelect.selectOption({ label: "Biology" });
+    await expect(page.getByText(/9-B · Final Exam · 2025-26 · Biology/)).toBeVisible();
+    const cell = page.locator('main input[inputmode="decimal"]:enabled').first();
+    await expect(cell).toBeVisible();
+    const label = await cell.getAttribute("aria-label");
+    const saved = await cell.inputValue();
+    const typed = saved === "41" ? "42" : "41";
+    await cell.fill(typed);
+    const again = page.getByLabel(label, { exact: true }).first();
+    return { again, saved, typed };
   }
   const leaveDialog = (page) => page.getByRole("dialog").or(page.getByRole("alertdialog")).first();
 
@@ -58,7 +83,7 @@ test.describe("Unsaved marks", () => {
   });
 
   test("survive a busy server and signing in again", async ({ page, context }) => {
-    const { again, typed } = await typeMark(page);
+    const { again, typed } = await typeOpenDraft(page);
     const expired = (route) => route.fulfill({ status: 401, json: { error: "Session expired" } });
 
     await page.route("**/api/marks", expired);
