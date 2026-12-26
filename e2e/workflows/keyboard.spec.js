@@ -1,17 +1,16 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { test, expect } from "@playwright/test";
 
-async function signIn(page, email) {
-  await page.goto("/login");
-  await page.locator('input[type="email"]').fill(email);
-  await page.locator('input[type="password"]').fill("password123");
-  await page.getByRole("button", { name: /^sign in$/i }).click();
-  await page.waitForURL((url) => url.pathname === "/");
-}
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 test.describe("Keyboard access", () => {
+  test.use({ storageState: path.join(__dirname, "../.auth/principal.json") });
+
   test("skip link moves focus to the main content", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await signIn(page, "principal@school.edu");
+    await page.goto("/");
+    await expect(page.locator("main")).toBeVisible();
     const skip = page.getByRole("link", { name: "Skip to main content" });
     await expect(skip).toBeAttached();
     await page.evaluate(() => {
@@ -25,7 +24,8 @@ test.describe("Keyboard access", () => {
 
   test("mobile menu traps focus and returns it to the menu button", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await signIn(page, "principal@school.edu");
+    await page.goto("/");
+    await expect(page.locator("main")).toBeVisible();
     const menu = page.getByRole("button", { name: "Open menu" });
     await menu.click();
     const close = page.locator("aside").getByRole("button", { name: "Close menu", exact: true });
@@ -48,7 +48,8 @@ test.describe("Keyboard access", () => {
 
   test("the mark register scroll area can be focused", async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 900 });
-    await signIn(page, "principal@school.edu");
+    await page.goto("/");
+    await expect(page.locator("main")).toBeVisible();
     await page.goto("/marks");
     const subject = page.getByLabel("Subject");
     await expect(subject).toBeVisible();
