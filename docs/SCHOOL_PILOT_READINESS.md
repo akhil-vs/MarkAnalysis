@@ -82,6 +82,10 @@ Operators must complete [SECURITY.md](../SECURITY.md) and:
 
 Approach via `docs/pitch/` (outreach + leave-behind). Full email-first GTM: [`marketing/email-gtm-plan.md`](./marketing/email-gtm-plan.md).
 
+## Launch interface decision
+
+The first pilot schools use the current light interface in English. Dark mode and languages other than English are not required for this launch. Add either one only when a launch school asks for it.
+
 ## Intentionally deferred for v1 pilots
 
 - Billing / entitlements enforcement
