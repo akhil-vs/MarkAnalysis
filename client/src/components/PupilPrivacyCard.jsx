@@ -11,6 +11,7 @@ export default function PupilPrivacyCard() {
   const [retentionYears, setRetentionYears] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [acknowledgedAt, setAcknowledgedAt] = useState(null);
+  const [questionPaperAi, setQuestionPaperAi] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -22,6 +23,7 @@ export default function PupilPrivacyCard() {
         setRetentionYears(privacy.retentionYears ?? "");
         setContactEmail(privacy.contactEmail || "");
         setAcknowledgedAt(privacy.processingAcknowledgedAt || null);
+        setQuestionPaperAi(privacy.questionPaperAi === true);
       })
       .catch((err) => {
         if (!cancelled) toast.error(err.message || "Could not load privacy settings");
@@ -43,10 +45,12 @@ export default function PupilPrivacyCard() {
           retentionYears: retentionYears === "" ? null : Number(retentionYears),
           contactEmail,
           acknowledgeProcessing: true,
+          questionPaperAi,
         },
       });
       const privacy = school?.privacy || {};
       setAcknowledgedAt(privacy.processingAcknowledgedAt || null);
+      setQuestionPaperAi(privacy.questionPaperAi === true);
       toast.success("Privacy settings saved.");
     } catch (err) {
       toast.error(err.message || "Could not save privacy settings");
@@ -87,6 +91,16 @@ export default function PupilPrivacyCard() {
           value={retentionYears}
           onChange={(event) => setRetentionYears(event.target.value)}
         />
+      </label>
+      <label className="flex items-start gap-3 text-sm">
+        <input
+          type="checkbox"
+          checked={questionPaperAi}
+          onChange={(event) => setQuestionPaperAi(event.target.checked)}
+        />
+        <span>
+          Send question papers to OpenAI to draft the question list. Off until the school turns it on.
+        </span>
       </label>
       <label className="block text-sm">
         <span className="mb-1 block">Privacy contact email</span>

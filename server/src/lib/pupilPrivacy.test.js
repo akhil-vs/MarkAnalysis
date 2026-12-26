@@ -13,8 +13,11 @@ describe("parsePrivacySettings", () => {
       retentionYears: null,
       contactEmail: null,
       processingAcknowledgedAt: null,
+      questionPaperAi: false,
     });
     assert.equal(parsePrivacySettings({ retentionYears: 7, contactEmail: "dpo@school.edu" }).retentionYears, 7);
+    assert.equal(parsePrivacySettings({}).questionPaperAi, false);
+    assert.equal(parsePrivacySettings({ questionPaperAi: true }).questionPaperAi, true);
   });
 });
 
@@ -27,6 +30,9 @@ describe("parsePrivacyPatch", () => {
     assert.equal(ok.settings.contactEmail, "dpo@school.edu");
     const bad = parsePrivacyPatch({ retentionYears: 40 }, null, now);
     assert.match(bad.error, /1–15/);
+    const opted = parsePrivacyPatch({ questionPaperAi: true }, null, now);
+    assert.equal(opted.settings.questionPaperAi, true);
+    assert.equal(parsePrivacyPatch({ retentionYears: 2 }, opted.settings, now).settings.questionPaperAi, true);
   });
 });
 

@@ -12,6 +12,10 @@ const SECTIONS = [
     body: "Access is role-scoped. Teachers see assigned registers; leadership sees school-wide views; parent portal holders see only approved marks for linked students. Every portal link expires within 90 days. Passwords are stored as bcrypt hashes only.",
   },
   {
+    title: "Question papers and OpenAI",
+    body: "A school can turn on question-paper reading. When it is on, the uploaded question paper is sent to OpenAI so staff can review a draft question list. It is off until the principal turns it on, and staff can still type the questions themselves.",
+  },
+  {
     title: "School control",
     body: "Each campus is a tenant. Principals approve staff, set the school profile and letterhead, erase an individual pupil, and can revoke parent portal links. A retention period erases left and transferred pupils after 31 March of their academic year plus that many years. Platform tools support campus offboarding and category deletes.",
   },

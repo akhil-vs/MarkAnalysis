@@ -29,6 +29,8 @@ import {
   windowState,
 } from "../lib/answerScripts.js";
 import { readQuestionPaper, sanitizeAiError, QuestionPaperReadError } from "../lib/questionPaperAi.js";
+import { getSchoolProfile } from "../lib/school.js";
+import { parsePrivacySettings } from "../lib/pupilPrivacy.js";
 import {
   ensurePaperRecord,
   loadAnswerScriptExam,
@@ -340,6 +342,12 @@ answerScriptsRouter.get("/paper-files/:fileId", async (req, res) => {
 
 answerScriptsRouter.post("/papers/:subjectId/read", async (req, res) => {
   if (!isScheduler(req.user)) return denyScheduler(res);
+  const privacy = parsePrivacySettings((await getSchoolProfile())?.privacySettings);
+  if (!privacy.questionPaperAi) {
+    return res.status(403).json({
+      error: "This school has not turned on question-paper reading. Enter the questions yourself, or ask the principal to turn it on.",
+    });
+  }
   const bundle = await bundleOr404(req.body?.examId, res);
   if (!bundle) return;
   const subject = bundle.subjectsById.get(req.params.subjectId);
