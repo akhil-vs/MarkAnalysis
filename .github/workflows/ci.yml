@@ -91,10 +91,15 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: server/package-lock.json
-      - name: Prepare database and run API tests
+      - name: Migrate an empty database and check health
         working-directory: server
         run: |
           npm ci
+          npx prisma contract emit
+          npm run db:check-migrate
+      - name: Prepare database and run API tests
+        working-directory: server
+        run: |
           SEED=1 npm run db:prepare
           npm run test:api
       - name: Prove pg_dump restore

@@ -1630,11 +1630,14 @@ const TEACHER_LEAVE_CHECKSUM = "teacher-leave-substitutes-catchup-v2";
 const MARK_ACCESS_KIND_UNIQUE_MIGRATION = "20260923101000_mark_access_kind_unique";
 const MARK_ACCESS_KIND_UNIQUE_CHECKSUM = "mark-access-kind-unique-v1";
 
+/** Postgres cuts names at 63 characters, so this is also the name of the older rule without `kind`. */
+const MARK_ACCESS_KIND_CONSTRAINT = "MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI";
 const MARK_ACCESS_KIND_UNIQUE_STATEMENTS = [
+  `ALTER TABLE "MarkEntryAccessRequest" DROP CONSTRAINT IF EXISTS "${MARK_ACCESS_KIND_CONSTRAINT}"`,
   `DROP INDEX IF EXISTS "MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_key"`,
-  `ALTER TABLE "MarkEntryAccessRequest" DROP CONSTRAINT IF EXISTS "MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectId_key"`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS "MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_kind_key"
-    ON "MarkEntryAccessRequest"("examId", "teacherId", "classSectionId", "subjectId", "kind")`,
+  `DROP INDEX IF EXISTS "MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_kin"`,
+  `ALTER TABLE "MarkEntryAccessRequest" ADD CONSTRAINT "${MARK_ACCESS_KIND_CONSTRAINT}"
+    UNIQUE ("examId", "teacherId", "classSectionId", "subjectId", "kind")`,
 ];
 
 /** Allow LATE_ENTRY and EDIT requests for the same register to coexist. */
@@ -1644,7 +1647,11 @@ export async function ensureMarkAccessKindUnique() {
     await recordMigration(MARK_ACCESS_KIND_UNIQUE_MIGRATION, MARK_ACCESS_KIND_UNIQUE_CHECKSUM);
     return;
   }
-  await applyStatements(MARK_ACCESS_KIND_UNIQUE_STATEMENTS);
+  const [rule] = await prisma.$queryRaw`
+    SELECT cardinality(conkey) AS "columns" FROM pg_constraint
+    WHERE conrelid = '"MarkEntryAccessRequest"'::regclass AND conname = ${MARK_ACCESS_KIND_CONSTRAINT}
+  `;
+  if (Number(rule?.columns) !== 5) await applyStatements(MARK_ACCESS_KIND_UNIQUE_STATEMENTS);
   await recordMigration(MARK_ACCESS_KIND_UNIQUE_MIGRATION, MARK_ACCESS_KIND_UNIQUE_CHECKSUM);
 }
 
@@ -1670,8 +1677,8 @@ const TEACHER_LEAVE_TABLE_STATEMENTS = [
     "reason" TEXT,
     "status" TEXT NOT NULL DEFAULT 'PENDING',
     "createdById" TEXT NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "TeacherLeave_pkey" PRIMARY KEY ("id")
   )`,
   `CREATE INDEX IF NOT EXISTS "TeacherLeave_tenant_teacher_status_idx"
@@ -1693,7 +1700,7 @@ const TEACHER_LEAVE_TABLE_STATEMENTS = [
     "sourceTimetableEntryId" TEXT,
     "assignedById" TEXT NOT NULL,
     "notes" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "TimetableSubstitution_pkey" PRIMARY KEY ("id")
   )`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "TimetableSub_slot_key"
@@ -1714,21 +1721,33 @@ const TEACHER_LEAVE_FK_STATEMENTS = [
   `ALTER TABLE "TeacherLeave" ADD CONSTRAINT "TeacherLeave_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
   `ALTER TABLE "TeacherLeave" ADD CONSTRAINT "TeacherLeave_teacherId_fkey" FOREIGN KEY ("teacherId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
   `ALTER TABLE "TeacherLeave" ADD CONSTRAINT "TeacherLeave_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_leaveId_fkey" FOREIGN KEY ("leaveId") REFERENCES "TeacherLeave"("id") ON DELETE SET NULL ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_periodId_fkey" FOREIGN KEY ("periodId") REFERENCES "Period"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_classSectionId_fkey" FOREIGN KEY ("classSectionId") REFERENCES "ClassSection"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_originalTeacherId_fkey" FOREIGN KEY ("originalTeacherId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_substituteTeacherId_fkey" FOREIGN KEY ("substituteTeacherId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
-  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSub_assignedById_fkey" FOREIGN KEY ("assignedById") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_tenantId_fkey" FOREIGN KEY ("tenantId") REFERENCES "School"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_leaveId_fkey" FOREIGN KEY ("leaveId") REFERENCES "TeacherLeave"("id") ON DELETE SET NULL ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_periodId_fkey" FOREIGN KEY ("periodId") REFERENCES "Period"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_classSectionId_fkey" FOREIGN KEY ("classSectionId") REFERENCES "ClassSection"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_subjectId_fkey" FOREIGN KEY ("subjectId") REFERENCES "Subject"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_originalTeacherId_fkey" FOREIGN KEY ("originalTeacherId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_substituteTeacherId_fkey" FOREIGN KEY ("substituteTeacherId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
+  `ALTER TABLE "TimetableSubstitution" ADD CONSTRAINT "TimetableSubstitution_assignedById_fkey" FOREIGN KEY ("assignedById") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE`,
 ];
+
+/** Earlier catch-ups shortened these names, which hid the keys from later changes to them. */
+async function renameSubstitutionKeys() {
+  const keys = await prisma.$queryRaw`
+    SELECT conname AS "name" FROM pg_constraint WHERE conname LIKE 'TimetableSub\\_%\\_fkey'
+  `;
+  for (const { name } of keys) {
+    const full = name.replace("TimetableSub_", "TimetableSubstitution_");
+    await applyStatements([`ALTER TABLE "TimetableSubstitution" RENAME CONSTRAINT "${name}" TO "${full}"`]);
+  }
+}
 
 /**
  * Teacher leave overlay + dated substitutions for timetable cover.
  * Safe to call repeatedly; used by timetable API and ensurePendingSchema.
  */
 export async function ensureTeacherLeaveSchema() {
+  await renameSubstitutionKeys();
   const hasLeave = await tableExists("TeacherLeave");
   const hasSub = await tableExists("TimetableSubstitution");
   if (hasLeave && hasSub) {

@@ -599,5 +599,138 @@
         ]
       }
     ]
+  },
+  {
+    "id": "unique.MarkEntryAccessRequest.MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI",
+    "label": "Add unique constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\" on \"MarkEntryAccessRequest\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "drop constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\"",
+        "sql": "ALTER TABLE \"public\".\"MarkEntryAccessRequest\" DROP CONSTRAINT IF EXISTS \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\""
+      },
+      {
+        "description": "drop index \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\""
+      },
+      {
+        "description": "drop index \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_key\""
+      },
+      {
+        "description": "drop index \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_kin\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"MarkEntryAccessRequest_examId_teacherId_classSectionId_subj_kin\""
+      },
+      {
+        "description": "add constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\"",
+        "sql": "ALTER TABLE \"public\".\"MarkEntryAccessRequest\" ADD CONSTRAINT \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\" UNIQUE (\"examId\", \"teacherId\", \"classSectionId\", \"subjectId\", \"kind\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI\" covers 5 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"MarkEntryAccessRequest\"'::regclass AND conname = 'MarkEntryAccessRequest_examId_teacherId_classSectionId_subjectI' AND contype = 'u' AND cardinality(conkey) = 5) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "alterType.TeacherLeave.createdAt",
+    "label": "Store \"TeacherLeave\".\"createdAt\" with a time zone",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "change the type of \"createdAt\"",
+        "sql": "ALTER TABLE \"public\".\"TeacherLeave\" ALTER COLUMN \"createdAt\" TYPE timestamptz USING \"createdAt\" AT TIME ZONE 'UTC'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify the type of \"createdAt\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'TeacherLeave' AND column_name = 'createdAt' AND data_type = 'timestamp with time zone' AND datetime_precision = 6) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "alterType.TeacherLeave.updatedAt",
+    "label": "Store \"TeacherLeave\".\"updatedAt\" with a time zone",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "change the type of \"updatedAt\"",
+        "sql": "ALTER TABLE \"public\".\"TeacherLeave\" ALTER COLUMN \"updatedAt\" TYPE timestamptz USING \"updatedAt\" AT TIME ZONE 'UTC'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify the type of \"updatedAt\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'TeacherLeave' AND column_name = 'updatedAt' AND data_type = 'timestamp with time zone' AND datetime_precision = 6) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "alterType.TimetableSubstitution.createdAt",
+    "label": "Store \"TimetableSubstitution\".\"createdAt\" with a time zone",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "change the type of \"createdAt\"",
+        "sql": "ALTER TABLE \"public\".\"TimetableSubstitution\" ALTER COLUMN \"createdAt\" TYPE timestamptz USING \"createdAt\" AT TIME ZONE 'UTC'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify the type of \"createdAt\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'TimetableSubstitution' AND column_name = 'createdAt' AND data_type = 'timestamp with time zone' AND datetime_precision = 6) AS \"result\""
+      }
+    ]
+  },
+  {
+    "id": "reorder.AuditAction",
+    "label": "Put the values of enum type \"AuditAction\" in the contract's order",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create the ordered type",
+        "sql": "CREATE TYPE \"public\".\"AuditAction_ordered\" AS ENUM ('MARK_CHANGED', 'MARK_DELETED', 'MARK_SUBMITTED', 'MARK_APPROVED', 'MARK_UNAPPROVED', 'MARK_MODERATED', 'ACCESS_REQUESTED', 'ACCESS_APPROVED', 'ACCESS_REJECTED', 'USER_CREATED', 'USER_STATUS_CHANGED', 'USER_ROLE_CHANGED', 'USER_PASSWORD_RESET', 'EXAM_CREATED', 'EXAM_UPDATED', 'EXAM_DELETED', 'SCHOOL_CREATED', 'SCHOOL_UPDATED', 'SCHOOL_STATUS_CHANGED', 'SCHOOL_DATA_DELETED', 'SCHOOL_DELETED', 'USER_UPDATED', 'USER_DELETED', 'USER_ASSIGNMENTS_TRANSFERRED', 'MFA_ENABLED', 'MFA_DISABLED', 'REPORT_CARD_PUBLISHED', 'REPORT_CARD_SIGNED_OFF', 'REVALUATION_REQUESTED', 'REVALUATION_REVIEWED', 'BOARD_PACK_CREATED', 'PARENT_NOTIFIED', 'BACKUP_CREATED', 'BACKUP_RESTORED', 'CPD_UPDATED', 'HALL_TICKET_CREATED', 'HALL_TICKET_UPDATED', 'HALL_TICKET_DELETED', 'TEACHER_LEAVE_CREATED', 'TEACHER_LEAVE_REQUESTED', 'TEACHER_LEAVE_APPROVED', 'TEACHER_LEAVE_REJECTED', 'TEACHER_LEAVE_CANCELLED', 'SUBSTITUTE_ASSIGNED', 'SUBSTITUTE_REMOVED', 'ANSWER_WINDOW_CREATED', 'ANSWER_WINDOW_UPDATED', 'ANSWER_WINDOW_REVOKED', 'ANSWER_SCHEME_CONFIRMED', 'ANSWER_SCRIPT_SUBMITTED', 'ANSWER_MARKS_SAVED')"
+      },
+      {
+        "description": "move \"ActivityAudit\".\"action\" to it",
+        "sql": "ALTER TABLE \"public\".\"ActivityAudit\" ALTER COLUMN \"action\" TYPE \"public\".\"AuditAction_ordered\" USING \"action\"::text::\"public\".\"AuditAction_ordered\""
+      },
+      {
+        "description": "drop the old type",
+        "sql": "DROP TYPE \"public\".\"AuditAction\""
+      },
+      {
+        "description": "take its name",
+        "sql": "ALTER TYPE \"public\".\"AuditAction_ordered\" RENAME TO \"AuditAction\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify the order",
+        "sql": "SELECT array_agg(enumlabel::text ORDER BY enumsortorder) = ARRAY['MARK_CHANGED', 'MARK_DELETED', 'MARK_SUBMITTED', 'MARK_APPROVED', 'MARK_UNAPPROVED', 'MARK_MODERATED', 'ACCESS_REQUESTED', 'ACCESS_APPROVED', 'ACCESS_REJECTED', 'USER_CREATED', 'USER_STATUS_CHANGED', 'USER_ROLE_CHANGED', 'USER_PASSWORD_RESET', 'EXAM_CREATED', 'EXAM_UPDATED', 'EXAM_DELETED', 'SCHOOL_CREATED', 'SCHOOL_UPDATED', 'SCHOOL_STATUS_CHANGED', 'SCHOOL_DATA_DELETED', 'SCHOOL_DELETED', 'USER_UPDATED', 'USER_DELETED', 'USER_ASSIGNMENTS_TRANSFERRED', 'MFA_ENABLED', 'MFA_DISABLED', 'REPORT_CARD_PUBLISHED', 'REPORT_CARD_SIGNED_OFF', 'REVALUATION_REQUESTED', 'REVALUATION_REVIEWED', 'BOARD_PACK_CREATED', 'PARENT_NOTIFIED', 'BACKUP_CREATED', 'BACKUP_RESTORED', 'CPD_UPDATED', 'HALL_TICKET_CREATED', 'HALL_TICKET_UPDATED', 'HALL_TICKET_DELETED', 'TEACHER_LEAVE_CREATED', 'TEACHER_LEAVE_REQUESTED', 'TEACHER_LEAVE_APPROVED', 'TEACHER_LEAVE_REJECTED', 'TEACHER_LEAVE_CANCELLED', 'SUBSTITUTE_ASSIGNED', 'SUBSTITUTE_REMOVED', 'ANSWER_WINDOW_CREATED', 'ANSWER_WINDOW_UPDATED', 'ANSWER_WINDOW_REVOKED', 'ANSWER_SCHEME_CONFIRMED', 'ANSWER_SCRIPT_SUBMITTED', 'ANSWER_MARKS_SAVED'] AS \"result\" FROM pg_enum WHERE enumtypid = '\"public\".\"AuditAction\"'::regtype"
+      }
+    ]
   }
 ]

@@ -4,6 +4,7 @@ import startContract from '../../snapshots/053fca134d63b7425602d07fa31a9b4301919
 import type { Contract as End } from '../../snapshots/dfaca46527915f069479b13093c6742d00af8f05908aac427bdff07f240c4915/contract';
 import endContract from '../../snapshots/dfaca46527915f069479b13093c6742d00af8f05908aac427bdff07f240c4915/contract.json' with { type: 'json' };
 import { Migration, MigrationCLI, col, fn, lit, primaryKey } from '@prisma/orm-postgres/migration';
+import { enumType, uniqueConstraint } from '../../migrationOps.ts';
 
 export default class M extends Migration<Start, End> {
   override readonly startContractJson = startContract;
@@ -11,21 +12,9 @@ export default class M extends Migration<Start, End> {
 
   override get operations() {
     return [
-      this.createNativeEnumType({
-        schema: 'public',
-        typeName: 'AnswerSchemeStatus',
-        members: ['EMPTY', 'EXTRACTED', 'CONFIRMED'],
-      }),
-      this.createNativeEnumType({
-        schema: 'public',
-        typeName: 'AnswerScriptStatus',
-        members: ['UPLOADED', 'MARKED'],
-      }),
-      this.createNativeEnumType({
-        schema: 'public',
-        typeName: 'AnswerValidation',
-        members: ['MATCH', 'PARTIAL', 'DOES_NOT_MATCH', 'NOT_ATTEMPTED'],
-      }),
+      enumType('AnswerSchemeStatus', ['EMPTY', 'EXTRACTED', 'CONFIRMED']),
+      enumType('AnswerScriptStatus', ['UPLOADED', 'MARKED']),
+      enumType('AnswerValidation', ['MATCH', 'PARTIAL', 'DOES_NOT_MATCH', 'NOT_ATTEMPTED']),
       this.addNativeEnumValue({
         schema: 'public',
         typeName: 'AuditAction',
@@ -240,42 +229,12 @@ export default class M extends Migration<Start, End> {
         table: 'Student',
         column: col('photoStorageKey', 'text', { codecRef: { codecId: 'pg/text@1' } }),
       }),
-      this.addUnique({
-        schema: 'public',
-        table: 'AnswerScript',
-        constraint: 'AnswerScript_studentId_subjectId_examId_key',
-        columns: ['studentId', 'subjectId', 'examId'],
-      }),
-      this.addUnique({
-        schema: 'public',
-        table: 'AnswerScriptMark',
-        constraint: 'AnswerScriptMark_scriptId_questionId_key',
-        columns: ['scriptId', 'questionId'],
-      }),
-      this.addUnique({
-        schema: 'public',
-        table: 'AnswerScriptPaper',
-        constraint: 'AnswerScriptPaper_examId_subjectId_key',
-        columns: ['examId', 'subjectId'],
-      }),
-      this.addUnique({
-        schema: 'public',
-        table: 'AnswerScriptQuestion',
-        constraint: 'AnswerScriptQuestion_paperId_label_key',
-        columns: ['paperId', 'label'],
-      }),
-      this.addUnique({
-        schema: 'public',
-        table: 'AnswerScriptWindow',
-        constraint: 'AnswerScriptWindow_examId_key',
-        columns: ['examId'],
-      }),
-      this.addUnique({
-        schema: 'public',
-        table: 'AnswerScriptWindow',
-        constraint: 'AnswerScriptWindow_tokenHash_key',
-        columns: ['tokenHash'],
-      }),
+      uniqueConstraint('AnswerScript', 'AnswerScript_studentId_subjectId_examId_key', ['studentId', 'subjectId', 'examId']),
+      uniqueConstraint('AnswerScriptMark', 'AnswerScriptMark_scriptId_questionId_key', ['scriptId', 'questionId']),
+      uniqueConstraint('AnswerScriptPaper', 'AnswerScriptPaper_examId_subjectId_key', ['examId', 'subjectId']),
+      uniqueConstraint('AnswerScriptQuestion', 'AnswerScriptQuestion_paperId_label_key', ['paperId', 'label']),
+      uniqueConstraint('AnswerScriptWindow', 'AnswerScriptWindow_examId_key', ['examId']),
+      uniqueConstraint('AnswerScriptWindow', 'AnswerScriptWindow_tokenHash_key', ['tokenHash']),
       this.createIndex({
         schema: 'public',
         table: 'AnswerScript',

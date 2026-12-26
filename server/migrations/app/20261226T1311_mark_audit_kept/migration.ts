@@ -4,6 +4,7 @@ import endContract from '../../snapshots/889d670c21515cae2ce95d17521ff8cdccb8563
 import type { Contract as Start } from '../../snapshots/dfdabe38cff440b28b0611703278b5747c2836b0164443c4f0b86b9d81836a49/contract';
 import startContract from '../../snapshots/dfdabe38cff440b28b0611703278b5747c2836b0164443c4f0b86b9d81836a49/contract.json' with { type: 'json' };
 import { col, Migration, MigrationCLI, rawSql } from '@prisma/orm-postgres/migration';
+import { accessRequestPerKind, enumInOrder, withTimeZone } from '../../migrationOps.ts';
 
 const AUDIT = { schema: 'public', table: 'MarkAudit' } as const;
 const text = { codecRef: { codecId: 'pg/text@1' } } as const;
@@ -68,6 +69,16 @@ export default class M extends Migration<Start, End> {
           onDelete: 'setNull',
         },
       }),
+      // The rest brings databases that ran the start-up catch-up in line with the contract.
+      accessRequestPerKind,
+      withTimeZone('TeacherLeave', 'createdAt'),
+      withTimeZone('TeacherLeave', 'updatedAt'),
+      withTimeZone('TimetableSubstitution', 'createdAt'),
+      enumInOrder(
+        'AuditAction',
+        endContract.storage.namespaces.public.entries.native_enum.AuditAction.members,
+        ['ActivityAudit', 'action'],
+      ),
     ];
   }
 }

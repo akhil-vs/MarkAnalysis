@@ -44,10 +44,8 @@ cd server
 cp .env.example .env
 npm install
 npx prisma contract emit
-# Apply schema to an empty database the first time, or use ensureSchema on boot:
-# npx prisma db init
-# For existing databases already matching the contract:
-# npx prisma db sign && npx prisma migration ref set db <baseline>
+# Empty database, or one that is already partly migrated:
+npx prisma db migrate --advance-ref db
 npm run seed
 npm test
 npm run dev

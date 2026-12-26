@@ -4,6 +4,7 @@ import startContract from '../../snapshots/176eac814fef73ddfd3eb82de454156e0944a
 import type { Contract as End } from '../../snapshots/46d359e0d2a6125ed5181e4b2aff1177b4aa4e0819dd8f649a77081ae72bc578/contract';
 import endContract from '../../snapshots/46d359e0d2a6125ed5181e4b2aff1177b4aa4e0819dd8f649a77081ae72bc578/contract.json' with { type: 'json' };
 import { Migration, MigrationCLI, col, lit, primaryKey } from '@prisma/orm-postgres/migration';
+import { uniqueConstraint } from '../../migrationOps.ts';
 
 export default class M extends Migration<Start, End> {
   override readonly startContractJson = startContract;
@@ -28,12 +29,7 @@ export default class M extends Migration<Start, End> {
         ],
         constraints: [primaryKey(['id'])],
       }),
-      this.addUnique({
-        schema: 'public',
-        table: 'SubjectPoolItem',
-        constraint: 'SubjectPoolItem_tenantId_name_key',
-        columns: ['tenantId', 'name'],
-      }),
+      uniqueConstraint('SubjectPoolItem', 'SubjectPoolItem_tenantId_name_key', ['tenantId', 'name']),
       this.createIndex({
         schema: 'public',
         table: 'SubjectPoolItem',

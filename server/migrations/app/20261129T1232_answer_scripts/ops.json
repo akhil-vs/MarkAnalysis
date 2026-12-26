@@ -4,66 +4,63 @@
     "label": "Create enum type \"AnswerSchemeStatus\"",
     "operationClass": "additive",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "type",
-        "name": "AnswerSchemeStatus"
-      }
+      "id": "postgres"
     },
     "precheck": [],
     "execute": [
       {
         "description": "create enum type \"AnswerSchemeStatus\"",
-        "sql": "CREATE TYPE \"public\".\"AnswerSchemeStatus\" AS ENUM ('EMPTY', 'EXTRACTED', 'CONFIRMED')",
-        "params": []
+        "sql": "CREATE TYPE \"public\".\"AnswerSchemeStatus\" AS ENUM ('EMPTY', 'EXTRACTED', 'CONFIRMED')"
       }
     ],
-    "postcheck": []
+    "postcheck": [
+      {
+        "description": "verify enum type \"AnswerSchemeStatus\" exists",
+        "sql": "SELECT to_regtype('\"public\".\"AnswerSchemeStatus\"') IS NOT NULL AS \"result\""
+      }
+    ]
   },
   {
     "id": "createNativeEnumType.AnswerScriptStatus",
     "label": "Create enum type \"AnswerScriptStatus\"",
     "operationClass": "additive",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "type",
-        "name": "AnswerScriptStatus"
-      }
+      "id": "postgres"
     },
     "precheck": [],
     "execute": [
       {
         "description": "create enum type \"AnswerScriptStatus\"",
-        "sql": "CREATE TYPE \"public\".\"AnswerScriptStatus\" AS ENUM ('UPLOADED', 'MARKED')",
-        "params": []
+        "sql": "CREATE TYPE \"public\".\"AnswerScriptStatus\" AS ENUM ('UPLOADED', 'MARKED')"
       }
     ],
-    "postcheck": []
+    "postcheck": [
+      {
+        "description": "verify enum type \"AnswerScriptStatus\" exists",
+        "sql": "SELECT to_regtype('\"public\".\"AnswerScriptStatus\"') IS NOT NULL AS \"result\""
+      }
+    ]
   },
   {
     "id": "createNativeEnumType.AnswerValidation",
     "label": "Create enum type \"AnswerValidation\"",
     "operationClass": "additive",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "type",
-        "name": "AnswerValidation"
-      }
+      "id": "postgres"
     },
     "precheck": [],
     "execute": [
       {
         "description": "create enum type \"AnswerValidation\"",
-        "sql": "CREATE TYPE \"public\".\"AnswerValidation\" AS ENUM ('MATCH', 'PARTIAL', 'DOES_NOT_MATCH', 'NOT_ATTEMPTED')",
-        "params": []
+        "sql": "CREATE TYPE \"public\".\"AnswerValidation\" AS ENUM ('MATCH', 'PARTIAL', 'DOES_NOT_MATCH', 'NOT_ATTEMPTED')"
       }
     ],
-    "postcheck": []
+    "postcheck": [
+      {
+        "description": "verify enum type \"AnswerValidation\" exists",
+        "sql": "SELECT to_regtype('\"public\".\"AnswerValidation\"') IS NOT NULL AS \"result\""
+      }
+    ]
   },
   {
     "id": "addNativeEnumValue.AuditAction.ANSWER_WINDOW_CREATED",
@@ -660,14 +657,18 @@
     "precheck": [
       {
         "description": "ensure column \"logoStorageKey\" is missing",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "School",
+          "logoStorageKey"
+        ]
       }
     ],
     "execute": [
       {
         "description": "add column \"logoStorageKey\"",
-        "sql": "ALTER TABLE \"public\".\"School\" ADD COLUMN IF NOT EXISTS \"logoStorageKey\" text"
+        "sql": "ALTER TABLE \"public\".\"School\" ADD COLUMN \"logoStorageKey\" text"
       }
     ],
     "postcheck": [
@@ -698,14 +699,18 @@
     "precheck": [
       {
         "description": "ensure column \"privacySettings\" is missing",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "School",
+          "privacySettings"
+        ]
       }
     ],
     "execute": [
       {
         "description": "add column \"privacySettings\"",
-        "sql": "ALTER TABLE \"public\".\"School\" ADD COLUMN IF NOT EXISTS \"privacySettings\" jsonb"
+        "sql": "ALTER TABLE \"public\".\"School\" ADD COLUMN \"privacySettings\" jsonb"
       }
     ],
     "postcheck": [
@@ -736,14 +741,18 @@
     "precheck": [
       {
         "description": "ensure column \"photoStorageKey\" is missing",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Student",
+          "photoStorageKey"
+        ]
       }
     ],
     "execute": [
       {
         "description": "add column \"photoStorageKey\"",
-        "sql": "ALTER TABLE \"public\".\"Student\" ADD COLUMN IF NOT EXISTS \"photoStorageKey\" text"
+        "sql": "ALTER TABLE \"public\".\"Student\" ADD COLUMN \"photoStorageKey\" text"
       }
     ],
     "postcheck": [
@@ -760,253 +769,175 @@
   },
   {
     "id": "unique.AnswerScript.AnswerScript_studentId_subjectId_examId_key",
-    "label": "Add unique constraint on \"AnswerScript\" (studentId, subjectId, examId)",
-    "operationClass": "additive",
+    "label": "Add unique constraint \"AnswerScript_studentId_subjectId_examId_key\" on \"AnswerScript\"",
+    "operationClass": "widening",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "unique",
-        "name": "AnswerScript_studentId_subjectId_examId_key",
-        "table": "AnswerScript"
-      }
+      "id": "postgres"
     },
-    "precheck": [
-      {
-        "description": "ensure constraint \"AnswerScript_studentId_subjectId_examId_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "AnswerScript_studentId_subjectId_examId_key",
-          "public",
-          "\"public\".\"AnswerScript\""
-        ]
-      }
-    ],
+    "precheck": [],
     "execute": [
       {
-        "description": "add unique constraint \"AnswerScript_studentId_subjectId_examId_key\"",
+        "description": "drop constraint \"AnswerScript_studentId_subjectId_examId_key\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScript\" DROP CONSTRAINT IF EXISTS \"AnswerScript_studentId_subjectId_examId_key\""
+      },
+      {
+        "description": "drop index \"AnswerScript_studentId_subjectId_examId_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"AnswerScript_studentId_subjectId_examId_key\""
+      },
+      {
+        "description": "add constraint \"AnswerScript_studentId_subjectId_examId_key\"",
         "sql": "ALTER TABLE \"public\".\"AnswerScript\" ADD CONSTRAINT \"AnswerScript_studentId_subjectId_examId_key\" UNIQUE (\"studentId\", \"subjectId\", \"examId\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"AnswerScript_studentId_subjectId_examId_key\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "AnswerScript_studentId_subjectId_examId_key",
-          "public",
-          "\"public\".\"AnswerScript\""
-        ]
+        "description": "verify constraint \"AnswerScript_studentId_subjectId_examId_key\" covers 3 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"AnswerScript\"'::regclass AND conname = 'AnswerScript_studentId_subjectId_examId_key' AND contype = 'u' AND cardinality(conkey) = 3) AS \"result\""
       }
     ]
   },
   {
     "id": "unique.AnswerScriptMark.AnswerScriptMark_scriptId_questionId_key",
-    "label": "Add unique constraint on \"AnswerScriptMark\" (scriptId, questionId)",
-    "operationClass": "additive",
+    "label": "Add unique constraint \"AnswerScriptMark_scriptId_questionId_key\" on \"AnswerScriptMark\"",
+    "operationClass": "widening",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "unique",
-        "name": "AnswerScriptMark_scriptId_questionId_key",
-        "table": "AnswerScriptMark"
-      }
+      "id": "postgres"
     },
-    "precheck": [
-      {
-        "description": "ensure constraint \"AnswerScriptMark_scriptId_questionId_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "AnswerScriptMark_scriptId_questionId_key",
-          "public",
-          "\"public\".\"AnswerScriptMark\""
-        ]
-      }
-    ],
+    "precheck": [],
     "execute": [
       {
-        "description": "add unique constraint \"AnswerScriptMark_scriptId_questionId_key\"",
+        "description": "drop constraint \"AnswerScriptMark_scriptId_questionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptMark\" DROP CONSTRAINT IF EXISTS \"AnswerScriptMark_scriptId_questionId_key\""
+      },
+      {
+        "description": "drop index \"AnswerScriptMark_scriptId_questionId_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"AnswerScriptMark_scriptId_questionId_key\""
+      },
+      {
+        "description": "add constraint \"AnswerScriptMark_scriptId_questionId_key\"",
         "sql": "ALTER TABLE \"public\".\"AnswerScriptMark\" ADD CONSTRAINT \"AnswerScriptMark_scriptId_questionId_key\" UNIQUE (\"scriptId\", \"questionId\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"AnswerScriptMark_scriptId_questionId_key\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "AnswerScriptMark_scriptId_questionId_key",
-          "public",
-          "\"public\".\"AnswerScriptMark\""
-        ]
+        "description": "verify constraint \"AnswerScriptMark_scriptId_questionId_key\" covers 2 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"AnswerScriptMark\"'::regclass AND conname = 'AnswerScriptMark_scriptId_questionId_key' AND contype = 'u' AND cardinality(conkey) = 2) AS \"result\""
       }
     ]
   },
   {
     "id": "unique.AnswerScriptPaper.AnswerScriptPaper_examId_subjectId_key",
-    "label": "Add unique constraint on \"AnswerScriptPaper\" (examId, subjectId)",
-    "operationClass": "additive",
+    "label": "Add unique constraint \"AnswerScriptPaper_examId_subjectId_key\" on \"AnswerScriptPaper\"",
+    "operationClass": "widening",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "unique",
-        "name": "AnswerScriptPaper_examId_subjectId_key",
-        "table": "AnswerScriptPaper"
-      }
+      "id": "postgres"
     },
-    "precheck": [
-      {
-        "description": "ensure constraint \"AnswerScriptPaper_examId_subjectId_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "AnswerScriptPaper_examId_subjectId_key",
-          "public",
-          "\"public\".\"AnswerScriptPaper\""
-        ]
-      }
-    ],
+    "precheck": [],
     "execute": [
       {
-        "description": "add unique constraint \"AnswerScriptPaper_examId_subjectId_key\"",
+        "description": "drop constraint \"AnswerScriptPaper_examId_subjectId_key\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptPaper\" DROP CONSTRAINT IF EXISTS \"AnswerScriptPaper_examId_subjectId_key\""
+      },
+      {
+        "description": "drop index \"AnswerScriptPaper_examId_subjectId_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"AnswerScriptPaper_examId_subjectId_key\""
+      },
+      {
+        "description": "add constraint \"AnswerScriptPaper_examId_subjectId_key\"",
         "sql": "ALTER TABLE \"public\".\"AnswerScriptPaper\" ADD CONSTRAINT \"AnswerScriptPaper_examId_subjectId_key\" UNIQUE (\"examId\", \"subjectId\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"AnswerScriptPaper_examId_subjectId_key\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "AnswerScriptPaper_examId_subjectId_key",
-          "public",
-          "\"public\".\"AnswerScriptPaper\""
-        ]
+        "description": "verify constraint \"AnswerScriptPaper_examId_subjectId_key\" covers 2 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"AnswerScriptPaper\"'::regclass AND conname = 'AnswerScriptPaper_examId_subjectId_key' AND contype = 'u' AND cardinality(conkey) = 2) AS \"result\""
       }
     ]
   },
   {
     "id": "unique.AnswerScriptQuestion.AnswerScriptQuestion_paperId_label_key",
-    "label": "Add unique constraint on \"AnswerScriptQuestion\" (paperId, label)",
-    "operationClass": "additive",
+    "label": "Add unique constraint \"AnswerScriptQuestion_paperId_label_key\" on \"AnswerScriptQuestion\"",
+    "operationClass": "widening",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "unique",
-        "name": "AnswerScriptQuestion_paperId_label_key",
-        "table": "AnswerScriptQuestion"
-      }
+      "id": "postgres"
     },
-    "precheck": [
-      {
-        "description": "ensure constraint \"AnswerScriptQuestion_paperId_label_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "AnswerScriptQuestion_paperId_label_key",
-          "public",
-          "\"public\".\"AnswerScriptQuestion\""
-        ]
-      }
-    ],
+    "precheck": [],
     "execute": [
       {
-        "description": "add unique constraint \"AnswerScriptQuestion_paperId_label_key\"",
+        "description": "drop constraint \"AnswerScriptQuestion_paperId_label_key\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptQuestion\" DROP CONSTRAINT IF EXISTS \"AnswerScriptQuestion_paperId_label_key\""
+      },
+      {
+        "description": "drop index \"AnswerScriptQuestion_paperId_label_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"AnswerScriptQuestion_paperId_label_key\""
+      },
+      {
+        "description": "add constraint \"AnswerScriptQuestion_paperId_label_key\"",
         "sql": "ALTER TABLE \"public\".\"AnswerScriptQuestion\" ADD CONSTRAINT \"AnswerScriptQuestion_paperId_label_key\" UNIQUE (\"paperId\", \"label\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"AnswerScriptQuestion_paperId_label_key\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "AnswerScriptQuestion_paperId_label_key",
-          "public",
-          "\"public\".\"AnswerScriptQuestion\""
-        ]
+        "description": "verify constraint \"AnswerScriptQuestion_paperId_label_key\" covers 2 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"AnswerScriptQuestion\"'::regclass AND conname = 'AnswerScriptQuestion_paperId_label_key' AND contype = 'u' AND cardinality(conkey) = 2) AS \"result\""
       }
     ]
   },
   {
     "id": "unique.AnswerScriptWindow.AnswerScriptWindow_examId_key",
-    "label": "Add unique constraint on \"AnswerScriptWindow\" (examId)",
-    "operationClass": "additive",
+    "label": "Add unique constraint \"AnswerScriptWindow_examId_key\" on \"AnswerScriptWindow\"",
+    "operationClass": "widening",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "unique",
-        "name": "AnswerScriptWindow_examId_key",
-        "table": "AnswerScriptWindow"
-      }
+      "id": "postgres"
     },
-    "precheck": [
-      {
-        "description": "ensure constraint \"AnswerScriptWindow_examId_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "AnswerScriptWindow_examId_key",
-          "public",
-          "\"public\".\"AnswerScriptWindow\""
-        ]
-      }
-    ],
+    "precheck": [],
     "execute": [
       {
-        "description": "add unique constraint \"AnswerScriptWindow_examId_key\"",
+        "description": "drop constraint \"AnswerScriptWindow_examId_key\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptWindow\" DROP CONSTRAINT IF EXISTS \"AnswerScriptWindow_examId_key\""
+      },
+      {
+        "description": "drop index \"AnswerScriptWindow_examId_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"AnswerScriptWindow_examId_key\""
+      },
+      {
+        "description": "add constraint \"AnswerScriptWindow_examId_key\"",
         "sql": "ALTER TABLE \"public\".\"AnswerScriptWindow\" ADD CONSTRAINT \"AnswerScriptWindow_examId_key\" UNIQUE (\"examId\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"AnswerScriptWindow_examId_key\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "AnswerScriptWindow_examId_key",
-          "public",
-          "\"public\".\"AnswerScriptWindow\""
-        ]
+        "description": "verify constraint \"AnswerScriptWindow_examId_key\" covers 1 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"AnswerScriptWindow\"'::regclass AND conname = 'AnswerScriptWindow_examId_key' AND contype = 'u' AND cardinality(conkey) = 1) AS \"result\""
       }
     ]
   },
   {
     "id": "unique.AnswerScriptWindow.AnswerScriptWindow_tokenHash_key",
-    "label": "Add unique constraint on \"AnswerScriptWindow\" (tokenHash)",
-    "operationClass": "additive",
+    "label": "Add unique constraint \"AnswerScriptWindow_tokenHash_key\" on \"AnswerScriptWindow\"",
+    "operationClass": "widening",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "unique",
-        "name": "AnswerScriptWindow_tokenHash_key",
-        "table": "AnswerScriptWindow"
-      }
+      "id": "postgres"
     },
-    "precheck": [
-      {
-        "description": "ensure constraint \"AnswerScriptWindow_tokenHash_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "AnswerScriptWindow_tokenHash_key",
-          "public",
-          "\"public\".\"AnswerScriptWindow\""
-        ]
-      }
-    ],
+    "precheck": [],
     "execute": [
       {
-        "description": "add unique constraint \"AnswerScriptWindow_tokenHash_key\"",
+        "description": "drop constraint \"AnswerScriptWindow_tokenHash_key\"",
+        "sql": "ALTER TABLE \"public\".\"AnswerScriptWindow\" DROP CONSTRAINT IF EXISTS \"AnswerScriptWindow_tokenHash_key\""
+      },
+      {
+        "description": "drop index \"AnswerScriptWindow_tokenHash_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"AnswerScriptWindow_tokenHash_key\""
+      },
+      {
+        "description": "add constraint \"AnswerScriptWindow_tokenHash_key\"",
         "sql": "ALTER TABLE \"public\".\"AnswerScriptWindow\" ADD CONSTRAINT \"AnswerScriptWindow_tokenHash_key\" UNIQUE (\"tokenHash\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"AnswerScriptWindow_tokenHash_key\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "AnswerScriptWindow_tokenHash_key",
-          "public",
-          "\"public\".\"AnswerScriptWindow\""
-        ]
+        "description": "verify constraint \"AnswerScriptWindow_tokenHash_key\" covers 1 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"AnswerScriptWindow\"'::regclass AND conname = 'AnswerScriptWindow_tokenHash_key' AND contype = 'u' AND cardinality(conkey) = 1) AS \"result\""
       }
     ]
   },
@@ -2040,14 +1971,16 @@
     "precheck": [
       {
         "description": "ensure index \"Mark_enteredById_status_examId_idx_239fe39d\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Mark_enteredById_status_examId_idx_239fe39d\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"Mark_enteredById_status_examId_idx_239fe39d\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"Mark_enteredById_status_examId_idx_239fe39d\" ON \"public\".\"Mark\" (\"enteredById\", \"status\", \"examId\")",
+        "sql": "CREATE INDEX \"Mark_enteredById_status_examId_idx_239fe39d\" ON \"public\".\"Mark\" (\"enteredById\", \"status\", \"examId\")",
         "params": []
       }
     ],
@@ -2077,14 +2010,16 @@
     "precheck": [
       {
         "description": "ensure index \"Mark_examId_status_studentId_idx_02464b9b\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Mark_examId_status_studentId_idx_02464b9b\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"Mark_examId_status_studentId_idx_02464b9b\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"Mark_examId_status_studentId_idx_02464b9b\" ON \"public\".\"Mark\" (\"examId\", \"status\", \"studentId\")",
+        "sql": "CREATE INDEX \"Mark_examId_status_studentId_idx_02464b9b\" ON \"public\".\"Mark\" (\"examId\", \"status\", \"studentId\")",
         "params": []
       }
     ],
@@ -2114,14 +2049,16 @@
     "precheck": [
       {
         "description": "ensure index \"Mark_examId_subjectId_status_idx_4ae4a212\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Mark_examId_subjectId_status_idx_4ae4a212\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"Mark_examId_subjectId_status_idx_4ae4a212\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"Mark_examId_subjectId_status_idx_4ae4a212\" ON \"public\".\"Mark\" (\"examId\", \"subjectId\", \"status\")",
+        "sql": "CREATE INDEX \"Mark_examId_subjectId_status_idx_4ae4a212\" ON \"public\".\"Mark\" (\"examId\", \"subjectId\", \"status\")",
         "params": []
       }
     ],
@@ -2151,14 +2088,16 @@
     "precheck": [
       {
         "description": "ensure index \"Mark_status_examId_subjectId_studentId_idx_4410d6f8\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Mark_status_examId_subjectId_studentId_idx_4410d6f8\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"Mark_status_examId_subjectId_studentId_idx_4410d6f8\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"Mark_status_examId_subjectId_studentId_idx_4410d6f8\" ON \"public\".\"Mark\" (\"status\", \"examId\", \"subjectId\", \"studentId\")",
+        "sql": "CREATE INDEX \"Mark_status_examId_subjectId_studentId_idx_4410d6f8\" ON \"public\".\"Mark\" (\"status\", \"examId\", \"subjectId\", \"studentId\")",
         "params": []
       }
     ],
@@ -2188,14 +2127,16 @@
     "precheck": [
       {
         "description": "ensure index \"Mark_studentId_examId_idx_0e0772d8\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Mark_studentId_examId_idx_0e0772d8\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"Mark_studentId_examId_idx_0e0772d8\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"Mark_studentId_examId_idx_0e0772d8\" ON \"public\".\"Mark\" (\"studentId\", \"examId\")",
+        "sql": "CREATE INDEX \"Mark_studentId_examId_idx_0e0772d8\" ON \"public\".\"Mark\" (\"studentId\", \"examId\")",
         "params": []
       }
     ],
@@ -2225,14 +2166,16 @@
     "precheck": [
       {
         "description": "ensure index \"Mark_subjectId_examId_status_idx_1364a391\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Mark_subjectId_examId_status_idx_1364a391\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"Mark_subjectId_examId_status_idx_1364a391\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"Mark_subjectId_examId_status_idx_1364a391\" ON \"public\".\"Mark\" (\"subjectId\", \"examId\", \"status\")",
+        "sql": "CREATE INDEX \"Mark_subjectId_examId_status_idx_1364a391\" ON \"public\".\"Mark\" (\"subjectId\", \"examId\", \"status\")",
         "params": []
       }
     ],
@@ -2262,14 +2205,16 @@
     "precheck": [
       {
         "description": "ensure index \"MarkAudit_changedById_timestamp_idx_cb284813\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarkAudit_changedById_timestamp_idx_cb284813\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"MarkAudit_changedById_timestamp_idx_cb284813\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"MarkAudit_changedById_timestamp_idx_cb284813\" ON \"public\".\"MarkAudit\" (\"changedById\", \"timestamp\")",
+        "sql": "CREATE INDEX \"MarkAudit_changedById_timestamp_idx_cb284813\" ON \"public\".\"MarkAudit\" (\"changedById\", \"timestamp\")",
         "params": []
       }
     ],
@@ -2299,14 +2244,16 @@
     "precheck": [
       {
         "description": "ensure index \"MarkAudit_tenantId_timestamp_idx_699dc902\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarkAudit_tenantId_timestamp_idx_699dc902\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"MarkAudit_tenantId_timestamp_idx_699dc902\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"MarkAudit_tenantId_timestamp_idx_699dc902\" ON \"public\".\"MarkAudit\" (\"tenantId\", \"timestamp\")",
+        "sql": "CREATE INDEX \"MarkAudit_tenantId_timestamp_idx_699dc902\" ON \"public\".\"MarkAudit\" (\"tenantId\", \"timestamp\")",
         "params": []
       }
     ],
@@ -2336,14 +2283,16 @@
     "precheck": [
       {
         "description": "ensure index \"MarkAudit_timestamp_idx_a2429bb8\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarkAudit_timestamp_idx_a2429bb8\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"MarkAudit_timestamp_idx_a2429bb8\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"MarkAudit_timestamp_idx_a2429bb8\" ON \"public\".\"MarkAudit\" (\"timestamp\")",
+        "sql": "CREATE INDEX \"MarkAudit_timestamp_idx_a2429bb8\" ON \"public\".\"MarkAudit\" (\"timestamp\")",
         "params": []
       }
     ],
@@ -2373,14 +2322,16 @@
     "precheck": [
       {
         "description": "ensure index \"Student_classSectionId_status_idx_5d63d2bf\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Student_classSectionId_status_idx_5d63d2bf\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"Student_classSectionId_status_idx_5d63d2bf\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"Student_classSectionId_status_idx_5d63d2bf\" ON \"public\".\"Student\" (\"classSectionId\", \"status\")",
+        "sql": "CREATE INDEX \"Student_classSectionId_status_idx_5d63d2bf\" ON \"public\".\"Student\" (\"classSectionId\", \"status\")",
         "params": []
       }
     ],
@@ -2410,14 +2361,16 @@
     "precheck": [
       {
         "description": "ensure index \"Student_status_academicYear_idx_cc1bdaeb\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Student_status_academicYear_idx_cc1bdaeb\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"Student_status_academicYear_idx_cc1bdaeb\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"Student_status_academicYear_idx_cc1bdaeb\" ON \"public\".\"Student\" (\"status\", \"academicYear\")",
+        "sql": "CREATE INDEX \"Student_status_academicYear_idx_cc1bdaeb\" ON \"public\".\"Student\" (\"status\", \"academicYear\")",
         "params": []
       }
     ],
@@ -2447,14 +2400,16 @@
     "precheck": [
       {
         "description": "ensure index \"Student_tenantId_status_idx_d3d04256\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Student_tenantId_status_idx_d3d04256\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"Student_tenantId_status_idx_d3d04256\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"Student_tenantId_status_idx_d3d04256\" ON \"public\".\"Student\" (\"tenantId\", \"status\")",
+        "sql": "CREATE INDEX \"Student_tenantId_status_idx_d3d04256\" ON \"public\".\"Student\" (\"tenantId\", \"status\")",
         "params": []
       }
     ],
@@ -2484,14 +2439,16 @@
     "precheck": [
       {
         "description": "ensure index \"TeacherAssignment_classSectionId_subjectId_idx_90b1ca64\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherAssignment_classSectionId_subjectId_idx_90b1ca64\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"TeacherAssignment_classSectionId_subjectId_idx_90b1ca64\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"TeacherAssignment_classSectionId_subjectId_idx_90b1ca64\" ON \"public\".\"TeacherAssignment\" (\"classSectionId\", \"subjectId\")",
+        "sql": "CREATE INDEX \"TeacherAssignment_classSectionId_subjectId_idx_90b1ca64\" ON \"public\".\"TeacherAssignment\" (\"classSectionId\", \"subjectId\")",
         "params": []
       }
     ],
@@ -2521,14 +2478,16 @@
     "precheck": [
       {
         "description": "ensure index \"TeacherAssignment_tenantId_userId_idx_6c855033\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherAssignment_tenantId_userId_idx_6c855033\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"TeacherAssignment_tenantId_userId_idx_6c855033\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"TeacherAssignment_tenantId_userId_idx_6c855033\" ON \"public\".\"TeacherAssignment\" (\"tenantId\", \"userId\")",
+        "sql": "CREATE INDEX \"TeacherAssignment_tenantId_userId_idx_6c855033\" ON \"public\".\"TeacherAssignment\" (\"tenantId\", \"userId\")",
         "params": []
       }
     ],
@@ -2558,14 +2517,16 @@
     "precheck": [
       {
         "description": "ensure index \"TeacherAssignment_userId_classSectionId_idx_bf8880e2\" does not exist",
-        "sql": "SELECT true AS \"result\"",
-        "params": []
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TeacherAssignment_userId_classSectionId_idx_bf8880e2\""
+        ]
       }
     ],
     "execute": [
       {
         "description": "create index \"TeacherAssignment_userId_classSectionId_idx_bf8880e2\"",
-        "sql": "CREATE INDEX IF NOT EXISTS \"TeacherAssignment_userId_classSectionId_idx_bf8880e2\" ON \"public\".\"TeacherAssignment\" (\"userId\", \"classSectionId\")",
+        "sql": "CREATE INDEX \"TeacherAssignment_userId_classSectionId_idx_bf8880e2\" ON \"public\".\"TeacherAssignment\" (\"userId\", \"classSectionId\")",
         "params": []
       }
     ],

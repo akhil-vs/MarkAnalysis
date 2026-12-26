@@ -4,6 +4,7 @@ import endContract from '../../snapshots/20f06f9724b706887c0fc4d91949fa5cf396472
 import type { Contract as Start } from '../../snapshots/6e579bb2b50fa9bdc83337bb4f5407245542472fbc742930d29d773dacd75560/contract';
 import startContract from '../../snapshots/6e579bb2b50fa9bdc83337bb4f5407245542472fbc742930d29d773dacd75560/contract.json' with { type: 'json' };
 import { Migration, MigrationCLI, col, fn, lit, primaryKey } from '@prisma/orm-postgres/migration';
+import { enumType, uniqueConstraint } from '../../migrationOps.ts';
 
 export default class M extends Migration<Start, End> {
   override readonly startContractJson = startContract;
@@ -61,21 +62,9 @@ export default class M extends Migration<Start, End> {
         value: 'BACKUP_RESTORED',
       }),
       this.addNativeEnumValue({ schema: 'public', typeName: 'AuditAction', value: 'CPD_UPDATED' }),
-      this.createNativeEnumType({
-        schema: 'public',
-        typeName: 'BoardPackStatus',
-        members: ['PENDING', 'READY', 'FAILED'],
-      }),
-      this.createNativeEnumType({
-        schema: 'public',
-        typeName: 'CpdPlanStatus',
-        members: ['PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'],
-      }),
-      this.createNativeEnumType({
-        schema: 'public',
-        typeName: 'EmailOutboxStatus',
-        members: ['PENDING', 'SENT', 'FAILED', 'SKIPPED'],
-      }),
+      enumType('BoardPackStatus', ['PENDING', 'READY', 'FAILED']),
+      enumType('CpdPlanStatus', ['PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']),
+      enumType('EmailOutboxStatus', ['PENDING', 'SENT', 'FAILED', 'SKIPPED']),
       this.addNativeEnumValue({ schema: 'public', typeName: 'NotificationType', value: 'DIGEST' }),
       this.addNativeEnumValue({
         schema: 'public',
@@ -97,16 +86,8 @@ export default class M extends Migration<Start, End> {
         typeName: 'NotificationType',
         value: 'CPD_NOTICE',
       }),
-      this.createNativeEnumType({
-        schema: 'public',
-        typeName: 'ReportCardStatus',
-        members: ['DRAFT', 'PUBLISHED', 'SIGNED_OFF'],
-      }),
-      this.createNativeEnumType({
-        schema: 'public',
-        typeName: 'RevaluationStatus',
-        members: ['PENDING', 'APPROVED', 'REJECTED', 'COMPLETED'],
-      }),
+      enumType('ReportCardStatus', ['DRAFT', 'PUBLISHED', 'SIGNED_OFF']),
+      enumType('RevaluationStatus', ['PENDING', 'APPROVED', 'REJECTED', 'COMPLETED']),
       this.createTable({
         schema: 'public',
         table: 'BoardPack',
@@ -406,30 +387,10 @@ export default class M extends Migration<Start, End> {
         table: 'User',
         column: col('mfaSecret', 'text', { codecRef: { codecId: 'pg/text@1' } }),
       }),
-      this.addUnique({
-        schema: 'public',
-        table: 'CpdAppraisal',
-        constraint: 'CpdAppraisal_teacherId_academicYear_periodLabel_key',
-        columns: ['teacherId', 'academicYear', 'periodLabel'],
-      }),
-      this.addUnique({
-        schema: 'public',
-        table: 'ExamPaperSchedule',
-        constraint: 'ExamPaperSchedule_examId_subjectId_className_key',
-        columns: ['examId', 'subjectId', 'className'],
-      }),
-      this.addUnique({
-        schema: 'public',
-        table: 'ReportCardRelease',
-        constraint: 'ReportCardRelease_examId_classSectionId_key',
-        columns: ['examId', 'classSectionId'],
-      }),
-      this.addUnique({
-        schema: 'public',
-        table: 'RevaluationRequest',
-        constraint: 'RevaluationRequest_examId_studentId_subjectId_key',
-        columns: ['examId', 'studentId', 'subjectId'],
-      }),
+      uniqueConstraint('CpdAppraisal', 'CpdAppraisal_teacherId_academicYear_periodLabel_key', ['teacherId', 'academicYear', 'periodLabel']),
+      uniqueConstraint('ExamPaperSchedule', 'ExamPaperSchedule_examId_subjectId_className_key', ['examId', 'subjectId', 'className']),
+      uniqueConstraint('ReportCardRelease', 'ReportCardRelease_examId_classSectionId_key', ['examId', 'classSectionId']),
+      uniqueConstraint('RevaluationRequest', 'RevaluationRequest_examId_studentId_subjectId_key', ['examId', 'studentId', 'subjectId']),
       this.createIndex({
         schema: 'public',
         table: 'BoardPack',

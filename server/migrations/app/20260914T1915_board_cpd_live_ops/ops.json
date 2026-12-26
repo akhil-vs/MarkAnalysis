@@ -718,66 +718,63 @@
     "label": "Create enum type \"BoardPackStatus\"",
     "operationClass": "additive",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "type",
-        "name": "BoardPackStatus"
-      }
+      "id": "postgres"
     },
     "precheck": [],
     "execute": [
       {
         "description": "create enum type \"BoardPackStatus\"",
-        "sql": "CREATE TYPE \"public\".\"BoardPackStatus\" AS ENUM ('PENDING', 'READY', 'FAILED')",
-        "params": []
+        "sql": "CREATE TYPE \"public\".\"BoardPackStatus\" AS ENUM ('PENDING', 'READY', 'FAILED')"
       }
     ],
-    "postcheck": []
+    "postcheck": [
+      {
+        "description": "verify enum type \"BoardPackStatus\" exists",
+        "sql": "SELECT to_regtype('\"public\".\"BoardPackStatus\"') IS NOT NULL AS \"result\""
+      }
+    ]
   },
   {
     "id": "createNativeEnumType.CpdPlanStatus",
     "label": "Create enum type \"CpdPlanStatus\"",
     "operationClass": "additive",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "type",
-        "name": "CpdPlanStatus"
-      }
+      "id": "postgres"
     },
     "precheck": [],
     "execute": [
       {
         "description": "create enum type \"CpdPlanStatus\"",
-        "sql": "CREATE TYPE \"public\".\"CpdPlanStatus\" AS ENUM ('PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED')",
-        "params": []
+        "sql": "CREATE TYPE \"public\".\"CpdPlanStatus\" AS ENUM ('PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED')"
       }
     ],
-    "postcheck": []
+    "postcheck": [
+      {
+        "description": "verify enum type \"CpdPlanStatus\" exists",
+        "sql": "SELECT to_regtype('\"public\".\"CpdPlanStatus\"') IS NOT NULL AS \"result\""
+      }
+    ]
   },
   {
     "id": "createNativeEnumType.EmailOutboxStatus",
     "label": "Create enum type \"EmailOutboxStatus\"",
     "operationClass": "additive",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "type",
-        "name": "EmailOutboxStatus"
-      }
+      "id": "postgres"
     },
     "precheck": [],
     "execute": [
       {
         "description": "create enum type \"EmailOutboxStatus\"",
-        "sql": "CREATE TYPE \"public\".\"EmailOutboxStatus\" AS ENUM ('PENDING', 'SENT', 'FAILED', 'SKIPPED')",
-        "params": []
+        "sql": "CREATE TYPE \"public\".\"EmailOutboxStatus\" AS ENUM ('PENDING', 'SENT', 'FAILED', 'SKIPPED')"
       }
     ],
-    "postcheck": []
+    "postcheck": [
+      {
+        "description": "verify enum type \"EmailOutboxStatus\" exists",
+        "sql": "SELECT to_regtype('\"public\".\"EmailOutboxStatus\"') IS NOT NULL AS \"result\""
+      }
+    ]
   },
   {
     "id": "addNativeEnumValue.NotificationType.DIGEST",
@@ -1039,44 +1036,42 @@
     "label": "Create enum type \"ReportCardStatus\"",
     "operationClass": "additive",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "type",
-        "name": "ReportCardStatus"
-      }
+      "id": "postgres"
     },
     "precheck": [],
     "execute": [
       {
         "description": "create enum type \"ReportCardStatus\"",
-        "sql": "CREATE TYPE \"public\".\"ReportCardStatus\" AS ENUM ('DRAFT', 'PUBLISHED', 'SIGNED_OFF')",
-        "params": []
+        "sql": "CREATE TYPE \"public\".\"ReportCardStatus\" AS ENUM ('DRAFT', 'PUBLISHED', 'SIGNED_OFF')"
       }
     ],
-    "postcheck": []
+    "postcheck": [
+      {
+        "description": "verify enum type \"ReportCardStatus\" exists",
+        "sql": "SELECT to_regtype('\"public\".\"ReportCardStatus\"') IS NOT NULL AS \"result\""
+      }
+    ]
   },
   {
     "id": "createNativeEnumType.RevaluationStatus",
     "label": "Create enum type \"RevaluationStatus\"",
     "operationClass": "additive",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "type",
-        "name": "RevaluationStatus"
-      }
+      "id": "postgres"
     },
     "precheck": [],
     "execute": [
       {
         "description": "create enum type \"RevaluationStatus\"",
-        "sql": "CREATE TYPE \"public\".\"RevaluationStatus\" AS ENUM ('PENDING', 'APPROVED', 'REJECTED', 'COMPLETED')",
-        "params": []
+        "sql": "CREATE TYPE \"public\".\"RevaluationStatus\" AS ENUM ('PENDING', 'APPROVED', 'REJECTED', 'COMPLETED')"
       }
     ],
-    "postcheck": []
+    "postcheck": [
+      {
+        "description": "verify enum type \"RevaluationStatus\" exists",
+        "sql": "SELECT to_regtype('\"public\".\"RevaluationStatus\"') IS NOT NULL AS \"result\""
+      }
+    ]
   },
   {
     "id": "table.BoardPack",
@@ -1683,169 +1678,117 @@
   },
   {
     "id": "unique.CpdAppraisal.CpdAppraisal_teacherId_academicYear_periodLabel_key",
-    "label": "Add unique constraint on \"CpdAppraisal\" (teacherId, academicYear, periodLabel)",
-    "operationClass": "additive",
+    "label": "Add unique constraint \"CpdAppraisal_teacherId_academicYear_periodLabel_key\" on \"CpdAppraisal\"",
+    "operationClass": "widening",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "unique",
-        "name": "CpdAppraisal_teacherId_academicYear_periodLabel_key",
-        "table": "CpdAppraisal"
-      }
+      "id": "postgres"
     },
-    "precheck": [
-      {
-        "description": "ensure constraint \"CpdAppraisal_teacherId_academicYear_periodLabel_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "CpdAppraisal_teacherId_academicYear_periodLabel_key",
-          "public",
-          "\"public\".\"CpdAppraisal\""
-        ]
-      }
-    ],
+    "precheck": [],
     "execute": [
       {
-        "description": "add unique constraint \"CpdAppraisal_teacherId_academicYear_periodLabel_key\"",
+        "description": "drop constraint \"CpdAppraisal_teacherId_academicYear_periodLabel_key\"",
+        "sql": "ALTER TABLE \"public\".\"CpdAppraisal\" DROP CONSTRAINT IF EXISTS \"CpdAppraisal_teacherId_academicYear_periodLabel_key\""
+      },
+      {
+        "description": "drop index \"CpdAppraisal_teacherId_academicYear_periodLabel_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"CpdAppraisal_teacherId_academicYear_periodLabel_key\""
+      },
+      {
+        "description": "add constraint \"CpdAppraisal_teacherId_academicYear_periodLabel_key\"",
         "sql": "ALTER TABLE \"public\".\"CpdAppraisal\" ADD CONSTRAINT \"CpdAppraisal_teacherId_academicYear_periodLabel_key\" UNIQUE (\"teacherId\", \"academicYear\", \"periodLabel\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"CpdAppraisal_teacherId_academicYear_periodLabel_key\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "CpdAppraisal_teacherId_academicYear_periodLabel_key",
-          "public",
-          "\"public\".\"CpdAppraisal\""
-        ]
+        "description": "verify constraint \"CpdAppraisal_teacherId_academicYear_periodLabel_key\" covers 3 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"CpdAppraisal\"'::regclass AND conname = 'CpdAppraisal_teacherId_academicYear_periodLabel_key' AND contype = 'u' AND cardinality(conkey) = 3) AS \"result\""
       }
     ]
   },
   {
     "id": "unique.ExamPaperSchedule.ExamPaperSchedule_examId_subjectId_className_key",
-    "label": "Add unique constraint on \"ExamPaperSchedule\" (examId, subjectId, className)",
-    "operationClass": "additive",
+    "label": "Add unique constraint \"ExamPaperSchedule_examId_subjectId_className_key\" on \"ExamPaperSchedule\"",
+    "operationClass": "widening",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "unique",
-        "name": "ExamPaperSchedule_examId_subjectId_className_key",
-        "table": "ExamPaperSchedule"
-      }
+      "id": "postgres"
     },
-    "precheck": [
-      {
-        "description": "ensure constraint \"ExamPaperSchedule_examId_subjectId_className_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "ExamPaperSchedule_examId_subjectId_className_key",
-          "public",
-          "\"public\".\"ExamPaperSchedule\""
-        ]
-      }
-    ],
+    "precheck": [],
     "execute": [
       {
-        "description": "add unique constraint \"ExamPaperSchedule_examId_subjectId_className_key\"",
+        "description": "drop constraint \"ExamPaperSchedule_examId_subjectId_className_key\"",
+        "sql": "ALTER TABLE \"public\".\"ExamPaperSchedule\" DROP CONSTRAINT IF EXISTS \"ExamPaperSchedule_examId_subjectId_className_key\""
+      },
+      {
+        "description": "drop index \"ExamPaperSchedule_examId_subjectId_className_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"ExamPaperSchedule_examId_subjectId_className_key\""
+      },
+      {
+        "description": "add constraint \"ExamPaperSchedule_examId_subjectId_className_key\"",
         "sql": "ALTER TABLE \"public\".\"ExamPaperSchedule\" ADD CONSTRAINT \"ExamPaperSchedule_examId_subjectId_className_key\" UNIQUE (\"examId\", \"subjectId\", \"className\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"ExamPaperSchedule_examId_subjectId_className_key\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "ExamPaperSchedule_examId_subjectId_className_key",
-          "public",
-          "\"public\".\"ExamPaperSchedule\""
-        ]
+        "description": "verify constraint \"ExamPaperSchedule_examId_subjectId_className_key\" covers 3 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"ExamPaperSchedule\"'::regclass AND conname = 'ExamPaperSchedule_examId_subjectId_className_key' AND contype = 'u' AND cardinality(conkey) = 3) AS \"result\""
       }
     ]
   },
   {
     "id": "unique.ReportCardRelease.ReportCardRelease_examId_classSectionId_key",
-    "label": "Add unique constraint on \"ReportCardRelease\" (examId, classSectionId)",
-    "operationClass": "additive",
+    "label": "Add unique constraint \"ReportCardRelease_examId_classSectionId_key\" on \"ReportCardRelease\"",
+    "operationClass": "widening",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "unique",
-        "name": "ReportCardRelease_examId_classSectionId_key",
-        "table": "ReportCardRelease"
-      }
+      "id": "postgres"
     },
-    "precheck": [
-      {
-        "description": "ensure constraint \"ReportCardRelease_examId_classSectionId_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "ReportCardRelease_examId_classSectionId_key",
-          "public",
-          "\"public\".\"ReportCardRelease\""
-        ]
-      }
-    ],
+    "precheck": [],
     "execute": [
       {
-        "description": "add unique constraint \"ReportCardRelease_examId_classSectionId_key\"",
+        "description": "drop constraint \"ReportCardRelease_examId_classSectionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ReportCardRelease\" DROP CONSTRAINT IF EXISTS \"ReportCardRelease_examId_classSectionId_key\""
+      },
+      {
+        "description": "drop index \"ReportCardRelease_examId_classSectionId_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"ReportCardRelease_examId_classSectionId_key\""
+      },
+      {
+        "description": "add constraint \"ReportCardRelease_examId_classSectionId_key\"",
         "sql": "ALTER TABLE \"public\".\"ReportCardRelease\" ADD CONSTRAINT \"ReportCardRelease_examId_classSectionId_key\" UNIQUE (\"examId\", \"classSectionId\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"ReportCardRelease_examId_classSectionId_key\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "ReportCardRelease_examId_classSectionId_key",
-          "public",
-          "\"public\".\"ReportCardRelease\""
-        ]
+        "description": "verify constraint \"ReportCardRelease_examId_classSectionId_key\" covers 2 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"ReportCardRelease\"'::regclass AND conname = 'ReportCardRelease_examId_classSectionId_key' AND contype = 'u' AND cardinality(conkey) = 2) AS \"result\""
       }
     ]
   },
   {
     "id": "unique.RevaluationRequest.RevaluationRequest_examId_studentId_subjectId_key",
-    "label": "Add unique constraint on \"RevaluationRequest\" (examId, studentId, subjectId)",
-    "operationClass": "additive",
+    "label": "Add unique constraint \"RevaluationRequest_examId_studentId_subjectId_key\" on \"RevaluationRequest\"",
+    "operationClass": "widening",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "unique",
-        "name": "RevaluationRequest_examId_studentId_subjectId_key",
-        "table": "RevaluationRequest"
-      }
+      "id": "postgres"
     },
-    "precheck": [
-      {
-        "description": "ensure constraint \"RevaluationRequest_examId_studentId_subjectId_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "RevaluationRequest_examId_studentId_subjectId_key",
-          "public",
-          "\"public\".\"RevaluationRequest\""
-        ]
-      }
-    ],
+    "precheck": [],
     "execute": [
       {
-        "description": "add unique constraint \"RevaluationRequest_examId_studentId_subjectId_key\"",
+        "description": "drop constraint \"RevaluationRequest_examId_studentId_subjectId_key\"",
+        "sql": "ALTER TABLE \"public\".\"RevaluationRequest\" DROP CONSTRAINT IF EXISTS \"RevaluationRequest_examId_studentId_subjectId_key\""
+      },
+      {
+        "description": "drop index \"RevaluationRequest_examId_studentId_subjectId_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"RevaluationRequest_examId_studentId_subjectId_key\""
+      },
+      {
+        "description": "add constraint \"RevaluationRequest_examId_studentId_subjectId_key\"",
         "sql": "ALTER TABLE \"public\".\"RevaluationRequest\" ADD CONSTRAINT \"RevaluationRequest_examId_studentId_subjectId_key\" UNIQUE (\"examId\", \"studentId\", \"subjectId\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"RevaluationRequest_examId_studentId_subjectId_key\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "RevaluationRequest_examId_studentId_subjectId_key",
-          "public",
-          "\"public\".\"RevaluationRequest\""
-        ]
+        "description": "verify constraint \"RevaluationRequest_examId_studentId_subjectId_key\" covers 3 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"RevaluationRequest\"'::regclass AND conname = 'RevaluationRequest_examId_studentId_subjectId_key' AND contype = 'u' AND cardinality(conkey) = 3) AS \"result\""
       }
     ]
   },

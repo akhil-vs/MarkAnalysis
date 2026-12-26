@@ -361,43 +361,30 @@
   },
   {
     "id": "unique.HallTicketIssue.HallTicketIssue_examId_classSectionId_key",
-    "label": "Add unique constraint on \"HallTicketIssue\" (examId, classSectionId)",
-    "operationClass": "additive",
+    "label": "Add unique constraint \"HallTicketIssue_examId_classSectionId_key\" on \"HallTicketIssue\"",
+    "operationClass": "widening",
     "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "unique",
-        "name": "HallTicketIssue_examId_classSectionId_key",
-        "table": "HallTicketIssue"
-      }
+      "id": "postgres"
     },
-    "precheck": [
-      {
-        "description": "ensure constraint \"HallTicketIssue_examId_classSectionId_key\" does not exist",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "HallTicketIssue_examId_classSectionId_key",
-          "public",
-          "\"public\".\"HallTicketIssue\""
-        ]
-      }
-    ],
+    "precheck": [],
     "execute": [
       {
-        "description": "add unique constraint \"HallTicketIssue_examId_classSectionId_key\"",
+        "description": "drop constraint \"HallTicketIssue_examId_classSectionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"HallTicketIssue\" DROP CONSTRAINT IF EXISTS \"HallTicketIssue_examId_classSectionId_key\""
+      },
+      {
+        "description": "drop index \"HallTicketIssue_examId_classSectionId_key\"",
+        "sql": "DROP INDEX IF EXISTS \"public\".\"HallTicketIssue_examId_classSectionId_key\""
+      },
+      {
+        "description": "add constraint \"HallTicketIssue_examId_classSectionId_key\"",
         "sql": "ALTER TABLE \"public\".\"HallTicketIssue\" ADD CONSTRAINT \"HallTicketIssue_examId_classSectionId_key\" UNIQUE (\"examId\", \"classSectionId\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify constraint \"HallTicketIssue_examId_classSectionId_key\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
-        "params": [
-          "HallTicketIssue_examId_classSectionId_key",
-          "public",
-          "\"public\".\"HallTicketIssue\""
-        ]
+        "description": "verify constraint \"HallTicketIssue_examId_classSectionId_key\" covers 2 columns",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"HallTicketIssue\"'::regclass AND conname = 'HallTicketIssue_examId_classSectionId_key' AND contype = 'u' AND cardinality(conkey) = 2) AS \"result\""
       }
     ]
   },

@@ -51,6 +51,55 @@
     ]
   },
   {
+    "id": "rename.TimetableSubstitution.foreignKeys",
+    "label": "Give the foreign keys of \"TimetableSubstitution\" their full names",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "rename \"TimetableSub_tenantId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_tenantId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_tenantId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_tenantId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_tenantId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_tenantId_fkey\" TO \"TimetableSubstitution_tenantId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_leaveId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_leaveId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_leaveId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_leaveId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_leaveId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_leaveId_fkey\" TO \"TimetableSubstitution_leaveId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_periodId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_periodId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_periodId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_periodId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_periodId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_periodId_fkey\" TO \"TimetableSubstitution_periodId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_classSectionId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_classSectionId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_classSectionId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_classSectionId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_classSectionId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_classSectionId_fkey\" TO \"TimetableSubstitution_classSectionId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_subjectId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_subjectId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_subjectId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_subjectId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_subjectId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_subjectId_fkey\" TO \"TimetableSubstitution_subjectId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_originalTeacherId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_originalTeacherId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_originalTeacherId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_originalTeacherId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_originalTeacherId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_originalTeacherId_fkey\" TO \"TimetableSubstitution_originalTeacherId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_substituteTeacherId_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_substituteTeacherId_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_substituteTeacherId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_substituteTeacherId_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_substituteTeacherId_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_substituteTeacherId_fkey\" TO \"TimetableSubstitution_substituteTeacherId_fkey\";\n  END IF;\nEND $$"
+      },
+      {
+        "description": "rename \"TimetableSub_assignedById_fkey\"",
+        "sql": "DO $$ BEGIN\n  IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_assignedById_fkey') AND EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSubstitution_assignedById_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" DROP CONSTRAINT \"TimetableSub_assignedById_fkey\";\n  ELSIF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = '\"public\".\"TimetableSubstitution\"'::regclass AND conname = 'TimetableSub_assignedById_fkey') THEN\n    ALTER TABLE \"public\".\"TimetableSubstitution\" RENAME CONSTRAINT \"TimetableSub_assignedById_fkey\" TO \"TimetableSubstitution_assignedById_fkey\";\n  END IF;\nEND $$"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify no shortened name is left",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname LIKE 'TimetableSub\\_%\\_fkey') AS \"result\""
+      }
+    ]
+  },
+  {
     "id": "dropConstraint.PortalAccessLink.PortalAccessLink_createdById_fkey",
     "label": "Drop constraint \"PortalAccessLink_createdById_fkey\" on \"PortalAccessLink\"",
     "operationClass": "destructive",

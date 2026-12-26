@@ -3,7 +3,8 @@
 ## Schema & migrations
 
 - **Source of truth:** `server/src/prisma/contract.prisma` + `server/migrations/app/*`
-- Prefer `npx prisma db migrate --advance-ref db` (CI workflow **Migrate database**, API boot, Docker).
+- Prefer `npx prisma db migrate --advance-ref db` (CI workflow **Migrate database**, API boot, Docker). An empty database is built by that same command. CI runs `npm run db:check-migrate`, which migrates an empty database, checks it against the contract, and asks the API for deep health.
+- A migration must also succeed on a database the start-up catch-up reached first. Operations that fail when the object already exists belong in `server/migrations/migrationOps.ts`.
 - Embedded catch-up (`ensurePendingSchema` in `ensureSchema.js`) is a **fallback only**:
   - Runs on Vercel cold start by default (cold-start budget; **not** a substitute for CI migrate)
   - Runs when migrate fails/skips, unless `ALLOW_ENSURE_SCHEMA_FALLBACK=false` (fail-closed)
