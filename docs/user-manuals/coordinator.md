@@ -160,7 +160,7 @@ When enabled on the school (and granted in Role access):
 
 ## 6. Answer scripts
 
-From **Answer scripts**, set the paper timetable first, then **Share student link**. Students sign in with class, section, roll number, and an admission number or date of birth. They can upload only the subject on the timetable. Closing or replacing the link stops existing upload sessions. Upload the question paper, confirm the questions, then teachers mark each script and copy the total to the register. Submitted or approved register marks stay locked.
+From **Answer scripts**, set the paper timetable first, then **Share student link**. Students sign in with class, section, roll number, and an admission number or date of birth. They can upload only the subject on the timetable. Closing or replacing the link stops existing upload sessions. Upload the question paper, confirm the questions, then teachers mark each script and copy the total to the register. Submitted or approved register marks stay locked. If the platform admin turns student exam paper upload off for the school, the share controls stay unavailable until it is turned on again.
 
 ---
 

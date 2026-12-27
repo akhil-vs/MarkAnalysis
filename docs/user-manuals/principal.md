@@ -190,7 +190,7 @@ Training plans, lesson observations, appraisals, and certificates. Leadership ca
 
 ## 6. Answer scripts
 
-Set the school time zone on School profile so paper times match local clocks. The exam co-ordinator shares the student upload link from **Answer scripts**. Closing that link stops uploads immediately, including students who already signed in.
+Set the school time zone on School profile so paper times match local clocks. The exam co-ordinator shares the student upload link from **Answer scripts**. Closing that link stops uploads immediately, including students who already signed in. The platform admin can turn student exam paper upload off for the school. While it is off, students cannot use the link, and staff can still mark scripts that were already uploaded.
 
 ---
 

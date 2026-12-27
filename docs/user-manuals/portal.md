@@ -2,7 +2,7 @@
 
 The parent/student portal is a **read-only** view of **approved** marks for students linked by school leadership.
 
-Answer-script upload uses a separate student link at `/script-portal`. That page is for the pupil during the exam, not for viewing marks. The pupil signs in with class, section, roll number, and an admission number or date of birth. Only the subject on the exam timetable can be uploaded, and closing or replacing the link stops a session that is already signed in.
+Answer-script upload uses a separate student link at `/script-portal`. That page is for the pupil during the exam, not for viewing marks. The pupil signs in with class, section, roll number, and an admission number or date of birth. Only the subject on the exam timetable can be uploaded, and closing or replacing the link stops a session that is already signed in. The platform admin can turn this upload off for a school.
 
 ## How access works
 

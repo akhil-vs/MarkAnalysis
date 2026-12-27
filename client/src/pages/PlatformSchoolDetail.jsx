@@ -28,6 +28,7 @@ export default function PlatformSchoolDetail() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [generated, setGenerated] = useState("");
+  const [studentScriptUpload, setStudentScriptUpload] = useState(true);
   const [principal, setPrincipal] = useState({ name: "", email: "", schoolId: "", password: "" });
   const [dataCatalog, setDataCatalog] = useState(null);
   const [selectedCats, setSelectedCats] = useState(() => new Set());
@@ -50,6 +51,7 @@ export default function PlatformSchoolDetail() {
       phone: data.phone || "",
       email: data.email || "",
     });
+    setStudentScriptUpload(data.studentScriptUpload !== false);
   }
 
   async function loadDataCatalog() {
@@ -115,6 +117,27 @@ export default function PlatformSchoolDetail() {
     } catch (err) {
       setError(err.message || "Could not save");
       toast.error(err.message || "Could not save");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function saveStudentUpload() {
+    setBusy("upload");
+    try {
+      const data = await api(`/api/platform/schools/${id}`, {
+        method: "PATCH",
+        body: { studentScriptUpload },
+      });
+      setSchool((s) => ({ ...s, ...data }));
+      setStudentScriptUpload(data.studentScriptUpload !== false);
+      toast.success(
+        data.studentScriptUpload === false
+          ? "Student exam paper upload is off for this school."
+          : "Student exam paper upload is on for this school."
+      );
+    } catch (err) {
+      toast.error(err.message || "Could not save the upload option");
     } finally {
       setBusy("");
     }
@@ -339,6 +362,34 @@ export default function PlatformSchoolDetail() {
         </form>
 
         <div className="space-y-4">
+          <section className="card p-5 space-y-3">
+            <h2 className="font-serif text-xl">Student exam paper upload</h2>
+            <p className="text-sm text-ink-700/80">
+              Add or remove the student upload link for this school. When it is off, students cannot sign in or send photos. Staff can still mark scripts that were already uploaded.
+            </p>
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={studentScriptUpload}
+                onChange={(e) => setStudentScriptUpload(e.target.checked)}
+              />
+              <span>
+                <span className="font-medium text-ink-900">Allow students to upload exam papers</span>
+                <span className="block text-ink-700/80">
+                  {studentScriptUpload ? "Students can use the school upload link." : "Student upload is removed for this school."}
+                </span>
+              </span>
+            </label>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={busy === "upload" || studentScriptUpload === (school.studentScriptUpload !== false)}
+              onClick={saveStudentUpload}
+            >
+              <BusyLabel busy={busy === "upload"} idle="Save upload option" busyText="Saving…" />
+            </button>
+          </section>
           <section className="card p-5">
             <h2 className="font-serif text-xl mb-3">Staff</h2>
             <ul className="divide-y divide-ink-900/10">

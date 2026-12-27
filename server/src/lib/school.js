@@ -5,7 +5,7 @@ import { newJoinCode, slugifySchoolName } from "./schoolIdentity.js";
 import { parseSlug, requireTenantId, runWithoutTenant } from "./tenant.js";
 import { invalidateInsightsCache } from "./insightsCache.js";
 import { CacheKeys, cachedTenantLoad, invalidateCurrentTenantCache } from "./tenantCache.js";
-import { normalizeOptionalModules } from "./roleFeatures.js";
+import { normalizeOptionalModules, studentScriptUploadEnabled } from "./roleFeatures.js";
 import {
   parseAcademicYearsPatch,
   parseCurrentAcademicYearPatch,
@@ -254,6 +254,7 @@ export function publicSchool(profile, { grading, workingDays, includeJoinCode = 
     hasLogo,
     logoUrl: hasLogo ? "/api/school/logo" : null,
     optionalModules: normalizeOptionalModules(optionalModules),
+    studentScriptUpload: studentScriptUploadEnabled(optionalModules),
     workingDays,
     grading,
     academicYears: years.academicYears,

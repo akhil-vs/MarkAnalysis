@@ -24,7 +24,7 @@ import {
   publicGradingConfig,
 } from "../lib/gradingConfig.js";
 import { parseWorkingDays, publicWorkingDays } from "../lib/workingDays.js";
-import { parseOptionalModulesPatch } from "../lib/roleFeatures.js";
+import { parseOptionalModulesPatch, studentScriptUploadEnabled } from "../lib/roleFeatures.js";
 import {
   DEFAULT_ASSESSMENT_POLICY,
   parseAssessmentPolicyPatch,
@@ -110,7 +110,10 @@ schoolRouter.patch("/", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), requireFea
   const workingDaysPatch = parseWorkingDays(req.body?.workingDays);
   if (workingDaysPatch.error) return res.status(400).json({ error: workingDaysPatch.error });
 
+  const profile = await getSchoolProfile();
+
   // Only principals can flip school-wide optional modules (CPD; Board console is not product-facing).
+  // Student exam-paper upload is set by the platform admin and must survive a principal save.
   let optionalModulesData = {};
   if (req.body?.optionalModules !== undefined) {
     if (req.user.role !== "PRINCIPAL") {
@@ -118,10 +121,15 @@ schoolRouter.patch("/", requireRole("PRINCIPAL", "EXAM_COORDINATOR"), requireFea
     }
     const modulesPatch = parseOptionalModulesPatch(req.body.optionalModules);
     if (modulesPatch.error) return res.status(400).json({ error: modulesPatch.error });
-    if (modulesPatch.modules) optionalModulesData = { optionalModules: modulesPatch.modules };
+    if (modulesPatch.modules) {
+      optionalModulesData = {
+        optionalModules: {
+          ...modulesPatch.modules,
+          answerScripts: studentScriptUploadEnabled(profile.optionalModules),
+        },
+      };
+    }
   }
-
-  const profile = await getSchoolProfile();
   const academicYearPatch = parseAcademicYearSettingsPatch(req.body || {}, profile);
   if (academicYearPatch.error) return res.status(400).json({ error: academicYearPatch.error });
 

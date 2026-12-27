@@ -5,6 +5,8 @@ import { logActivity } from "../lib/activityAudit.js";
 import { DEFAULT_PERIODS } from "../lib/periods.js";
 import { pageResult, parsePageQuery } from "../lib/pagination.js";
 import { allocateJoinCode } from "../lib/school.js";
+import { studentScriptUploadEnabled, withStudentScriptUpload } from "../lib/roleFeatures.js";
+import { invalidateTenantCache } from "../lib/tenantCache.js";
 import {
   parseSlug,
   publicSchool,
@@ -362,16 +364,36 @@ platformRouter.patch("/schools/:id", async (req, res) => {
   if (req.body?.phone !== undefined) data.phone = optionalTrim(req.body.phone);
   if (req.body?.email !== undefined) data.email = optionalTrim(req.body.email);
 
+  let uploadChanged = false;
+  if (req.body?.studentScriptUpload !== undefined) {
+    if (typeof req.body.studentScriptUpload !== "boolean") {
+      return res.status(400).json({ error: "Student exam paper upload must be on or off." });
+    }
+    const nextEnabled = req.body.studentScriptUpload;
+    uploadChanged = nextEnabled !== studentScriptUploadEnabled(school.optionalModules);
+    data.optionalModules = withStudentScriptUpload(school.optionalModules, nextEnabled);
+  }
+
   const updated = await prisma.school.update({
     where: { id: school.id },
     data,
   });
+  invalidateTenantCache(updated.id, "school:profile");
   await logActivity({
     actorId: req.user.userId,
     action: "SCHOOL_UPDATED",
-    summary: `Updated school ${updated.name} (${updated.slug})`,
+    summary: uploadChanged
+      ? `${updated.optionalModules?.answerScripts === false ? "Turned off" : "Turned on"} student exam paper upload · ${updated.name}`
+      : `Updated school ${updated.name} (${updated.slug})`,
     tenantId: updated.id,
-    meta: { schoolId: updated.id, slug: updated.slug, name: updated.name },
+    meta: {
+      schoolId: updated.id,
+      slug: updated.slug,
+      name: updated.name,
+      ...(req.body?.studentScriptUpload !== undefined
+        ? { studentScriptUpload: req.body.studentScriptUpload }
+        : {}),
+    },
   });
   res.json({ ...publicSchool(updated), ...(await schoolStats(updated.id)) });
 });

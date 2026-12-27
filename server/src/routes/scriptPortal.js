@@ -27,6 +27,15 @@ import {
   readStoredBlob,
   studentsForSubject,
 } from "../lib/answerScriptExam.js";
+import { STUDENT_SCRIPT_UPLOAD_OFF, studentScriptUploadEnabled } from "../lib/roleFeatures.js";
+
+async function schoolAllowsStudentUpload(tenantId) {
+  const school = await prisma.school.findUnique({
+    where: { id: tenantId },
+    select: { optionalModules: true },
+  });
+  return studentScriptUploadEnabled(school?.optionalModules);
+}
 
 export const scriptPortalRouter = Router();
 
@@ -103,6 +112,9 @@ async function portalAuth(req, res, next) {
       }
       if (!payload.tokenHash || payload.tokenHash !== bundle.window.tokenHash) {
         return res.status(401).json({ error: "This upload session is not valid. Enter your details again." });
+      }
+      if (!(await schoolAllowsStudentUpload(payload.tenantId))) {
+        return res.status(403).json({ error: STUDENT_SCRIPT_UPLOAD_OFF });
       }
       const view = publicWindow(bundle);
       if (view.state !== "open") {
@@ -207,6 +219,9 @@ scriptPortalRouter.post("/meta", portalLimit, async (req, res) => {
     });
   }
   const payload = await runWithTenant(row.tenantId, async () => {
+    if (!(await schoolAllowsStudentUpload(row.tenantId))) {
+      return { blocked: true };
+    }
     const bundle = await loadAnswerScriptExam(row.examId);
     if (!bundle) return null;
     const school = await prisma.school.findUnique({
@@ -223,6 +238,7 @@ scriptPortalRouter.post("/meta", portalLimit, async (req, res) => {
           : [],
     };
   });
+  if (payload?.blocked) return res.status(403).json({ error: STUDENT_SCRIPT_UPLOAD_OFF });
   if (!payload) return res.status(404).json({ error: "This exam is no longer available." });
   res.json(payload);
 });
@@ -236,6 +252,9 @@ scriptPortalRouter.post("/session", portalLimit, async (req, res) => {
     });
   }
   const result = await runWithTenant(row.tenantId, async () => {
+    if (!(await schoolAllowsStudentUpload(row.tenantId))) {
+      return { status: 403, error: STUDENT_SCRIPT_UPLOAD_OFF };
+    }
     const bundle = await loadAnswerScriptExam(row.examId);
     if (!bundle) return { status: 404, error: "This exam is no longer available." };
     const view = portalLinkView(bundle);

@@ -478,6 +478,11 @@ export default function AnswerScripts() {
             {overview.window?.revokedAt ? " The link is closed." : ""} Paper times are read in the{" "}
             {String(overview.timeZone || "").replaceAll("_", " ")} time zone, which you can change in School profile.
           </p>
+          {overview.studentUploadEnabled === false && (
+            <p className="rounded-lg border border-clay-500/40 bg-clay-500/5 px-3 py-2 text-sm" role="status">
+              Student exam paper upload is turned off for this school. Ask the platform admin to add it again. You can still close an open link and mark scripts that were already uploaded.
+            </p>
+          )}
           {!!overview.cannotSignIn?.length && (
             <details className="mt-3 rounded-lg border border-clay-500/40 bg-clay-500/5 px-3 py-2 text-sm">
               <summary className="cursor-pointer font-medium">
@@ -510,14 +515,19 @@ export default function AnswerScripts() {
           <div className="flex flex-wrap gap-2">
             <button
               className="btn-accent"
-              disabled={busy || !overview.hasTimetable || Boolean(overview.cannotSignIn?.length)}
+              disabled={busy || overview.studentUploadEnabled === false || !overview.hasTimetable || Boolean(overview.cannotSignIn?.length)}
             >
               <BusyLabel busy={busy} idle={overview.window?.id ? "Update from timetable" : "Share student link"} busyText="Saving…" />
             </button>
-            <button className="btn-ghost" type="button" onClick={rotateLink} disabled={!overview.window?.id}>
+            <button className="btn-ghost" type="button" onClick={rotateLink} disabled={!overview.window?.id || overview.studentUploadEnabled === false}>
               New student link
             </button>
-            <button className="btn-ghost" type="button" onClick={() => revoke(!overview.window?.revokedAt)} disabled={!overview.window?.id}>
+            <button
+              className="btn-ghost"
+              type="button"
+              onClick={() => revoke(!overview.window?.revokedAt)}
+              disabled={!overview.window?.id || (Boolean(overview.window?.revokedAt) && overview.studentUploadEnabled === false)}
+            >
               {overview.window?.revokedAt ? "Reopen link" : "Close link"}
             </button>
           </div>
